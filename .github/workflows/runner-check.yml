@@ -1,0 +1,13 @@
+name: Runner check
+on: [push, workflow_dispatch]
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "Linux runner OK"
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 5
+    steps:
+      - run: sw_vers && ls /Applications | grep Xcode
