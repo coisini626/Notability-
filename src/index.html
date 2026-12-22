@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>墨记 手写笔记</title>
+<meta name="claude:search" content="一个类似 Notability、GoodNotes 的网页手写笔记应用。可以用手写笔或鼠标在横线、方格、点阵或空白纸上书写，支持压感钢笔、荧光笔、橡皮擦、套索移动、文字框和形状，还能把圈选的手写字识别成印刷体文字。可以导入 PDF 和图片进行批注，按笔记本管理多页笔记并自动保存。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--desk:light-dark(#e7e4df,#18181a);--bar:light-dark(#ffffff,#26262a);--side:light-dark(#2b2a2e,#111113);
+--ink:light-dark(#1d1c1f,#ecebe8);--mute:light-dark(#6d6a66,#9b9894);--line:light-dark(#d8d4ce,#3a3a3f);
+--acc:#e4572e;--accs:light-dark(#fde4dc,#4a2418);--hover:light-dark(#f2efeb,#323237)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:15px/1.5 "Noto Sans SC",-apple-system,"PingFang SC",system-ui,sans-serif;overflow:hidden;display:flex;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;border-radius:10px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* sidebar */
+aside{width:270px;flex:none;background:var(--side);color:#eceae6;display:flex;flex-direction:column;transition:margin .2s}
+body.closed aside{margin-left:-270px}
+aside header{padding:calc(18px + env(safe-area-inset-top)) 16px 10px calc(16px + env(safe-area-inset-left));display:flex;align-items:center;gap:10px}
+aside h1{font-size:22px;margin:0;font-weight:700;flex:1;letter-spacing:.02em}
+aside h1 b{color:var(--acc)}
+#q{margin:0 16px 10px;padding:10px 12px;border-radius:10px;border:0;background:#3a393e;color:#fff;font-size:16px}
+#q::placeholder{color:#9a979f}
+#notes{flex:1;overflow:auto;padding:4px 10px 16px;list-style:none;margin:0}
+#notes li{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;cursor:pointer}
+#notes li:hover{background:#38373c}
+#notes li.on{background:#46444a}
+#notes canvas{width:46px;height:60px;border-radius:5px;background:#fff;flex:none;box-shadow:0 1px 3px #0006}
+#notes .t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#notes .d{font-size:13px;color:#a9a6ad}
+#notes .x{margin-left:auto;width:36px;height:36px;display:grid;place-items:center;color:#a9a6ad;opacity:0}
+#notes li:hover .x,#notes li.on .x{opacity:1}
+#notes .x:hover{color:#fff;background:#5a585f}
+#newNote{margin:0 16px 16px;padding:12px;background:var(--acc);color:#fff;font-weight:700;display:flex;gap:8px;justify-content:center;align-items:center}
+#sync{padding:0 16px calc(14px + env(safe-area-inset-bottom));font-size:13px;color:#a9a6ad}
+#backup{display:flex;gap:8px;margin:0 16px 10px}
+#backup button{flex:1;padding:9px;background:#3a393e;color:#dcdad6;font-size:13px}
+#backup button:hover{background:#46444a}
+
+/* main */
+main{flex:1;display:flex;flex-direction:column;height:100%}
+#top{display:flex;align-items:center;gap:2px;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 8px 10px;background:var(--bar);border-bottom:1px solid var(--line);flex-wrap:wrap}
+#title{font-size:17px;font-weight:700;border:0;background:none;padding:8px;border-radius:8px;flex:0 1 200px;width:80px}
+#title:hover{background:var(--hover)}
+.ib{width:44px;height:44px;display:grid;place-items:center;position:relative}
+.ib:hover{background:var(--hover)}
+.ib.on{background:var(--accs);color:var(--acc)}
+.ib:disabled{opacity:.35;cursor:default}
+.sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+.grow{flex:1}
+#zoomLbl{font-size:13px;color:var(--mute);width:46px;text-align:center;font-variant-numeric:tabular-nums}
+
+#opts{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--bar);border-bottom:1px solid var(--line);min-height:52px;flex-wrap:wrap}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid var(--bar);box-shadow:0 0 0 1px var(--line)}
+.sw.on{box-shadow:0 0 0 2px var(--ink)}
+.sz{width:40px;height:40px;display:grid;place-items:center}
+.sz i{display:block;border-radius:50%;background:var(--ink)}
+.sz.on{background:var(--hover);box-shadow:inset 0 0 0 1.5px var(--ink)}
+#custom{width:34px;height:34px;padding:0;border:0;background:none;cursor:pointer}
+.chip{padding:8px 12px;border-radius:999px;background:var(--hover);font-size:14px;min-height:40px}
+.chip.on{background:var(--ink);color:var(--bar)}
+#opts label{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px}
+#opts .hint{font-size:13px;color:var(--mute)}
+
+#scroller{flex:1;overflow:auto;position:relative;touch-action:pan-x pan-y}
+#pages{display:flex;flex-direction:column;align-items:center;gap:24px;padding:28px 20px 120px;width:max-content;min-width:100%}
+.page{position:relative;box-shadow:0 2px 10px #0002,0 0 0 1px #0001;background:#fff;flex:none}
+.page canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.page .no{position:absolute;right:-8px;bottom:-22px;font-size:12px;color:var(--mute)}
+.page .pm{position:absolute;right:6px;top:-34px;display:flex;gap:2px;opacity:0;transition:opacity .15s}
+.page:hover .pm{opacity:1}
+.pm button{width:32px;height:32px;display:grid;place-items:center;color:var(--mute)}
+.pm button:hover{background:var(--hover);color:var(--ink)}
+.pm svg{width:18px;height:18px}
+#addPage{width:200px;padding:14px;border:2px dashed var(--line);color:var(--mute);border-radius:14px;font-weight:500}
+#addPage:hover{border-color:var(--acc);color:var(--acc)}
+textarea.tx{position:absolute;border:1.5px dashed var(--acc);background:#fff8;resize:none;outline:0;padding:2px 4px;margin:0;font-family:"Noto Sans SC",system-ui,sans-serif;line-height:1.3;overflow:hidden;z-index:5;color:#000;min-width:60px}
+
+#selbar{position:fixed;display:none;gap:2px;background:var(--side);color:#fff;border-radius:12px;padding:4px;z-index:20;box-shadow:0 6px 20px #0004}
+#selbar button{padding:8px 12px;font-size:14px;color:#fff}
+#selbar button:hover{background:#46444a}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--side);color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+#toast.on{opacity:1}
+#drop{position:fixed;inset:0;background:#e4572e22;border:4px dashed var(--acc);display:none;place-items:center;font-size:22px;font-weight:700;color:var(--acc);z-index:40;pointer-events:none}
+#busy{position:fixed;inset:0;background:#0006;display:none;place-items:center;z-index:50;color:#fff;font-size:17px}
+#busy div{background:var(--side);padding:20px 28px;border-radius:14px}
+.modal{position:fixed;inset:0;background:#0005;display:none;place-items:center;z-index:45}
+.modal>div{background:var(--bar);border-radius:16px;padding:22px;width:min(380px,92vw);box-shadow:0 10px 40px #0005}
+.modal h3{margin:0 0 8px;font-size:18px}
+.modal p{margin:0 0 18px;color:var(--mute)}
+.modal .row{display:flex;gap:8px;justify-content:flex-end}
+.modal button{padding:10px 16px;background:var(--hover)}
+.modal .danger{background:var(--acc);color:#fff}
+#ocrText{width:100%;font:17px/1.5 "Noto Sans SC",system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--desk);color:var(--ink);resize:vertical}
+#ocrText:focus{outline:2px solid var(--acc);outline-offset:1px}
+.modal button:disabled{opacity:.4}
+#selbar #ocrBtn{background:var(--acc);font-weight:700}
+@media(max-width:1100px){#zin,#zout{display:none}}
+@media(max-width:760px){
+  aside{position:fixed;z-index:35;height:100%;box-shadow:4px 0 20px #0005}
+  body.closed aside{box-shadow:none}
+  #top,#opts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #top>*,#opts>*{flex:none}
+  .grow{flex:1 0 8px}
+  #title{width:130px;flex:none}
+  #zoomLbl,.hide-s{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside>
+  <header><h1>墨<b>记</b></h1><button class="ib" id="closeSide" title="收起侧栏"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></header>
+  <input id="q" placeholder="搜索笔记" type="search" aria-label="搜索笔记">
+  <ul id="notes"></ul>
+  <button id="newNote"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新建笔记</button>
+  <div id="backup"><button id="bkOut" title="把所有笔记导出为一个备份文件">备份全部</button><button id="bkIn" title="从备份文件恢复笔记">从备份恢复</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+  <div id="sync">保存在此浏览器</div>
+</aside>
+<main>
+  <div id="top">
+    <button class="ib" id="openSide" title="笔记库"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <input id="title" aria-label="笔记标题" value="">
+    <div class="sep hide-s"></div>
+    <button class="ib tool" data-t="pen" title="钢笔 (P)"><svg viewBox="0 0 24 24"><path d="M15.5 4.5l4 4L8 20H4v-4z"/><path d="M13 7l4 4"/></svg></button>
+    <button class="ib tool" data-t="hl" title="荧光笔 (H)"><svg viewBox="0 0 24 24"><path d="M9 15l-4 4h5l2-2"/><path d="M9 15l7.5-10.5 4 4L12 17z"/><path d="M14 20h6"/></svg></button>
+    <button class="ib tool" data-t="eraser" title="橡皮擦 (E)"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4.5 15.5l9-9a2 2 0 012.8 0l3.2 3.2a2 2 0 010 2.8L13 19H8z"/><path d="M9 11l5.5 5.5"/></svg></button>
+    <button class="ib tool" data-t="lasso" title="套索选择 (L)"><svg viewBox="0 0 24 24"><path d="M12 4c5 0 9 2.5 9 5.5S17 15 12 15s-9-2.5-9-5.5S7 4 12 4z" stroke-dasharray="3 3"/><path d="M6 14c-1 2 0 4 2 4s2 2 1 3"/></svg></button>
+    <button class="ib tool" data-t="text" title="文字 (T)"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button>
+    <button class="ib tool" data-t="shape" title="形状 (S)"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="10" height="10" rx="1"/><circle cx="15" cy="15" r="5.5"/></svg></button>
+    <button class="ib tool" data-t="hand" title="拖动翻页 (空格)"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V11m0-6.5a1.5 1.5 0 013 0V11m0-5a1.5 1.5 0 013 0V14a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L3.5 13a1.5 1.5 0 012.5-1.7L8 14"/></svg></button>
+    <div class="sep"></div>
+    <button class="ib" id="undo" title="撤销 (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+    <button class="ib" id="redo" title="重做 (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+    <div class="grow"></div>
+    <button class="ib hide-s" id="zout" title="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <span id="zoomLbl">100%</span>
+    <button class="ib hide-s" id="zin" title="放大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="ib" id="paperBtn" title="纸张"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
+    <button class="ib" id="importBtn" title="导入 PDF / 图片"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v5a2 2 0 002 2h12a2 2 0 002-2v-5"/></svg></button>
+    <button class="ib" id="exportBtn" title="导出当前页为图片" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 14v5a2 2 0 002 2h12a2 2 0 002-2v-5"/></svg></button>
+    <input type="file" id="file" accept="application/pdf,image/*" hidden>
+  </div>
+  <div id="opts"></div>
+  <div id="scroller"><div id="pages"></div></div>
+</main>
+<div id="selbar"><button data-a="ocr" id="ocrBtn" hidden>转为文字</button><button data-a="del">删除</button><button data-a="dup">复制</button><button data-a="color">改为当前颜色</button><button data-a="done">完成</button></div>
+<div id="toast"></div>
+<div id="drop">松手导入 PDF 或图片</div>
+<div id="busy"><div id="busyTxt">处理中…</div></div>
+<div class="modal" id="ocrBox"><div><h3>识别结果</h3><p id="ocrMsg">核对一下，可以直接修改文字。</p>
+<textarea id="ocrText" rows="5" aria-label="识别出的文字"></textarea>
+<div class="row" style="margin-top:14px;flex-wrap:wrap"><button id="ocrNo">取消</button><button id="ocrAdd">保留笔迹并插入</button><button class="danger" id="ocrYes">替换笔迹</button></div></div></div>
+<div class="modal" id="confirm"><div><h3 id="cfH">删除笔记？</h3><p id="cfP">此操作无法撤销。</p><div class="row"><button id="cfNo">取消</button><button class="danger" id="cfYes">删除</button></div></div></div>
+
+<script>
+{
+/* ---------- constants & state ---------- */
+const PW = 816, PH = 1056;                 // page size in page units (Letter @96dpi)
+const COLORS = ['#1d1c1f','#2457c5','#d1342f','#1f8a4c','#7a3fc4','#e07a12'];
+const HL_COLORS = ['#ffe14d','#7cf27a','#ff8fc8','#6fd3ff','#ffae5c'];
+const SIZES = {pen:[1.4,2.4,4,7], hl:[10,16,26], eraser:[8,18,36], text:[16,22,32,44], shape:[1.4,2.4,4,7]};
+const PAPERS = [['blank','空白'],['lined','横线'],['grid','方格'],['dot','点阵'],['cornell','康奈尔']];
+const PCOLORS = [['#ffffff','白色'],['#fbf6e8','米黄'],['#eef3f6','淡蓝'],['#2a2b2e','深色']];
+
+const S = {
+  tool:'pen', zoom:1,
+  pen:{c:COLORS[0], w:SIZES.pen[1]}, hl:{c:HL_COLORS[0], w:SIZES.hl[1]},
+  eraser:{w:SIZES.eraser[1], mode:'stroke'}, text:{c:COLORS[0], w:SIZES.text[1]},
+  shape:{c:COLORS[0], w:SIZES.shape[1], k:'line'}, penOnly:false,
+};
+let notes = [];          // {id,title,created,updated,paper,pcolor}
+let cur = null;          // current note
+let pages = [];          // pages of current note: {id,noteId,i,objs:[],bg?:dataURL,bgW,bgH}
+let undoStack = [], redoStack = [];
+let sel = null;          // {page, ids:Set}
+let showPaper = false;
+
+const $ = id => document.getElementById(id);
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const NP = NATIVE ? (window.Capacitor.Plugins||{}) : {};
+const blobToB64 = b => new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(b); });
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DPR = () => Math.min(window.devicePixelRatio || 1, 2.5);
+let toastT;
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2200); }
+function busy(m){ $('busy').style.display = m ? 'grid' : 'none'; if(m) $('busyTxt').textContent = m; }
+function ask(h,p,yes){ return new Promise(r=>{ $('cfH').textContent=h; $('cfP').textContent=p; $('cfYes').textContent=yes; $('confirm').style.display='grid';
+  const done=v=>{ $('confirm').style.display='none'; $('cfYes').onclick=$('cfNo').onclick=null; r(v); };
+  $('cfYes').onclick=()=>done(true); $('cfNo').onclick=()=>done(false); }); }
+
+/* ---------- local storage (IndexedDB) ---------- */
+let idb = null;
+function openIDB(){ return new Promise(res=>{ try{ const r=indexedDB.open('inkpad',1);
+  r.onupgradeneeded=()=>{ const d=r.result; d.createObjectStore('notes',{keyPath:'id'}); const p=d.createObjectStore('pages',{keyPath:'id'}); p.createIndex('note','noteId'); };
+  r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); }catch(e){ res(null); } }); }
+function tx(store, mode, fn){ return new Promise(res=>{ if(!idb) return res(null); try{ const t=idb.transaction(store,mode); const s=t.objectStore(store); const r=fn(s); t.oncomplete=()=>res(r && r.result); t.onerror=()=>res(null); }catch(e){ res(null); } }); }
+const idbAll = store => tx(store,'readonly',s=>s.getAll());
+const idbPut = (store,v) => tx(store,'readwrite',s=>s.put(v));
+const idbDel = (store,k) => tx(store,'readwrite',s=>s.delete(k));
+const idbPagesOf = nid => tx('pages','readonly',s=>s.index('note').getAll(nid));
+// in-memory fallback when IndexedDB is missing
+const mem = {notes:new Map(), pages:new Map()};
+
+/* ---------- cloud sync (artifact db, per-person private) ---------- */
+let db = null, uidSelf = null;
+const cloudNotes = () => 'data/users/'+uidSelf;
+const cloudPages = () => 'data/users/'+uidSelf+'/lists/pages';
+function packPage(p){ return {id:p.id, noteId:p.noteId, i:p.i, updated:p.updated||0, hasBg:!!p.bg, bgW:p.bgW||0, bgH:p.bgH||0,
+  objs: JSON.stringify(p.objs.filter(o=>o.t!=='img'))}; }
+async function initCloud(){
+  if(NATIVE){ $('sync').textContent='保存在本机 · 建议定期备份'; return; }
+  try{
+    const [d,u] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if(!d || !u) return;
+    const id = await u.id(); if(!id) return;
+    db = d; uidSelf = id;
+    $('sync').textContent = '已开启云同步';
+    // merge: cloud newer wins
+    const ns = await db.collection(cloudNotes()).get();
+    if(ns.metadata && ns.metadata.fromCache && !ns.docs.length) return;
+    let changed = false;
+    for(const s of ns.docs){
+      const n = s.data(); if(!n || !n.id) continue;
+      const local = notes.find(x=>x.id===n.id);
+      if(n.deleted){ if(local){ notes=notes.filter(x=>x.id!==n.id); await removeLocal(n.id); changed=true; } continue; }
+      if(!local || (n.updated||0) > (local.updated||0)){
+        const ps = await db.collection(cloudPages()).where('noteId','==',n.id).get();
+        const oldPages = local ? await loadPagesLocal(n.id) : [];
+        const fresh = ps.docs.map(x=>x.data()).map(p=>{ const old=oldPages.find(o=>o.id===p.id);
+          let objs=[]; try{ objs=JSON.parse(p.objs||'[]'); }catch(e){}
+          if(old) objs=objs.concat(old.objs.filter(o=>o.t==='img'));
+          return {id:p.id,noteId:p.noteId,i:p.i,updated:p.updated,objs,bg:old&&old.bg,bgW:p.bgW,bgH:p.bgH,missingBg:p.hasBg&&!(old&&old.bg)}; });
+        const nn = {id:n.id,title:n.title,created:n.created,updated:n.updated,paper:n.paper,pcolor:n.pcolor};
+        if(local) Object.assign(local, nn); else notes.push(nn);
+        await saveNoteLocal(nn);
+        for(const p of fresh) await savePageLocal(p);
+        changed = true;
+      }
+    }
+    // push local notes the cloud has never seen / is behind on
+    for(const n of notes){
+      const c = ns.docs.find(s=>s.data().id===n.id);
+      if(!c || (c.data().updated||0) < (n.updated||0)){ cloudSaveNote(n); for(const p of await loadPagesLocal(n.id)) cloudSavePage(p); }
+    }
+    if(changed){ sortNotes(); renderList(); if(cur){ const c=notes.find(x=>x.id===cur.id); if(c) openNote(c.id,true); else if(notes[0]) openNote(notes[0].id); } }
+  }catch(e){ $('sync').textContent = '保存在此浏览器'; }
+}
+const cloudQ = new Map(); let cloudT=null;
+function cloudSaveNote(n){ if(!db) return; cloudQ.set('n:'+n.id, ()=>db.doc(cloudNotes()+'/'+n.id).set({...n})); flushSoon(); }
+function cloudSavePage(p){ if(!db) return; cloudQ.set('p:'+p.id, ()=>db.doc(cloudPages()+'/'+p.id).set(packPage(p))); flushSoon(); }
+function cloudDelPage(id){ if(!db) return; cloudQ.set('p:'+id, ()=>db.doc(cloudPages()+'/'+id).delete()); flushSoon(); }
+function flushSoon(){ clearTimeout(cloudT); cloudT = setTimeout(flushCloud, 1500); }
+let flushing=false;
+async function flushCloud(){
+  if(flushing){ flushSoon(); return; } flushing=true;
+  const jobs=[...cloudQ.values()]; cloudQ.clear(); let bad=false;
+  for(const j of jobs){ try{ await j(); }catch(e){ bad=true; } }
+  $('sync').textContent = bad ? '部分内容未能同步（已本地保存）' : '已同步到云端';
+  flushing=false;
+}
+
+/* ---------- persistence wrappers ---------- */
+async function saveNoteLocal(n){ if(idb) await idbPut('notes',{...n}); else mem.notes.set(n.id,{...n}); }
+async function savePageLocal(p){ const v={...p}; delete v.cv; if(idb) await idbPut('pages',v); else mem.pages.set(p.id,v); }
+async function loadPagesLocal(nid){ const ps = idb ? (await idbPagesOf(nid))||[] : [...mem.pages.values()].filter(p=>p.noteId===nid); return ps.sort((a,b)=>a.i-b.i); }
+async function removeLocal(nid){ for(const p of await loadPagesLocal(nid)){ if(idb) await idbDel('pages',p.id); else mem.pages.delete(p.id); } if(idb) await idbDel('notes',nid); else mem.notes.delete(nid); }
+const pageSaveT = new Map();
+function touchPage(p){
+  p.updated = Date.now(); cur.updated = p.updated;
+  clearTimeout(pageSaveT.get(p.id));
+  pageSaveT.set(p.id, setTimeout(()=>{ savePageLocal(p); cloudSavePage(p); }, 400));
+  saveNoteSoon();
+}
+let noteT;
+function saveNoteSoon(){ clearTimeout(noteT); noteT=setTimeout(()=>{ saveNoteLocal(cur); cloudSaveNote(cur); renderList(); }, 500); }
+
+/* ---------- notes library ---------- */
+function sortNotes(){ notes.sort((a,b)=>(b.updated||0)-(a.updated||0)); }
+function fmtDate(t){ const d=new Date(t), n=new Date(); const same=d.toDateString()===n.toDateString();
+  return same ? d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) : d.toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'}); }
+function renderList(){
+  sortNotes();
+  const q = $('q').value.trim().toLowerCase();
+  const list = notes.filter(n=>!q || (n.title||'').toLowerCase().includes(q));
+  $('notes').innerHTML = list.map(n=>`<li data-id="${esc(n.id)}" class="${cur&&cur.id===n.id?'on':''}"><canvas width="92" height="120"></canvas><div><div class="t">${esc(n.title||'未命名笔记')}</div><div class="d">${esc(fmtDate(n.updated||n.created))}</div></div><button class="x" data-del="${esc(n.id)}" title="删除" aria-label="删除笔记"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></li>`).join('')
+    || `<li style="cursor:default;color:#a9a6ad">${q?'没有匹配的笔记':'还没有笔记'}</li>`;
+  $('notes').querySelectorAll('li[data-id]').forEach(li=>drawThumb(li.dataset.id, li.querySelector('canvas')));
+}
+async function drawThumb(nid, cv){
+  const ps = nid===cur?.id ? pages : await loadPagesLocal(nid); const p=ps[0]; const n=notes.find(x=>x.id===nid);
+  if(!p||!n) return; const g=cv.getContext('2d'); const s=cv.width/PW; g.setTransform(s,0,0,s,0,0);
+  drawPaper(g, n, p, 1/s); drawObjs(g, p.objs, p);
+}
+async function newNote(open=true){
+  const n = {id:uid(), title:'笔记 '+new Date().toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'}), created:Date.now(), updated:Date.now(), paper:'lined', pcolor:'#ffffff'};
+  notes.unshift(n); await saveNoteLocal(n); cloudSaveNote(n);
+  const p = {id:uid(), noteId:n.id, i:0, objs:[], updated:Date.now()}; await savePageLocal(p); cloudSavePage(p);
+  if(open) await openNote(n.id);
+  return n;
+}
+async function openNote(id, keepScroll){
+  commitText();
+  clearSel();
+  cur = notes.find(n=>n.id===id); if(!cur) return;
+  pages = await loadPagesLocal(id);
+  if(!pages.length){ pages=[{id:uid(),noteId:id,i:0,objs:[],updated:Date.now()}]; savePageLocal(pages[0]); }
+  undoStack=[]; redoStack=[]; updUndo();
+  $('title').value = cur.title || '';
+  try{ localStorage.setItem('inkpad:last', id); }catch(e){}
+  const sc=$('scroller').scrollTop;
+  buildPages(); renderList();
+  if(keepScroll) $('scroller').scrollTop=sc; else $('scroller').scrollTop=0;
+  if(innerWidth<=760) document.body.classList.add('closed');
+}
+$('newNote').onclick = ()=>newNote();
+$('q').oninput = renderList;
+$('notes').onclick = async e=>{
+  const del = e.target.closest('[data-del]');
+  if(del){ e.stopPropagation(); const n=notes.find(x=>x.id===del.dataset.del);
+    if(!await ask('删除「'+(n.title||'未命名笔记')+'」？','笔记和其中所有页面都会被删除，无法撤销。','删除')) return;
+    notes=notes.filter(x=>x.id!==n.id); const ps=await loadPagesLocal(n.id); await removeLocal(n.id);
+    if(db){ ps.forEach(p=>cloudDelPage(p.id)); cloudQ.set('n:'+n.id, ()=>db.doc(cloudNotes()+'/'+n.id).set({id:n.id,deleted:true,updated:Date.now()})); flushSoon(); }
+    if(cur&&cur.id===n.id){ cur=null; if(notes[0]) await openNote(notes[0].id); else await newNote(); } else renderList();
+    return; }
+  const li = e.target.closest('li[data-id]'); if(li) openNote(li.dataset.id);
+};
+$('title').oninput = ()=>{ if(!cur) return; cur.title=$('title').value; cur.updated=Date.now(); saveNoteSoon(); };
+$('closeSide').onclick = ()=>document.body.classList.add('closed');
+$('openSide').onclick = ()=>document.body.classList.toggle('closed');
+
+/* ---------- paper ---------- */
+function drawPaper(g, n, p, px){
+  const dark = n.pcolor==='#2a2b2e';
+  g.fillStyle = n.pcolor||'#fff'; g.fillRect(0,0,PW,PH);
+  if(p.bg && p.img && p.img.complete){ const r=Math.min(PW/p.bgW, PH/p.bgH); const w=p.bgW*r, h=p.bgH*r; g.drawImage(p.img,(PW-w)/2,(PH-h)/2,w,h); return; }
+  if(p.missingBg){ g.fillStyle='#999'; g.font='16px sans-serif'; g.textAlign='center'; g.fillText('此页的 PDF 背景保存在另一台设备上', PW/2, 40); g.textAlign='start'; }
+  const lc = dark ? 'rgba(255,255,255,.14)' : 'rgba(70,110,170,.28)';
+  g.strokeStyle = lc; g.fillStyle = lc; g.lineWidth = Math.max(px||1, .8);
+  const k = n.paper;
+  if(k==='lined' || k==='cornell'){
+    g.beginPath(); for(let y=k==='cornell'?120:96; y<PH-40; y+=32){ g.moveTo(k==='cornell'?0:0,y); g.lineTo(PW,y); } g.stroke();
+    g.strokeStyle = dark?'rgba(255,120,120,.35)':'rgba(220,80,80,.45)'; g.beginPath();
+    if(k==='lined'){ g.moveTo(84,0); g.lineTo(84,PH); }
+    else { g.moveTo(230,88); g.lineTo(230,PH-200); g.moveTo(0,88); g.lineTo(PW,88); g.moveTo(0,PH-200); g.lineTo(PW,PH-200); }
+    g.stroke();
+  } else if(k==='grid'){
+    g.beginPath(); for(let x=24; x<PW; x+=24){ g.moveTo(x,0); g.lineTo(x,PH); } for(let y=24; y<PH; y+=24){ g.moveTo(0,y); g.lineTo(PW,y); } g.stroke();
+  } else if(k==='dot'){
+    for(let x=24; x<PW; x+=24) for(let y=24; y<PH; y+=24){ g.beginPath(); g.arc(x,y,1.3,0,7); g.fill(); }
+  }
+}
+
+/* ---------- drawing objects ---------- */
+function strokePath(g, pts, w, pressure){
+  // pts: flat [x,y,p,...]
+  const n = pts.length/3;
+  if(n===1){ g.beginPath(); g.arc(pts[0],pts[1],w*(pressure?Math.max(.3,pts[2]):1)/2,0,7); g.fill(); return; }
+  if(!pressure){
+    g.lineWidth = w; g.beginPath(); g.moveTo(pts[0],pts[1]);
+    for(let i=1;i<n-1;i++){ const x=pts[i*3], y=pts[i*3+1], nx=pts[i*3+3], ny=pts[i*3+4]; g.quadraticCurveTo(x,y,(x+nx)/2,(y+ny)/2); }
+    g.lineTo(pts[(n-1)*3], pts[(n-1)*3+1]); g.stroke(); return;
+  }
+  // variable width: segment by segment along midpoints
+  let px=pts[0], py=pts[1];
+  for(let i=1;i<n;i++){
+    const x=pts[i*3], y=pts[i*3+1];
+    const mx = i<n-1 ? (x+pts[i*3+3])/2 : x, my = i<n-1 ? (y+pts[i*3+4])/2 : y;
+    g.lineWidth = w * (0.35 + 0.9*(pts[i*3+2]));
+    g.beginPath(); g.moveTo(px,py); g.quadraticCurveTo(x,y,mx,my); g.stroke();
+    px=mx; py=my;
+  }
+}
+function drawObj(g, o, page){
+  g.save();
+  if(o.t==='pen' || o.t==='hl'){
+    g.strokeStyle = g.fillStyle = o.c; g.lineCap='round'; g.lineJoin='round';
+    if(o.t==='hl'){ g.globalAlpha=.38; g.globalCompositeOperation='multiply'; g.lineCap='butt'; }
+    strokePath(g, o.p, o.w, o.t==='pen' && o.pr);
+  } else if(o.t==='line'||o.t==='rect'||o.t==='ell'||o.t==='arrow'){
+    const [x1,y1,x2,y2]=o.p; g.strokeStyle=o.c; g.lineWidth=o.w; g.lineCap='round'; g.lineJoin='round'; g.beginPath();
+    if(o.t==='line'||o.t==='arrow'){ g.moveTo(x1,y1); g.lineTo(x2,y2);
+      if(o.t==='arrow'){ const a=Math.atan2(y2-y1,x2-x1), L=10+o.w*3; g.moveTo(x2,y2); g.lineTo(x2-L*Math.cos(a-.45),y2-L*Math.sin(a-.45)); g.moveTo(x2,y2); g.lineTo(x2-L*Math.cos(a+.45),y2-L*Math.sin(a+.45)); } }
+    else if(o.t==='rect') g.rect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));
+    else g.ellipse((x1+x2)/2,(y1+y2)/2,Math.abs(x2-x1)/2,Math.abs(y2-y1)/2,0,0,7);
+    g.stroke();
+  } else if(o.t==='text'){
+    g.fillStyle=o.c; g.font=`${o.w}px "Noto Sans SC",system-ui,sans-serif`; g.textBaseline='top';
+    String(o.v).split('\n').forEach((l,i)=>g.fillText(l, o.p[0]+5, o.p[1]+3+i*o.w*1.3));
+  } else if(o.t==='img'){
+    if(!o._im){ o._im=new Image(); o._im.onload=()=>page&&page.cv&&renderPage(page); o._im.src=o.src; }
+    if(o._im.complete && o._im.naturalWidth) g.drawImage(o._im, o.p[0], o.p[1], o.p[2], o.p[3]);
+    else { g.strokeStyle='#bbb'; g.strokeRect(o.p[0],o.p[1],o.p[2],o.p[3]); }
+  }
+  g.restore();
+}
+function drawObjs(g, objs, page){ for(const o of objs) drawObj(g,o,page); }
+function bbox(o){
+  if(o.t==='text'){ const ls=String(o.v).split('\n'); const w=Math.max(...ls.map(l=>measure(l,o.w)))+10; return [o.p[0],o.p[1],o.p[0]+w,o.p[1]+ls.length*o.w*1.3+6]; }
+  if(o.t==='img') return [o.p[0],o.p[1],o.p[0]+o.p[2],o.p[1]+o.p[3]];
+  if(o.t==='pen'||o.t==='hl'){ let a=1e9,b=1e9,c=-1e9,d=-1e9; for(let i=0;i<o.p.length;i+=3){ a=Math.min(a,o.p[i]); b=Math.min(b,o.p[i+1]); c=Math.max(c,o.p[i]); d=Math.max(d,o.p[i+1]); } const h=o.w/2; return [a-h,b-h,c+h,d+h]; }
+  const [x1,y1,x2,y2]=o.p, h=o.w/2+(o.t==='arrow'?12:0); return [Math.min(x1,x2)-h,Math.min(y1,y2)-h,Math.max(x1,x2)+h,Math.max(y1,y2)+h];
+}
+const mctx = document.createElement('canvas').getContext('2d');
+function measure(s,size){ mctx.font=`${size}px "Noto Sans SC",system-ui,sans-serif`; return mctx.measureText(s).width; }
+// sample points along an object for hit testing
+function samplePts(o){
+  if(o.t==='pen'||o.t==='hl'){ const r=[]; for(let i=0;i<o.p.length;i+=3) r.push([o.p[i],o.p[i+1]]); return r; }
+  const b=bbox(o); const [x1,y1,x2,y2]=o.t==='text'||o.t==='img'?b:o.p; const r=[];
+  if(o.t==='line'||o.t==='arrow'){ for(let k=0;k<=20;k++) r.push([x1+(x2-x1)*k/20, y1+(y2-y1)*k/20]); }
+  else if(o.t==='ell'){ const cx=(x1+x2)/2, cy=(y1+y2)/2, rx=Math.abs(x2-x1)/2, ry=Math.abs(y2-y1)/2; for(let k=0;k<40;k++){ const a=k/40*Math.PI*2; r.push([cx+rx*Math.cos(a), cy+ry*Math.sin(a)]); } }
+  else { const xs=[x1,x2], ys=[y1,y2]; for(let k=0;k<=10;k++){ const t=k/10; r.push([x1+(x2-x1)*t,y1],[x1+(x2-x1)*t,y2],[x1,y1+(y2-y1)*t],[x2,y1+(y2-y1)*t]); } if(o.t!=='rect') r.push([(x1+x2)/2,(y1+y2)/2]); }
+  return r;
+}
+function segDist(px,py,ax,ay,bx,by){ const dx=bx-ax, dy=by-ay, l=dx*dx+dy*dy; let t=l?((px-ax)*dx+(py-ay)*dy)/l:0; t=Math.max(0,Math.min(1,t)); const x=ax+t*dx-px, y=ay+t*dy-py; return Math.sqrt(x*x+y*y); }
+function hitObj(o, x, y, r){
+  const b=bbox(o); if(x<b[0]-r||x>b[2]+r||y<b[1]-r||y>b[3]+r) return false;
+  if(o.t==='text'||o.t==='img') return true;
+  const s=samplePts(o); const rr=r+o.w/2;
+  if(s.length===1) return Math.hypot(s[0][0]-x,s[0][1]-y)<rr;
+  for(let i=1;i<s.length;i++) if(segDist(x,y,s[i-1][0],s[i-1][1],s[i][0],s[i][1])<rr) return true;
+  return false;
+}
+function inPoly(x,y,poly){ let c=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const [xi,yi]=poly[i],[xj,yj]=poly[j]; if(((yi>y)!==(yj>y)) && (x<(xj-xi)*(y-yi)/(yj-yi)+xi)) c=!c; } return c; }
+function moveObj(o,dx,dy){
+  const n={...o}; delete n._im;
+  if(o.t==='pen'||o.t==='hl'){ n.p=o.p.slice(); for(let i=0;i<n.p.length;i+=3){ n.p[i]=+(n.p[i]+dx).toFixed(1); n.p[i+1]=+(n.p[i+1]+dy).toFixed(1); } }
+  else if(o.t==='text'||o.t==='img'){ n.p=o.p.slice(); n.p[0]+=dx; n.p[1]+=dy; }
+  else n.p=[o.p[0]+dx,o.p[1]+dy,o.p[2]+dx,o.p[3]+dy];
+  if(o._im) n._im=o._im;
+  return n;
+}
+
+/* ---------- pages DOM ---------- */
+function buildPages(){
+  const wrap=$('pages'); wrap.innerHTML='';
+  pages.forEach((p,i)=>{
+    if(p.bg && !p.img){ p.img=new Image(); p.img.onload=()=>renderPage(p); p.img.src=p.bg; }
+    const el=document.createElement('div'); el.className='page'; el.dataset.id=p.id;
+    el.innerHTML=`<canvas class="base"></canvas><canvas class="live"></canvas><span class="no">${i+1} / ${pages.length}</span>
+      <div class="pm"><button data-pa="up" title="上移" aria-label="上移"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button data-pa="down" title="下移" aria-label="下移"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button data-pa="add" title="在后面插入新页" aria-label="插入新页"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-pa="clear" title="清空此页" aria-label="清空此页"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></button><button data-pa="del" title="删除此页" aria-label="删除此页"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div>`;
+    p.el=el; p.cv=el.querySelector('.base'); p.lv=el.querySelector('.live');
+    wrap.appendChild(el); bindPage(p);
+  });
+  const add=document.createElement('button'); add.id='addPage'; add.textContent='＋ 添加页面'; add.onclick=()=>addPage(pages.length); wrap.appendChild(add);
+  layout();
+}
+function layout(){
+  const z=S.zoom, d=DPR();
+  for(const p of pages){
+    p.el.style.width=PW*z+'px'; p.el.style.height=PH*z+'px';
+    for(const c of [p.cv,p.lv]){ c.width=Math.round(PW*z*d); c.height=Math.round(PH*z*d); }
+    renderPage(p);
+  }
+  $('zoomLbl').textContent=Math.round(z*100)+'%';
+}
+function renderPage(p){
+  if(!p.cv) return; const g=p.cv.getContext('2d'); const s=p.cv.width/PW;
+  g.setTransform(s,0,0,s,0,0); g.clearRect(0,0,PW,PH);
+  drawPaper(g,cur,p,1/s); drawObjs(g,p.objs,p);
+  if(sel && sel.page===p) drawSel(p);
+}
+function liveCtx(p){ const g=p.lv.getContext('2d'); const s=p.lv.width/PW; g.setTransform(s,0,0,s,0,0); return g; }
+function clearLive(p){ const g=liveCtx(p); g.clearRect(0,0,PW,PH); return g; }
+async function addPage(at, extra){
+  const p={id:uid(),noteId:cur.id,i:0,objs:[],updated:Date.now(),...(extra||{})};
+  pages.splice(at,0,p); reindex(); buildPages();
+  pushUndo({k:'addPage',page:p,at});
+  setTimeout(()=>p.el&&p.el.scrollIntoView({behavior:'smooth',block:'start'}),30);
+  return p;
+}
+function reindex(){ pages.forEach((p,i)=>{ if(p.i!==i){ p.i=i; touchPage(p); } }); touchPage(pages[0]); }
+$('pages').addEventListener('click', async e=>{
+  const b=e.target.closest('[data-pa]'); if(!b) return;
+  const p=pages.find(x=>x.id===b.closest('.page').dataset.id); const i=pages.indexOf(p);
+  const a=b.dataset.pa;
+  if(a==='add') addPage(i+1);
+  else if(a==='up'&&i>0){ pages.splice(i,1); pages.splice(i-1,0,p); reindex(); buildPages(); }
+  else if(a==='down'&&i<pages.length-1){ pages.splice(i,1); pages.splice(i+1,0,p); reindex(); buildPages(); }
+  else if(a==='clear'){ if(!p.objs.length) return; const before=p.objs; p.objs=[]; pushUndo({k:'objs',page:p,before,after:[]}); renderPage(p); touchPage(p); }
+  else if(a==='del'){
+    if(pages.length===1){ toast('至少保留一页'); return; }
+    if((p.objs.length||p.bg) && !await ask('删除第 '+(i+1)+' 页？','这一页上的内容会被删除。删除后可以用撤销恢复。','删除')) return;
+    pages.splice(i,1); if(idb) idbDel('pages',p.id); else mem.pages.delete(p.id); cloudDelPage(p.id);
+    pushUndo({k:'delPage',page:p,at:i}); reindex(); buildPages();
+  }
+});
+
+/* ---------- undo/redo ---------- */
+function pushUndo(a){ undoStack.push(a); if(undoStack.length>200) undoStack.shift(); redoStack=[]; updUndo(); }
+function updUndo(){ $('undo').disabled=!undoStack.length; $('redo').disabled=!redoStack.length; }
+function applyAct(a, rev){
+  const pg = a.page && pages.find(x=>x.id===a.page.id) || a.page;
+  if(a.k==='objs'){ pg.objs = rev ? a.before : a.after; renderPage(pg); touchPage(pg); }
+  else if((a.k==='addPage') !== !!rev){ // re-add page
+    pages.splice(Math.min(a.at,pages.length),0,a.page); reindex(); buildPages(); savePageLocal(a.page);
+  } else { // remove page
+    const i=pages.findIndex(x=>x.id===a.page.id); if(i>=0){ pages.splice(i,1); if(idb) idbDel('pages',a.page.id); cloudDelPage(a.page.id); } reindex(); buildPages();
+  }
+}
+function undo(){ commitText(); clearSel(); const a=undoStack.pop(); if(!a) return; applyAct(a,true); redoStack.push(a); updUndo(); }
+function redo(){ commitText(); clearSel(); const a=redoStack.pop(); if(!a) return; applyAct(a,false); undoStack.push(a); updUndo(); }
+$('undo').onclick=undo; $('redo').onclick=redo;
+
+/* ---------- input ---------- */
+let act = null; // current gesture
+function pagePt(p, e){ const r=p.cv.getBoundingClientRect(); return [ (e.clientX-r.left)/r.width*PW, (e.clientY-r.top)/r.height*PH ]; }
+function pressure(e){ return e.pointerType==='pen' ? (e.pressure||.5) : .5; }
+let spaceDown=false;
+function bindPage(p){
+  const c=p.lv;
+  c.addEventListener('pointerdown', e=>{
+    if(e.button===2) return;
+    let tool = (spaceDown || S.tool==='hand') ? 'hand' : S.tool;
+    if(e.pointerType==='pen' && !S.penSeen){ S.penSeen=true; if(!S.penOnly){ S.penOnly=true; renderOpts(); toast('检测到手写笔：现在只有笔能书写，手指用来滚动'); } savePrefs(); }
+    if(e.pointerType==='touch' && S.penOnly) tool='hand';
+    if(e.pointerType==='pen' && e.button===5) tool='eraser'; // stylus eraser end
+    if(tool==='hand'){ act={tool,p,sx:e.clientX,sy:e.clientY,st:$('scroller').scrollTop,sl:$('scroller').scrollLeft,id:e.pointerId}; c.setPointerCapture(e.pointerId); return; }
+    if(act && act.id!==e.pointerId) return; // ignore second finger while drawing
+    e.preventDefault(); c.setPointerCapture(e.pointerId);
+    const [x,y]=pagePt(p,e);
+    if(tool!=='lasso' && sel) clearSel();
+    if(tool==='text'){ if(ta){ commitText(); act=null; return; } act={tool,p,x,y,id:e.pointerId}; return; }
+    if(tool==='lasso'){
+      if(sel && sel.page===p && inBox(selBox(),x,y)){ act={tool:'move',p,x0:x,y0:y,dx:0,dy:0,id:e.pointerId}; return; }
+      clearSel(); act={tool,p,poly:[[x,y]],id:e.pointerId}; return;
+    }
+    if(tool==='eraser'){ act={tool,p,before:p.objs,id:e.pointerId,x,y}; eraseAt(p,x,y,x,y); return; }
+    if(tool==='shape'){ act={tool,p,x0:x,y0:y,x,y,id:e.pointerId}; return; }
+    const st=S[tool]; act={tool,p,id:e.pointerId,o:{id:uid(),t:tool,c:st.c,w:st.w,pr:e.pointerType==='pen'?1:0,p:[+x.toFixed(1),+y.toFixed(1),+pressure(e).toFixed(2)]}, last:[x,y], t0:performance.now()};
+    drawLive();
+  });
+  c.addEventListener('pointermove', e=>{
+    if(!act || act.p!==p || act.id!==e.pointerId){ if(S.tool==='eraser'&&!act) eraserCursor(p,e); return; }
+    if(act.tool==='hand'){ $('scroller').scrollTop=act.st-(e.clientY-act.sy); $('scroller').scrollLeft=act.sl-(e.clientX-act.sx); return; }
+    e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for(const ev of (evs.length?evs:[e])){
+      const [x,y]=pagePt(p,ev);
+      if(act.tool==='pen'||act.tool==='hl'){
+        const d=Math.hypot(x-act.last[0],y-act.last[1]); if(d<0.8/S.zoom) continue;
+        act.o.p.push(+x.toFixed(1),+y.toFixed(1),+pressure(ev).toFixed(2)); act.last=[x,y];
+      } else if(act.tool==='eraser'){ eraseAt(p,act.x,act.y,x,y); act.x=x; act.y=y; }
+      else if(act.tool==='lasso') act.poly.push([x,y]);
+      else if(act.tool==='shape'){ act.x=x; act.y=y; act.shift=e.shiftKey; }
+      else if(act.tool==='move'){ act.dx=x-act.x0; act.dy=y-act.y0; }
+    }
+    if(act.tool==='eraser') eraserCursor(p,e);
+    drawLive();
+  });
+  const end = e=>{
+    if(!act || act.p!==p || act.id!==e.pointerId) return;
+    const a=act; act=null;
+    if(a.tool==='hand') return;
+    if(a.tool==='text'){ startText(p,a.x,a.y); return; }
+    const g=clearLive(p);
+    if(a.tool==='pen'||a.tool==='hl'){
+      let o=a.o;
+      if(a.tool==='hl' && o.p.length>6) o=straightenHL(o);
+      commitObjs(p,[...p.objs,o]);
+    } else if(a.tool==='shape'){
+      const o=shapeObj(a); if(o) commitObjs(p,[...p.objs,o]);
+    } else if(a.tool==='eraser'){
+      if(a.before!==p.objs){ pushUndo({k:'objs',page:p,before:a.before,after:p.objs}); touchPage(p); }
+    } else if(a.tool==='lasso'){
+      if(a.poly.length<3) return;
+      const ids=new Set(p.objs.filter(o=>samplePts(o).some(([x,y])=>inPoly(x,y,a.poly))).map(o=>o.id));
+      if(ids.size){ sel={page:p,ids}; renderPage(p); showSelbar(); } else renderPage(p);
+    } else if(a.tool==='move'){
+      if(Math.abs(a.dx)+Math.abs(a.dy)<1){ renderPage(p); return; }
+      const after=p.objs.map(o=>sel.ids.has(o.id)?moveObj(o,a.dx,a.dy):o);
+      commitObjs(p,after); showSelbar();
+    }
+  };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+  c.addEventListener('pointerleave', ()=>{ if(!act && S.tool==='eraser') clearLive(p); });
+}
+function commitObjs(p, after){ const before=p.objs; p.objs=after; pushUndo({k:'objs',page:p,before,after}); renderPage(p); touchPage(p); }
+function drawLive(){
+  const a=act; if(!a) return; const p=a.p; const g=clearLive(p);
+  if(a.tool==='pen'||a.tool==='hl') drawObj(g,a.o);
+  else if(a.tool==='shape'){ const o=shapeObj(a); if(o) drawObj(g,o); }
+  else if(a.tool==='lasso'){ g.setLineDash([6,5]); g.strokeStyle='#e4572e'; g.lineWidth=1.5; g.fillStyle='rgba(228,87,46,.06)'; g.beginPath(); a.poly.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y)); g.closePath(); g.fill(); g.stroke(); }
+  else if(a.tool==='move'){ g.translate(a.dx,a.dy); drawObjs(g,p.objs.filter(o=>sel.ids.has(o.id)),p); g.setTransform(1,0,0,1,0,0); const s=p.lv.width/PW; g.setTransform(s,0,0,s,0,0); drawSelBox(g, selBox(), a.dx, a.dy);
+    // hide originals: re-render base without them
+    const bg=p.cv.getContext('2d'); bg.setTransform(s,0,0,s,0,0); bg.clearRect(0,0,PW,PH); drawPaper(bg,cur,p,1/s); drawObjs(bg,p.objs.filter(o=>!sel.ids.has(o.id)),p); hideSelbar(); }
+}
+function straightenHL(o){ // if highlighter stroke is nearly straight, snap it
+  const p=o.p, n=p.length/3, x1=p[0],y1=p[1],x2=p[(n-1)*3],y2=p[(n-1)*3+1];
+  const L=Math.hypot(x2-x1,y2-y1); if(L<30) return o;
+  let maxd=0; for(let i=0;i<n;i++) maxd=Math.max(maxd,segDist(p[i*3],p[i*3+1],x1,y1,x2,y2));
+  if(maxd < Math.max(6,o.w*.45) && Math.abs(y2-y1)/L<0.18) return {...o,p:[x1,y1,.5,x2,y1+(y2-y1),.5]};
+  return o;
+}
+function shapeObj(a){
+  let {x0,y0,x,y}=a; if(Math.hypot(x-x0,y-y0)<3) return null;
+  const k=S.shape.k;
+  if(a.shift && (k==='rect'||k==='ell')){ const d=Math.max(Math.abs(x-x0),Math.abs(y-y0)); x=x0+Math.sign(x-x0||1)*d; y=y0+Math.sign(y-y0||1)*d; }
+  if(a.shift && (k==='line'||k==='arrow')){ const ang=Math.round(Math.atan2(y-y0,x-x0)/(Math.PI/4))*(Math.PI/4), L=Math.hypot(x-x0,y-y0); x=x0+L*Math.cos(ang); y=y0+L*Math.sin(ang); }
+  return {id:uid(),t:k,c:S.shape.c,w:S.shape.w,p:[+x0.toFixed(1),+y0.toFixed(1),+x.toFixed(1),+y.toFixed(1)]};
+}
+function eraseAt(p,x0,y0,x1,y1){
+  const r=S.eraser.w/2; const steps=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/(r/2)));
+  let hit=null;
+  for(const o of p.objs){ for(let k=0;k<=steps;k++){ const x=x0+(x1-x0)*k/steps, y=y0+(y1-y0)*k/steps; if(hitObj(o,x,y,r)){ (hit||(hit=new Set())).add(o.id); break; } } }
+  if(hit){ p.objs=p.objs.filter(o=>!hit.has(o.id)); renderPage(p); }
+}
+function eraserCursor(p,e){ const [x,y]=pagePt(p,e); const g=clearLive(p); g.strokeStyle='#888'; g.lineWidth=1; g.beginPath(); g.arc(x,y,S.eraser.w/2,0,7); g.stroke(); }
+
+/* ---------- selection ---------- */
+function selBox(){ if(!sel) return null; let b=[1e9,1e9,-1e9,-1e9]; for(const o of sel.page.objs) if(sel.ids.has(o.id)){ const q=bbox(o); b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]; } return b; }
+const inBox=(b,x,y)=>b&&x>=b[0]-6&&x<=b[2]+6&&y>=b[1]-6&&y<=b[3]+6;
+function drawSelBox(g,b,dx=0,dy=0){ g.save(); g.setLineDash([6,4]); g.strokeStyle='#e4572e'; g.lineWidth=1.5; g.strokeRect(b[0]-6+dx,b[1]-6+dy,b[2]-b[0]+12,b[3]-b[1]+12); g.restore(); }
+function drawSel(p){ const g=clearLive(p); const b=selBox(); if(b) drawSelBox(g,b); }
+function clearSel(){ if(!sel) return; const p=sel.page; sel=null; clearLive(p); renderPage(p); hideSelbar(); }
+function showSelbar(){
+  if(!sel) return; const p=sel.page, b=selBox(); const r=p.cv.getBoundingClientRect(); const s=r.width/PW;
+  const bar=$('selbar'); $('ocrBtn').hidden=!(sampleOK && p.objs.some(o=>sel.ids.has(o.id)&&o.t==='pen')); bar.style.display='flex';
+  let top=r.top+(b[1]-6)*s-54; if(top<70) top=r.top+(b[3]+6)*s+10;
+  bar.style.top=Math.max(8,top)+'px'; bar.style.left=Math.max(8,Math.min(innerWidth-bar.offsetWidth-8, r.left+b[0]*s))+'px';
+}
+function hideSelbar(){ $('selbar').style.display='none'; }
+$('scroller').addEventListener('scroll',()=>{ if(sel) showSelbar(); });
+$('selbar').onclick=e=>{
+  const a=e.target.dataset.a; if(!a||!sel) return; const p=sel.page;
+  if(a==='ocr'){ runOcr(); return; }
+  if(a==='del'){ const after=p.objs.filter(o=>!sel.ids.has(o.id)); sel=null; hideSelbar(); clearLive(p); commitObjs(p,after); }
+  else if(a==='dup'){ const copies=p.objs.filter(o=>sel.ids.has(o.id)).map(o=>({...moveObj(o,20,20),id:uid()})); commitObjs(p,[...p.objs,...copies]); sel.ids=new Set(copies.map(o=>o.id)); renderPage(p); showSelbar(); }
+  else if(a==='color'){ const c=(S[S.tool==='lasso'?'pen':S.tool]||S.pen).c||S.pen.c; commitObjs(p,p.objs.map(o=>sel.ids.has(o.id)&&o.t!=='img'?{...o,c:o.t==='hl'?o.c:c}:o)); renderPage(p); }
+  else clearSel();
+};
+
+/* ---------- text ---------- */
+let ta=null;
+function startText(p,x,y,existing){
+  commitText();
+  // click on existing text → edit it
+  if(!existing){ const hit=[...p.objs].reverse().find(o=>o.t==='text'&&inBox(bbox(o),x,y)); if(hit) existing=hit; }
+  const o = existing || {id:uid(),t:'text',c:S.text.c,w:S.text.w,p:[x,y-S.text.w*.6],v:''};
+  ta=document.createElement('textarea'); ta.className='tx'; ta.value=o.v;
+  const z=S.zoom; Object.assign(ta.style,{left:o.p[0]*z+'px',top:o.p[1]*z+'px',fontSize:o.w*z+'px',color:o.c});
+  ta._o=o; ta._p=p; ta._existing=!!existing;
+  p.el.appendChild(ta);
+  if(existing){ p.objs=p.objs.filter(x=>x.id!==o.id); renderPage(p); p.objs=[...p.objs,o]; p._hidden=o.id; renderHidden(p); }
+  const fit=()=>{ ta.style.height='auto'; ta.style.height=ta.scrollHeight+'px'; ta.style.width='auto'; ta.style.width=Math.max(120, Math.min((PW-o.p[0])*z-4, Math.max(...ta.value.split('\n').map(l=>measure(l,o.w)))*z+30))+'px'; };
+  ta.oninput=fit; fit();
+  ta.onkeydown=e=>{ if(e.key==='Escape'){ e.preventDefault(); commitText(); } e.stopPropagation(); };
+  setTimeout(()=>ta&&ta.focus(),0);
+  const born=performance.now(); ta.onblur=()=>setTimeout(()=>{ if(performance.now()-born<300 && ta===t0){ ta.focus(); return; } if(ta===t0) commitText(); },0); const t0=ta;
+}
+function renderHidden(p){ const g=p.cv.getContext('2d'); const s=p.cv.width/PW; g.setTransform(s,0,0,s,0,0); g.clearRect(0,0,PW,PH); drawPaper(g,cur,p,1/s); drawObjs(g,p.objs.filter(o=>o.id!==p._hidden),p); }
+function commitText(){
+  if(!ta) return; const t=ta; ta=null; const o=t._o, p=t._p; const v=t.value.replace(/\s+$/,'');
+  t.remove(); p._hidden=null;
+  const others=p.objs.filter(x=>x.id!==o.id);
+  const before = t._existing ? p.objs : p.objs;
+  if(!v){ if(t._existing) commitObjs(p,others); else renderPage(p); return; }
+  if(t._existing && v===o.v){ renderPage(p); return; }
+  commitObjs(p,[...others,{...o,v,c:t._existing?o.c:o.c}]);
+}
+
+/* ---------- options bar ---------- */
+function renderOpts(){
+  const t=S.tool, o=$('opts'); let h='';
+  if(t==='pen'||t==='text'||t==='shape'){
+    h+=COLORS.map(c=>`<button class="sw ${S[t].c===c?'on':''}" style="background:${c}" data-c="${c}" aria-label="颜色 ${c}"></button>`).join('');
+    h+=`<input type="color" id="custom" value="${S[t].c}" title="自定义颜色" aria-label="自定义颜色"><span class="sep"></span>`;
+  }
+  if(t==='hl') h+=HL_COLORS.map(c=>`<button class="sw ${S.hl.c===c?'on':''}" style="background:${c}" data-c="${c}" aria-label="颜色 ${c}"></button>`).join('')+'<span class="sep"></span>';
+  if(SIZES[t]) h+=SIZES[t].map(w=>{ const d=t==='text'?Math.round(w/3):Math.min(26,Math.max(3,t==='eraser'?w/1.5:t==='hl'?w*.8:w*2.2)); return `<button class="sz ${S[t].w===w?'on':''}" data-w="${w}" title="${t==='text'?w+'px':''}" aria-label="粗细 ${w}"><i style="width:${d}px;height:${d}px${t==='hl'?';border-radius:3px;background:'+S.hl.c:''}"></i></button>`; }).join('');
+  if(t==='shape') h+='<span class="sep"></span>'+[['line','直线'],['arrow','箭头'],['rect','矩形'],['ell','椭圆']].map(([k,l])=>`<button class="chip ${S.shape.k===k?'on':''}" data-k="${k}">${l}</button>`).join('')+'<span class="hint hide-s">按住 Shift 约束角度和比例</span>';
+  if(t==='eraser') h+='<span class="hint">擦除碰到的整条笔画</span>';
+  if(t==='lasso') h+='<span class="hint">圈选笔迹后可拖动、复制、删除、改色'+(sampleOK?'，或把手写字转为印刷体':'')+'</span>';
+  if(t==='hand') h+='<span class="hint">拖动页面浏览；书写时也可以按住空格临时切换</span>';
+  if(t==='text') h+='<span class="hint hide-s">点击页面任意位置输入，点已有文字可修改</span>';
+  if(t==='hl') h+='<span class="hint hide-s">画得够直会自动拉直</span>';
+  h+=`<span class="grow"></span><label title="开启后手指只用来滚动，只有手写笔能书写"><input type="checkbox" id="penOnly" ${S.penOnly?'checked':''}>仅手写笔书写</label>`;
+  if(showPaper){
+    h+=`<div style="flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:6px"><span class="hint">纸张</span>`+PAPERS.map(([k,l])=>`<button class="chip ${cur.paper===k?'on':''}" data-paper="${k}">${l}</button>`).join('')
+      +`<span class="sep"></span><span class="hint">底色</span>`+PCOLORS.map(([c,l])=>`<button class="sw ${cur.pcolor===c?'on':''}" style="background:${c}" data-pc="${c}" title="${l}" aria-label="${l}"></button>`).join('')+`</div>`;
+  }
+  o.innerHTML=h;
+}
+$('opts').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return; const t=S.tool;
+  if(b.dataset.c){ S[t].c=b.dataset.c; if(sel) $('selbar').querySelector('[data-a=color]').click(); }
+  if(b.dataset.w) S[t].w=+b.dataset.w;
+  if(b.dataset.k) S.shape.k=b.dataset.k;
+  if(b.dataset.paper){ cur.paper=b.dataset.paper; cur.updated=Date.now(); saveNoteSoon(); pages.forEach(renderPage); }
+  if(b.dataset.pc){ cur.pcolor=b.dataset.pc; cur.updated=Date.now(); saveNoteSoon(); pages.forEach(renderPage);
+    if(b.dataset.pc==='#2a2b2e' && S.pen.c===COLORS[0]) S.pen.c='#ffffff'; else if(b.dataset.pc!=='#2a2b2e' && S.pen.c==='#ffffff') S.pen.c=COLORS[0]; }
+  renderOpts(); savePrefs();
+});
+$('opts').addEventListener('input',e=>{ if(e.target.id==='custom'){ S[S.tool].c=e.target.value; savePrefs(); } if(e.target.id==='penOnly'){ S.penOnly=e.target.checked; savePrefs(); } });
+$('opts').addEventListener('change',e=>{ if(e.target.id==='custom') renderOpts(); });
+function setTool(t){
+  commitText(); if(t!=='lasso') clearSel();
+  S.tool=t; document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  $('scroller').style.cursor = t==='hand'?'grab':''; pages.forEach(p=>p.lv&&(p.lv.style.cursor= t==='hand'?'grab':t==='text'?'text':t==='eraser'?'none':'crosshair'));
+  renderOpts(); savePrefs();
+}
+document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
+$('paperBtn').onclick=()=>{ showPaper=!showPaper; $('paperBtn').classList.toggle('on',showPaper); renderOpts(); };
+function savePrefs(){ try{ localStorage.setItem('inkpad:prefs', JSON.stringify({tool:S.tool,pen:S.pen,hl:S.hl,eraser:S.eraser,text:S.text,shape:S.shape,penOnly:S.penOnly,penSeen:!!S.penSeen,zoom:S.zoom})); }catch(e){} }
+function loadPrefs(){ try{ const v=JSON.parse(localStorage.getItem('inkpad:prefs')||'null'); if(v) for(const k of ['pen','hl','eraser','text','shape']) Object.assign(S[k],v[k]||{}); if(v){ S.penOnly=!!v.penOnly; S.penSeen=!!v.penSeen; S.zoom=v.zoom||S.zoom; S.tool=v.tool||'pen'; } }catch(e){} }
+
+/* ---------- zoom ---------- */
+function setZoom(z, cx, cy){
+  z=Math.max(.4,Math.min(3,Math.round(z*100)/100)); if(z===S.zoom) return;
+  commitText();
+  const sc=$('scroller'); const r=sc.getBoundingClientRect();
+  cx = cx ?? r.width/2; cy = cy ?? r.height/2;
+  const fx=(sc.scrollLeft+cx), fy=(sc.scrollTop+cy), k=z/S.zoom;
+  S.zoom=z; layout();
+  sc.scrollLeft=fx*k-cx; sc.scrollTop=fy*k-cy; if(sel) showSelbar(); savePrefs();
+}
+function fitZoom(){ const w=$('scroller').clientWidth-40; return Math.min(1.1, Math.max(.4, w/PW)); }
+$('zin').onclick=()=>setZoom(S.zoom+.1); $('zout').onclick=()=>setZoom(S.zoom-.1);
+$('zoomLbl').ondblclick=()=>setZoom(fitZoom());
+$('scroller').addEventListener('wheel',e=>{ if(e.ctrlKey||e.metaKey){ e.preventDefault(); const r=$('scroller').getBoundingClientRect(); setZoom(S.zoom*Math.exp(-e.deltaY*0.002), e.clientX-r.left, e.clientY-r.top); } },{passive:false});
+// two-finger pinch on touch
+const touches=new Map(); let pinch=null;
+$('scroller').addEventListener('pointerdown',e=>{ if(e.pointerType!=='touch') return; touches.set(e.pointerId,[e.clientX,e.clientY]);
+  if(touches.size===2){ if(act&&act.p){ clearLive(act.p); renderPage(act.p); act=null; } const [a,b]=[...touches.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:S.zoom}; } },true);
+$('scroller').addEventListener('pointermove',e=>{ if(!touches.has(e.pointerId)) return; touches.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pinch&&touches.size===2){ const [a,b]=[...touches.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1]); const r=$('scroller').getBoundingClientRect(); setZoom(pinch.z*d/pinch.d,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top); } },true);
+const tEnd=e=>{ touches.delete(e.pointerId); if(touches.size<2) pinch=null; };
+$('scroller').addEventListener('pointerup',tEnd,true); $('scroller').addEventListener('pointercancel',tEnd,true);
+let rzT; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(sel) showSelbar(); },150); });
+
+/* ---------- keyboard ---------- */
+addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea')) return;
+  const m=e.ctrlKey||e.metaKey;
+  if(m&&e.key.toLowerCase()==='z'){ e.preventDefault(); e.shiftKey?redo():undo(); return; }
+  if(m&&e.key.toLowerCase()==='y'){ e.preventDefault(); redo(); return; }
+  if(m&&(e.key==='='||e.key==='+')){ e.preventDefault(); setZoom(S.zoom+.1); return; }
+  if(m&&e.key==='-'){ e.preventDefault(); setZoom(S.zoom-.1); return; }
+  if(m) return;
+  if(e.key===' '){ e.preventDefault(); if(!spaceDown){ spaceDown=true; pages.forEach(p=>p.lv.style.cursor='grab'); } return; }
+  if((e.key==='Delete'||e.key==='Backspace')&&sel){ $('selbar').querySelector('[data-a=del]').click(); return; }
+  if(e.key==='Escape'){ clearSel(); return; }
+  const k={p:'pen',h:'hl',e:'eraser',l:'lasso',t:'text',s:'shape'}[e.key.toLowerCase()]; if(k) setTool(k);
+});
+addEventListener('keyup',e=>{ if(e.key===' ' && spaceDown){ spaceDown=false; pages.forEach(p=>p.lv&&(p.lv.style.cursor=S.tool==='text'?'text':S.tool==='eraser'?'none':'crosshair')); } });
+
+/* ---------- import PDF / images ---------- */
+$('importBtn').onclick=()=>$('file').click();
+$('file').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) importFile(f); };
+let dragN=0;
+addEventListener('dragenter',e=>{ if([...(e.dataTransfer?.types||[])].includes('Files')){ dragN++; $('drop').style.display='grid'; } });
+addEventListener('dragleave',()=>{ if(--dragN<=0){ dragN=0; $('drop').style.display='none'; } });
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{ e.preventDefault(); dragN=0; $('drop').style.display='none'; const f=e.dataTransfer.files[0]; if(f) importFile(f, e); });
+addEventListener('paste',e=>{ if(e.target.matches('input,textarea')) return; const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/')); if(it) importFile(it.getAsFile()); });
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+async function ensurePdf(){
+  if(window.pdfjsLib) return window.pdfjsLib;
+  const base = NATIVE ? 'lib/pdfjs/' : 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  await loadScript(base+'pdf.min.js'); await loadScript(base+'pdf.worker.min.js');
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = base+'pdf.worker.min.js';
+  return window.pdfjsLib;
+}
+function curPageInView(){ const sc=$('scroller').getBoundingClientRect(); let best=pages[0], bd=1e9; for(const p of pages){ const r=p.el.getBoundingClientRect(); const d=Math.abs(r.top+r.height/3-sc.top-sc.height/3); if(d<bd){ bd=d; best=p; } } return best; }
+async function importFile(f){
+  if(f.type==='application/pdf' || /\.pdf$/i.test(f.name)){
+    busy('正在加载 PDF…');
+    try{
+      const lib=await ensurePdf();
+      const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()), isEvalSupported:false, disableWorker:true}).promise;
+      const n=Math.min(doc.numPages,200); const start=curPageInView();
+      const onlyBlank = pages.length===1 && !pages[0].objs.length && !pages[0].bg;
+      let at = onlyBlank ? 0 : pages.indexOf(start)+1;
+      if(onlyBlank) pages=[];
+      const added=[];
+      for(let i=1;i<=n;i++){
+        busy(`正在导入第 ${i} / ${n} 页…`);
+        const pg=await doc.getPage(i); const vp0=pg.getViewport({scale:1}); const sc=Math.min(2.2, 1700/Math.max(vp0.width,vp0.height)); const vp=pg.getViewport({scale:sc});
+        const cv=document.createElement('canvas'); cv.width=Math.round(vp.width); cv.height=Math.round(vp.height);
+        const g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height);
+        await pg.render({canvasContext:g,viewport:vp}).promise;
+        const p={id:uid(),noteId:cur.id,i:0,objs:[],updated:Date.now(),bg:cv.toDataURL('image/jpeg',.85),bgW:cv.width,bgH:cv.height};
+        pages.splice(at++,0,p); added.push(p);
+      }
+      if(onlyBlank && (!cur.title || /^笔记 /.test(cur.title))){ cur.title=f.name.replace(/\.pdf$/i,''); $('title').value=cur.title; }
+      reindex(); pages.forEach(p=>savePageLocal(p)); buildPages();
+      if(!onlyBlank) added.forEach(p=>pushUndo({k:'addPage',page:p,at:pages.indexOf(p)}));
+      undoStack = onlyBlank ? [] : undoStack; updUndo();
+      added[0].el.scrollIntoView({block:'start'});
+      toast(`已导入 ${added.length} 页${doc.numPages>200?'（最多 200 页）':''}，可以直接在上面批注`);
+      if(db) $('sync').textContent='PDF 底图只存在此浏览器，笔迹会同步';
+    }catch(err){ toast('PDF 导入失败：'+(err&&err.message||'无法读取文件')); }
+    busy(null); return;
+  }
+  if(f.type.startsWith('image/')){
+    busy('正在插入图片…');
+    try{
+      const url=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(f); });
+      const im=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; });
+      // downscale to keep storage small
+      const max=1400, k=Math.min(1,max/Math.max(im.width,im.height)); const cv=document.createElement('canvas'); cv.width=Math.round(im.width*k); cv.height=Math.round(im.height*k); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+      const src=cv.toDataURL(f.type==='image/png'?'image/png':'image/jpeg',.88);
+      const p=curPageInView(); const w=Math.min(PW-120, cv.width), h=w*cv.height/cv.width;
+      const sc=$('scroller').getBoundingClientRect(), r=p.cv.getBoundingClientRect(); const cy=Math.max(40,Math.min(PH-h-40,((sc.top+sc.height/2)-r.top)/r.height*PH-h/2));
+      const o={id:uid(),t:'img',src,p:[(PW-w)/2,cy,w,h]};
+      commitObjs(p,[...p.objs,o]); setTool('lasso'); sel={page:p,ids:new Set([o.id])}; renderPage(p); showSelbar();
+      toast('图片已插入，可用套索拖动位置');
+    }catch(err){ toast('无法读取这张图片'); }
+    busy(null); return;
+  }
+  toast('只支持 PDF 和图片文件');
+}
+
+/* ---------- handwriting → printed text (asks Claude) ---------- */
+let sample=null, sampleOK=false;
+if(NATIVE && NP.Handwriting){ sampleOK=true; }
+else (async()=>{ try{ const s=await claude.use('sample'); if(s){ const lim=await s.limits().catch(()=>null); if(lim && lim.images){ sample=s; sampleOK=true; if(S.tool==='lasso') renderOpts(); if(sel) showSelbar(); } } }catch(e){} })();
+let ocrJob=null;
+async function runOcr(){
+  if(!sel||!sampleOK) return;
+  const p=sel.page, ink=p.objs.filter(o=>sel.ids.has(o.id)&&o.t!=='img'&&o.t!=='text'&&o.t!=='hl');
+  if(!ink.length){ toast('选区里没有手写笔迹'); return; }
+  // render the selected ink, black on white, cropped
+  let b=[1e9,1e9,-1e9,-1e9]; for(const o of ink){ const q=bbox(o); b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]; }
+  const pad=16, w=b[2]-b[0]+pad*2, h=b[3]-b[1]+pad*2, k=Math.min(3, 1600/Math.max(w,h));
+  const cv=document.createElement('canvas'); cv.width=Math.round(w*k); cv.height=Math.round(h*k);
+  const g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height);
+  g.setTransform(k,0,0,k,(pad-b[0])*k,(pad-b[1])*k);
+  for(const o of ink) drawObj(g,{...o,c:'#000',w:Math.max(o.w,1.6)});
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  hideSelbar();
+  $('ocrText').value=''; $('ocrText').disabled=true; $('ocrMsg').textContent='正在识别手写内容…';
+  $('ocrYes').disabled=$('ocrAdd').disabled=true; $('ocrBox').style.display='grid';
+  const ctl=new AbortController(); ocrJob={ctl,p,ink,b,ids:new Set(sel.ids)};
+  try{
+    if(NATIVE){
+      const r=await NP.Handwriting.recognize({image:await blobToB64(blob), languages:['zh-Hans','zh-Hant','en-US']});
+      if(ocrJob?.ctl!==ctl) return;
+      const txt=(r&&r.text||'').trim();
+      $('ocrMsg').textContent = txt ? '核对一下，可以直接修改文字。' : '没有认出文字，可以手动输入，或取消后重新圈选。';
+      $('ocrText').value=txt;
+      $('ocrText').disabled=false; $('ocrYes').disabled=$('ocrAdd').disabled=false; $('ocrText').focus();
+      return;
+    }
+    const res=await sample(
+`You are a handwriting recognizer for a note-taking app. The attached image shows handwritten notes (ink only, black on white). Transcribe exactly what is written.
+Rules:
+- Output ONLY the transcribed text, nothing else: no quotes, no explanations, no markdown.
+- Keep the writer's language (Chinese, English, or mixed). Use simplified or traditional Chinese exactly as written.
+- Keep line breaks where the writing starts a new line. Keep bullets, numbering and punctuation.
+- Math: write it inline in plain Unicode (e.g. x² + 3x = 10, √2, ½, ≤, π, ∫), never LaTeX.
+- If a word is unclear, give your best guess. If there is no readable writing at all, output exactly: [无法识别]`,
+      {images:[blob], modelTier:'default', signal:ctl.signal, cache:false,
+       onText:({text})=>{ if(text && text!=='Thinking...') $('ocrText').value=text; }});
+    if(ocrJob?.ctl!==ctl) return;
+    const txt=(res.text||'').trim();
+    if(!txt || txt==='[无法识别]'){ $('ocrMsg').textContent='没有认出文字，可以手动输入，或取消后重新圈选。'; $('ocrText').value=''; }
+    else { $('ocrMsg').textContent='核对一下，可以直接修改文字。'; $('ocrText').value=txt; }
+  }catch(err){
+    if(ocrJob?.ctl!==ctl) return;
+    $('ocrMsg').textContent = err&&err.code==='rate_limited' ? '请求太频繁，请稍后再试。' : err&&err.code==='not_granted' ? '没有获得使用 Claude 识别的许可。' : '识别失败：'+(err&&err.message||'请稍后重试');
+  }
+  $('ocrText').disabled=false; $('ocrYes').disabled=$('ocrAdd').disabled=false; $('ocrText').focus();
+}
+function finishOcr(mode){
+  const j=ocrJob; ocrJob=null; $('ocrBox').style.display='none';
+  if(!j){ return; }
+  if(mode==='cancel'){ j.ctl.abort(); if(sel) showSelbar(); return; }
+  const v=$('ocrText').value.replace(/\s+$/,''); if(!v){ toast('没有文字可插入'); if(sel) showSelbar(); return; }
+  const p=j.p, b=j.b, lines=v.split('\n').length;
+  // estimate size from the handwriting height per line
+  const size=Math.round(Math.max(14,Math.min(64,(b[3]-b[1])/lines/1.3*0.85)));
+  const counts={}; for(const o of j.ink.filter(o=>o.t==='pen')) counts[o.c]=(counts[o.c]||0)+1;
+  const color=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0]?.[0]||S.text.c;
+  let x=b[0]-5, y=b[1]-3;
+  if(mode==='add'){ y=b[3]+8; if(y+lines*size*1.3>PH-10) y=Math.max(10,b[1]-lines*size*1.3-10); }
+  const maxW=PW-x-10; let sz=size; while(sz>12 && Math.max(...v.split('\n').map(l=>measure(l,sz)))+10>maxW) sz--;
+  const o={id:uid(),t:'text',c:color,w:sz,p:[Math.max(4,x),Math.max(4,y)],v};
+  const inkIds=new Set(j.ink.map(o=>o.id));
+  const after = mode==='replace' ? [...p.objs.filter(x=>!inkIds.has(x.id)),o] : [...p.objs,o];
+  sel=null; clearLive(p); commitObjs(p,after);
+  sel={page:p,ids:new Set([o.id])}; renderPage(p); showSelbar();
+  toast(mode==='replace'?'已转为印刷体，可撤销':'已插入印刷体文字');
+}
+$('ocrYes').onclick=()=>finishOcr('replace'); $('ocrAdd').onclick=()=>finishOcr('add'); $('ocrNo').onclick=()=>finishOcr('cancel');
+$('ocrText').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Escape') finishOcr('cancel'); if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)) finishOcr('replace'); });
+
+/* ---------- export ---------- */
+let downloads=null;
+if(NATIVE && NP.Handwriting) $('exportBtn').hidden=false;
+else (async()=>{ try{ downloads=await claude.use('downloads'); if(downloads) $('exportBtn').hidden=false; }catch(e){} })();
+async function saveFile(filename, blob){
+  if(NATIVE && NP.Handwriting){ await NP.Handwriting.shareFile({filename, data:await blobToB64(blob)}); return true; }
+  if(downloads){ await downloads.save({filename, data:blob}); return true; }
+  return false;
+}
+$('exportBtn').onclick=async()=>{
+  const p=curPageInView(); const cv=document.createElement('canvas'); cv.width=PW*2; cv.height=PH*2; const g=cv.getContext('2d'); g.scale(2,2);
+  drawPaper(g,cur,p,.5); drawObjs(g,p.objs,p);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  try{ await saveFile((cur.title||'笔记')+'-第'+(p.i+1)+'页.png', blob); }catch(e){ toast('未能保存文件'); }
+};
+
+/* ---------- backup / restore ---------- */
+$('bkOut').onclick=async()=>{
+  commitText(); busy('正在打包所有笔记…');
+  try{
+    const all=[]; for(const n of notes){ const ps=(n.id===cur?.id?pages:await loadPagesLocal(n.id)).map(p=>{ const v={id:p.id,noteId:p.noteId,i:p.i,updated:p.updated,objs:p.objs.map(o=>{ const c={...o}; delete c._im; return c; })}; if(p.bg){ v.bg=p.bg; v.bgW=p.bgW; v.bgH=p.bgH; } return v; }); all.push({note:{...n},pages:ps}); }
+    const blob=new Blob([JSON.stringify({app:'inkpad',version:1,exported:Date.now(),notes:all})],{type:'application/json'});
+    const d=new Date(), name='墨记备份-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
+    busy(null);
+    if(!await saveFile(name, blob)) toast('当前环境不支持保存文件');
+  }catch(e){ busy(null); toast('备份失败'); }
+};
+$('bkIn').onclick=()=>$('bkFile').click();
+$('bkFile').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  let data; try{ data=JSON.parse(await f.text()); }catch(err){ toast('不是有效的备份文件'); return; }
+  if(!data || data.app!=='inkpad' || !Array.isArray(data.notes)){ toast('不是墨记的备份文件'); return; }
+  const fresh=data.notes.filter(x=>x&&x.note&&!notes.some(n=>n.id===x.note.id)).length, same=data.notes.length-fresh;
+  if(!await ask('从备份恢复？','备份里有 '+data.notes.length+' 本笔记'+(same?'，其中 '+same+' 本与现有笔记相同，将用备份里的版本覆盖':'')+'。','恢复')) return;
+  busy('正在恢复…');
+  try{
+    for(const x of data.notes){ if(!x||!x.note||!x.note.id) continue;
+      const n={id:String(x.note.id),title:String(x.note.title||''),created:+x.note.created||Date.now(),updated:+x.note.updated||Date.now(),paper:String(x.note.paper||'lined'),pcolor:String(x.note.pcolor||'#ffffff')};
+      const old=notes.find(m=>m.id===n.id); if(old){ for(const p of await loadPagesLocal(n.id)){ if(idb) await idbDel('pages',p.id); else mem.pages.delete(p.id); } Object.assign(old,n); } else notes.push(n);
+      await saveNoteLocal(n); cloudSaveNote(n);
+      for(const p of (x.pages||[])){ const v={id:String(p.id),noteId:n.id,i:+p.i||0,updated:+p.updated||Date.now(),objs:Array.isArray(p.objs)?p.objs.filter(o=>o&&typeof o==='object'&&(o.t!=='img'||(typeof o.src==='string'&&o.src.startsWith('data:image/')))):[]}; if(typeof p.bg==='string'&&p.bg.startsWith('data:image/')){ v.bg=p.bg; v.bgW=+p.bgW; v.bgH=+p.bgH; } await savePageLocal(v); cloudSavePage(v); }
+    }
+    busy(null); toast('已恢复 '+data.notes.length+' 本笔记');
+    if(cur) await openNote(notes.find(n=>n.id===cur.id)?cur.id:notes[0].id); renderList();
+  }catch(err){ busy(null); toast('恢复失败'); }
+};
+
+/* ---------- boot ---------- */
+async function boot(){
+  loadPrefs();
+  idb = await openIDB();
+  notes = idb ? (await idbAll('notes'))||[] : [];
+  if(!notes.length){ await newNote(false); await seedWelcome(); }
+  sortNotes();
+  let last=null; try{ last=localStorage.getItem('inkpad:last'); }catch(e){}
+  let hadPrefs=false; try{ hadPrefs=!!localStorage.getItem('inkpad:prefs'); }catch(e){}
+  if(!hadPrefs) S.zoom=fitZoom();
+  if(innerWidth<=760){ document.body.classList.add('closed'); S.zoom=Math.min(S.zoom,fitZoom()); }
+  await openNote(notes.find(n=>n.id===last) ? last : notes[0].id);
+  setTool(S.tool);
+  initCloud();
+}
+async function seedWelcome(){
+  // A short handwritten-style welcome page so the canvas opens mid-use (sample content)
+  const n=notes[0]; n.title='欢迎使用墨记'; await saveNoteLocal(n);
+  const ps=await loadPagesLocal(n.id); const p=ps[0];
+  const T=(x,y,v,w=22,c=COLORS[0])=>({id:uid(),t:'text',c,w,p:[x,y],v});
+  const wave=(x,y,len,amp,c,w)=>{ const pts=[]; for(let i=0;i<=len;i+=6) pts.push(+(x+i).toFixed(1),+(y+Math.sin(i/14)*amp).toFixed(1),+(0.45+0.25*Math.sin(i/30)).toFixed(2)); return {id:uid(),t:'pen',c,w,pr:1,p:pts}; };
+  p.objs=[
+    T(100,62,'欢迎使用墨记',40),
+    {id:uid(),t:'hl',c:HL_COLORS[0],w:22,p:[98,108,.5,350,108,.5]},
+    T(100,152,'· 选上方的钢笔，直接在纸上写；手写笔支持压感',20),
+    T(100,184,'· 荧光笔画直线会自动拉直；橡皮擦碰到哪条擦哪条',20),
+    T(100,216,'· 套索圈住笔迹，可以拖动、复制、删除、改颜色',20),
+    T(100,248,'· 右上角导入 PDF 或图片，在上面批注',20),
+    T(100,280,'· Ctrl + 滚轮缩放，按住空格拖动页面',20),
+    T(100,312,'· 笔记会自动保存，左侧笔记库可以搜索和切换',20),
+    T(100,344,'· 用套索圈住手写字，点「转为文字」变成印刷体',20),
+    wave(110,440,300,8,COLORS[1],3),
+    {id:uid(),t:'arrow',c:COLORS[2],w:2.4,p:[430,440,520,410]},
+    T(530,390,'试试在这里写字',22,COLORS[2]),
+    {id:uid(),t:'ell',c:COLORS[3],w:2.4,p:[110,490,300,580]},
+    {id:uid(),t:'rect',c:COLORS[4],w:2.4,p:[340,495,520,575]},
+    T(100,1000,'这一页是示例内容，可以用页面右上角的按钮清空或删除。',14,'#8a8783'),
+  ];
+  await savePageLocal(p);
+}
+boot();
+}
+</script>
+</body>
+</html>

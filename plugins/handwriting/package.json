@@ -1,0 +1,9 @@
+{
+  "name": "capacitor-handwriting",
+  "version": "1.0.0",
+  "description": "On-device handwriting recognition with Apple Vision",
+  "main": "index.js",
+  "files": ["ios/Sources", "Package.swift", "CapacitorHandwriting.podspec", "index.js"],
+  "capacitor": { "ios": { "src": "ios" } },
+  "peerDependencies": { "@capacitor/core": ">=9.0.0" }
+}
