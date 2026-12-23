@@ -3,3 +3,5 @@ www/
 build/
 dist/
 .DS_Store
+build-linux/
+.sdk-repo/

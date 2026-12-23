@@ -1,8 +1,8 @@
-name: Build iOS IPA
+name: Build iOS IPA (macOS, Xcode)
 
+# Manual only: macOS runners are not available to this account.
+# The automatic build is ios-linux.yml.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -65,7 +65,7 @@ jobs:
       - name: Publish to Releases (easy download on iPhone)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
+          tag_name: ios-mac-${{ github.run_number }}
           name: 墨记 build ${{ github.run_number }}
           body: 未签名的 .ipa，需要用 Sideloadly / AltStore 或自己的开发者证书签名后安装。见 README。
           files: dist/Moji-unsigned.ipa

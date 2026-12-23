@@ -1,0 +1,71 @@
+name: Build iOS IPA (Linux)
+
+# Builds the iOS app on a Linux runner, without Xcode:
+# the Objective-C shell in native/ is compiled with clang and linked with LLVM's ld64.lld
+# against an iOS SDK, then packaged with the web app into an unsigned .ipa.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-linux-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SDK_REPO: https://github.com/theos/sdks
+      SDK_COMMIT: 0222fd5413cf4b9af096f37b4621afa2688572f7
+      SDK_NAME: iPhoneOS16.5.sdk
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install clang and lld
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld zip
+          clang --version | head -1
+          ls /usr/bin | grep -E '^ld64\.lld' || true
+
+      - name: Fetch iOS SDK
+        run: |
+          mkdir .sdk-repo && cd .sdk-repo
+          git init -q
+          git remote add origin "$SDK_REPO"
+          git sparse-checkout set "$SDK_NAME"
+          git fetch -q --depth 1 --filter=blob:none origin "$SDK_COMMIT"
+          git checkout -q FETCH_HEAD
+          du -sh "$SDK_NAME"
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Build .ipa
+        run: IOS_SDK="$PWD/.sdk-repo/$SDK_NAME" BUILD_NUMBER=${{ github.run_number }} scripts/build-ipa-linux.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Moji-unsigned-ipa
+          path: build-linux/Moji-unsigned.ipa
+
+      - name: Publish to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-${{ github.run_number }}
+          name: 墨记 iOS 第 ${{ github.run_number }} 次构建
+          make_latest: true
+          body: |
+            未签名的 iOS 安装包（iPhone / iPad，iOS 15 及以上）。
+            需要用 Sideloadly、AltStore 或自己的开发者证书签名后安装，见 README。
+          files: build-linux/Moji-unsigned.ipa

@@ -8,10 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
+:root{color-scheme:light dark;--desk:#e7e4df;--bar:#fff;--side:#2b2a2e;--ink:#1d1c1f;--mute:#6d6a66;--line:#d8d4ce;--acc:#e4572e;--accs:#fde4dc;--hover:#f2efeb}
+@media(prefers-color-scheme:dark){:root{--desk:#18181a;--bar:#26262a;--side:#111113;--ink:#ecebe8;--mute:#9b9894;--line:#3a3a3f;--accs:#4a2418;--hover:#323237}}
+@supports(color:light-dark(#000,#fff)){:root{
 --desk:light-dark(#e7e4df,#18181a);--bar:light-dark(#ffffff,#26262a);--side:light-dark(#2b2a2e,#111113);
 --ink:light-dark(#1d1c1f,#ecebe8);--mute:light-dark(#6d6a66,#9b9894);--line:light-dark(#d8d4ce,#3a3a3f);
---acc:#e4572e;--accs:light-dark(#fde4dc,#4a2418);--hover:light-dark(#f2efeb,#323237)}
+--acc:#e4572e;--accs:light-dark(#fde4dc,#4a2418);--hover:light-dark(#f2efeb,#323237)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -192,7 +194,7 @@ const NP = NATIVE ? (window.Capacitor.Plugins||{}) : {};
 const blobToB64 = b => new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(b); });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DPR = () => Math.min(window.devicePixelRatio || 1, 2.5);
+const DPR = () => Math.min(window.devicePixelRatio || 1, 2);
 let toastT;
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2200); }
 function busy(m){ $('busy').style.display = m ? 'grid' : 'none'; if(m) $('busyTxt').textContent = m; }
@@ -205,7 +207,7 @@ let idb = null;
 function openIDB(){ return new Promise(res=>{ try{ const r=indexedDB.open('inkpad',1);
   r.onupgradeneeded=()=>{ const d=r.result; d.createObjectStore('notes',{keyPath:'id'}); const p=d.createObjectStore('pages',{keyPath:'id'}); p.createIndex('note','noteId'); };
   r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); }catch(e){ res(null); } }); }
-function tx(store, mode, fn){ return new Promise(res=>{ if(!idb) return res(null); try{ const t=idb.transaction(store,mode); const s=t.objectStore(store); const r=fn(s); t.oncomplete=()=>res(r && r.result); t.onerror=()=>res(null); }catch(e){ res(null); } }); }
+function tx(store, mode, fn){ return new Promise(res=>{ if(!idb) return res(null); try{ const t=idb.transaction(store,mode); const s=t.objectStore(store); const r=fn(s); t.oncomplete=()=>res(r && r.result); t.onerror=()=>res(null); t.onabort=()=>res(null); }catch(e){ res(null); } }); }
 const idbAll = store => tx(store,'readonly',s=>s.getAll());
 const idbPut = (store,v) => tx(store,'readwrite',s=>s.put(v));
 const idbDel = (store,k) => tx(store,'readwrite',s=>s.delete(k));
@@ -272,19 +274,30 @@ async function flushCloud(){
 }
 
 /* ---------- persistence wrappers ---------- */
-async function saveNoteLocal(n){ if(idb) await idbPut('notes',{...n}); else mem.notes.set(n.id,{...n}); }
-async function savePageLocal(p){ const v={...p}; delete v.cv; if(idb) await idbPut('pages',v); else mem.pages.set(p.id,v); }
+async function saveNoteLocal(n){ const v={id:n.id,title:n.title,created:n.created,updated:n.updated,paper:n.paper,pcolor:n.pcolor}; if(idb){ if(await idbPut('notes',v)==null) saveFailed(); } else mem.notes.set(n.id,v); }
+function cleanObj(o){ if(!o||!o._im) return o; const c={...o}; delete c._im; return c; }
+function pageRecord(p){ const v={id:p.id,noteId:p.noteId,i:p.i,updated:p.updated||0,objs:(p.objs||[]).map(cleanObj)}; if(p.bg){ v.bg=p.bg; v.bgW=p.bgW; v.bgH=p.bgH; } if(p.missingBg) v.missingBg=true; return v; }
+let saveWarned=false;
+function saveFailed(){ if(saveWarned) return; saveWarned=true; toast('保存失败：存储空间可能已满，请尽快「备份全部」'); }
+async function savePageLocal(p){ const v=pageRecord(p); if(idb){ if(await idbPut('pages',v)==null) saveFailed(); } else mem.pages.set(p.id,v); }
 async function loadPagesLocal(nid){ const ps = idb ? (await idbPagesOf(nid))||[] : [...mem.pages.values()].filter(p=>p.noteId===nid); return ps.sort((a,b)=>a.i-b.i); }
 async function removeLocal(nid){ for(const p of await loadPagesLocal(nid)){ if(idb) await idbDel('pages',p.id); else mem.pages.delete(p.id); } if(idb) await idbDel('notes',nid); else mem.notes.delete(nid); }
-const pageSaveT = new Map();
+const pageSaveT = new Map(), pendingPages = new Map();
 function touchPage(p){
   p.updated = Date.now(); cur.updated = p.updated;
-  clearTimeout(pageSaveT.get(p.id));
-  pageSaveT.set(p.id, setTimeout(()=>{ savePageLocal(p); cloudSavePage(p); }, 400));
+  clearTimeout(pageSaveT.get(p.id)); pendingPages.set(p.id,p);
+  pageSaveT.set(p.id, setTimeout(()=>{ pendingPages.delete(p.id); savePageLocal(p); cloudSavePage(p); }, 400));
   saveNoteSoon();
 }
+function flushSaves(){
+  for(const [id,p] of pendingPages){ clearTimeout(pageSaveT.get(id)); savePageLocal(p); cloudSavePage(p); }
+  pendingPages.clear();
+  if(noteT && cur){ clearTimeout(noteT); noteT=null; saveNoteLocal(cur); cloudSaveNote(cur); }
+}
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ commitText(); flushSaves(); } });
+addEventListener('pagehide',()=>flushSaves());
 let noteT;
-function saveNoteSoon(){ clearTimeout(noteT); noteT=setTimeout(()=>{ saveNoteLocal(cur); cloudSaveNote(cur); renderList(); }, 500); }
+function saveNoteSoon(){ clearTimeout(noteT); noteT=setTimeout(()=>{ noteT=null; saveNoteLocal(cur); cloudSaveNote(cur); renderList(); }, 500); }
 
 /* ---------- notes library ---------- */
 function sortNotes(){ notes.sort((a,b)=>(b.updated||0)-(a.updated||0)); }
@@ -450,23 +463,35 @@ function buildPages(){
     const el=document.createElement('div'); el.className='page'; el.dataset.id=p.id;
     el.innerHTML=`<canvas class="base"></canvas><canvas class="live"></canvas><span class="no">${i+1} / ${pages.length}</span>
       <div class="pm"><button data-pa="up" title="上移" aria-label="上移"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button data-pa="down" title="下移" aria-label="下移"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button data-pa="add" title="在后面插入新页" aria-label="插入新页"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-pa="clear" title="清空此页" aria-label="清空此页"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></button><button data-pa="del" title="删除此页" aria-label="删除此页"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div>`;
-    p.el=el; p.cv=el.querySelector('.base'); p.lv=el.querySelector('.live');
+    p.el=el; p.cv=el.querySelector('.base'); p.lv=el.querySelector('.live'); p.vis=i<3;
+    for(const c of [p.cv,p.lv]){ c.width=0; c.height=0; }
     wrap.appendChild(el); bindPage(p);
   });
+  if(pageObs){ pageObs.disconnect(); pages.forEach(p=>pageObs.observe(p.el)); }
   const add=document.createElement('button'); add.id='addPage'; add.textContent='＋ 添加页面'; add.onclick=()=>addPage(pages.length); wrap.appendChild(add);
   layout();
 }
+const pageObs = 'IntersectionObserver' in window ? new IntersectionObserver(es=>{
+  for(const e of es){ const p=pages.find(x=>x.el===e.target); if(p){ p.vis=e.isIntersecting; sizeCanvas(p); } }
+},{root:$('scroller'),rootMargin:'150% 0px'}) : null;
+function sizeCanvas(p){
+  const on = !pageObs || p.vis || (act&&act.p===p) || (sel&&sel.page===p) || (ta&&ta._p===p);
+  const w=on?Math.round(PW*S.zoom*DPR()):0, h=on?Math.round(PH*S.zoom*DPR()):0;
+  if(p.cv.width===w && p.cv.height===h) return;
+  for(const c of [p.cv,p.lv]){ c.width=w; c.height=h; }
+  if(w) renderPage(p);
+}
 function layout(){
-  const z=S.zoom, d=DPR();
+  const z=S.zoom;
   for(const p of pages){
     p.el.style.width=PW*z+'px'; p.el.style.height=PH*z+'px';
-    for(const c of [p.cv,p.lv]){ c.width=Math.round(PW*z*d); c.height=Math.round(PH*z*d); }
-    renderPage(p);
+    for(const c of [p.cv,p.lv]){ c.width=0; c.height=0; }
+    sizeCanvas(p);
   }
   $('zoomLbl').textContent=Math.round(z*100)+'%';
 }
 function renderPage(p){
-  if(!p.cv) return; const g=p.cv.getContext('2d'); const s=p.cv.width/PW;
+  if(!p.cv || !p.cv.width) return; const g=p.cv.getContext('2d'); const s=p.cv.width/PW;
   g.setTransform(s,0,0,s,0,0); g.clearRect(0,0,PW,PH);
   drawPaper(g,cur,p,1/s); drawObjs(g,p.objs,p);
   if(sel && sel.page===p) drawSel(p);
@@ -659,7 +684,7 @@ function startText(p,x,y,existing){
   setTimeout(()=>ta&&ta.focus(),0);
   const born=performance.now(); ta.onblur=()=>setTimeout(()=>{ if(performance.now()-born<300 && ta===t0){ ta.focus(); return; } if(ta===t0) commitText(); },0); const t0=ta;
 }
-function renderHidden(p){ const g=p.cv.getContext('2d'); const s=p.cv.width/PW; g.setTransform(s,0,0,s,0,0); g.clearRect(0,0,PW,PH); drawPaper(g,cur,p,1/s); drawObjs(g,p.objs.filter(o=>o.id!==p._hidden),p); }
+function renderHidden(p){ if(!p.cv.width) return; const g=p.cv.getContext('2d'); const s=p.cv.width/PW; g.setTransform(s,0,0,s,0,0); g.clearRect(0,0,PW,PH); drawPaper(g,cur,p,1/s); drawObjs(g,p.objs.filter(o=>o.id!==p._hidden),p); }
 function commitText(){
   if(!ta) return; const t=ta; ta=null; const o=t._o, p=t._p; const v=t.value.replace(/\s+$/,'');
   t.remove(); p._hidden=null;
@@ -947,6 +972,7 @@ $('bkFile').onchange=async e=>{
 async function boot(){
   loadPrefs();
   idb = await openIDB();
+  if(!idb) setTimeout(()=>toast('此设备无法使用本地存储，关闭后笔记不会保留，请用「备份全部」保存'),800);
   notes = idb ? (await idbAll('notes'))||[] : [];
   if(!notes.length){ await newNote(false); await seedWelcome(); }
   sortNotes();

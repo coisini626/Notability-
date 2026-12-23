@@ -14,18 +14,28 @@
 
 ## 构建 .ipa
 
-每次推送到 `main`，GitHub Actions 会在 macOS 上自动构建，产物在：
+每次推送到 `main`，GitHub Actions 会在 **Linux** 机器上自动构建（`.github/workflows/ios-linux.yml`），不需要 Mac：
 
-- 仓库的 **Releases** 页面：`Moji-unsigned.ipa`
-- 或 Actions 运行记录里的 artifact
+- `native/main.m`：iOS 外壳（Objective-C），一个全屏 WKWebView，加上 Apple Vision 手写识别和系统分享面板
+- 用 clang 编译、LLVM 的 `ld64.lld` 链接 iOS SDK，然后和网页一起打包成 `.ipa`（`scripts/build-ipa-linux.sh`）
 
-也可以在 Actions 页面选 “Build iOS IPA” → “Run workflow” 手动构建。
+产物在仓库的 **Releases** 页面：`Moji-unsigned.ipa`。也可以在 Actions 页面选 “Build iOS IPA (Linux)” → “Run workflow” 手动构建。
+
+本地构建（Linux，需要 clang、lld、Node）：
+
+```bash
+npm ci
+IOS_SDK=/path/to/iPhoneOS16.5.sdk scripts/build-ipa-linux.sh   # 输出 build-linux/Moji-unsigned.ipa
+```
+
+`ios/` 里的 Capacitor/Xcode 工程保留给有 Mac 的情况（`ios.yml`，只能手动运行）。
 
 ## 安装到 iPhone / iPad
 
 苹果要求 App 必须签名才能安装。生成的是 **未签名** 的 .ipa，选一种方式签名安装：
 
 1. **Sideloadly**（Windows / Mac，最简单）：下载 Sideloadly，用数据线连接设备，拖入 .ipa，登录你的 Apple ID 即可。
+   系统要求 iOS 15 及以上。
    免费 Apple ID 签名的 App 7 天后过期，需要重新安装（笔记不会丢）。
 2. **AltStore**：类似，可以在设备上自动续签。
 3. **付费 Apple 开发者账号**（每年 99 美元）：签名一年有效，可以用 TestFlight 或 Ad Hoc 分发。
@@ -44,5 +54,5 @@ npm run sync        # 把 src/index.html 复制到 www/ 并同步到 ios/
 ```
 
 - `src/index.html`：整个 App（单文件网页）
-- `plugins/handwriting`：原生插件（Vision 手写识别 + 分享面板）
-- `ios/`：Xcode 工程
+- `native/`：Linux 构建用的 iOS 外壳和图标
+- `plugins/handwriting`、`ios/`：Capacitor / Xcode 工程（Mac 构建用）
