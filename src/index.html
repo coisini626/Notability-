@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>墨记 手写笔记</title>
-<meta name="claude:search" content="一个类似 Notability、GoodNotes 的网页手写笔记应用。可以用手写笔或鼠标在横线、方格、点阵或空白纸上书写，支持压感钢笔、荧光笔、橡皮擦、套索移动、文字框和形状，还能把圈选的手写字识别成印刷体文字。可以导入 PDF 和图片进行批注，按笔记本管理多页笔记并自动保存。">
+<meta name="claude:search" content="一个类似 Notability、GoodNotes 的网页手写笔记应用。可以用手写笔或鼠标在横线、方格、点阵或空白纸上书写，支持压感钢笔、荧光笔、橡皮擦、套索移动、文字框和形状，还能把圈选的手写字识别成印刷体文字。可以导入 PDF、Word、PPT 和图片进行批注，把笔记存为 PDF、Word 或 PPT 文件，按笔记本管理多页笔记并自动保存。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -43,11 +43,18 @@ aside h1 b{color:var(--acc)}
 #notes .x{margin-left:auto;width:36px;height:36px;display:grid;place-items:center;color:#a9a6ad;opacity:0}
 #notes li:hover .x,#notes li.on .x{opacity:1}
 #notes .x:hover{color:#fff;background:#5a585f}
-#newNote{margin:0 16px 16px;padding:12px;background:var(--acc);color:#fff;font-weight:700;display:flex;gap:8px;justify-content:center;align-items:center}
+#mk{display:flex;gap:8px;margin:0 16px 14px}
+#mk button{flex:1;padding:12px 8px;color:#fff;font-weight:700;display:flex;gap:6px;justify-content:center;align-items:center;white-space:nowrap}
+#newNote{background:var(--acc)}
+#impNote{background:#3a393e}
+#impNote:hover{background:#46444a}
 #sync{padding:0 16px calc(14px + env(safe-area-inset-bottom));font-size:13px;color:#a9a6ad}
 #backup{display:flex;gap:8px;margin:0 16px 10px}
 #backup button{flex:1;padding:9px;background:#3a393e;color:#dcdad6;font-size:13px}
 #backup button:hover{background:#46444a}
+.ft{display:inline-grid;place-items:center;min-width:46px;height:28px;padding:0 6px;border-radius:7px;font:700 12px/1 system-ui,sans-serif;color:#fff;background:#77736e;flex:none}
+.ft-pdf{background:#d1342f}.ft-docx{background:#2457c5}.ft-pptx{background:#d2622a}.ft-png{background:#1f8a4c}
+#notes .ft{min-width:0;height:17px;padding:0 5px;margin-right:6px;border-radius:4px;font-size:10.5px;vertical-align:1px}
 
 /* main */
 main{flex:1;display:flex;flex-direction:column;height:100%}
@@ -97,6 +104,13 @@ textarea.tx{position:absolute;border:1.5px dashed var(--acc);background:#fff8;re
 #busy{position:fixed;inset:0;background:#0006;display:none;place-items:center;z-index:50;color:#fff;font-size:17px}
 #busy div{background:var(--side);padding:20px 28px;border-radius:14px}
 .modal{position:fixed;inset:0;background:#0005;display:none;place-items:center;z-index:45}
+.menu{position:fixed;z-index:26;background:var(--bar);color:var(--ink);border-radius:14px;padding:6px;box-shadow:0 12px 32px #0004,0 0 0 1px var(--line);width:min(310px,calc(100vw - 16px));max-height:calc(100% - 90px);overflow:auto}
+.menu .mh{font-size:13px;color:var(--mute);padding:8px 10px 4px}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;min-height:52px;text-align:left}
+.menu button:hover,.menu button:focus-visible{background:var(--hover)}
+.menu button:disabled{opacity:.45;cursor:default}
+.menu span{flex:1;font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu small{display:block;font-size:13px;font-weight:400;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
 .modal>div{background:var(--bar);border-radius:16px;padding:22px;width:min(380px,92vw);box-shadow:0 10px 40px #0005}
 .modal h3{margin:0 0 8px;font-size:18px}
 .modal p{margin:0 0 18px;color:var(--mute)}
@@ -125,7 +139,8 @@ textarea.tx{position:absolute;border:1.5px dashed var(--acc);background:#fff8;re
   <header><h1>墨<b>记</b></h1><button class="ib" id="closeSide" title="收起侧栏"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></header>
   <input id="q" placeholder="搜索笔记" type="search" aria-label="搜索笔记">
   <ul id="notes"></ul>
-  <button id="newNote"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新建笔记</button>
+  <div id="mk"><button id="newNote"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新建笔记</button><button id="impNote" title="把 PDF、Word、PPT 或图片导入为一本新笔记"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/></svg>导入文件</button></div>
+  <input type="file" id="docFile" accept=".pdf,.docx,.pptx,.doc,.ppt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/*" hidden>
   <div id="backup"><button id="bkOut" title="把所有笔记导出为一个备份文件">备份全部</button><button id="bkIn" title="从备份文件恢复笔记">从备份恢复</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
   <div id="sync">保存在此浏览器</div>
 </aside>
@@ -149,16 +164,17 @@ textarea.tx{position:absolute;border:1.5px dashed var(--acc);background:#fff8;re
     <span id="zoomLbl">100%</span>
     <button class="ib hide-s" id="zin" title="放大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="ib" id="paperBtn" title="纸张"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
-    <button class="ib" id="importBtn" title="导入 PDF / 图片"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v5a2 2 0 002 2h12a2 2 0 002-2v-5"/></svg></button>
-    <button class="ib" id="exportBtn" title="导出当前页为图片" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 14v5a2 2 0 002 2h12a2 2 0 002-2v-5"/></svg></button>
-    <input type="file" id="file" accept="application/pdf,image/*" hidden>
+    <button class="ib" id="importBtn" title="导入 PDF、Word、PPT 或图片到这本笔记"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v5a2 2 0 002 2h12a2 2 0 002-2v-5"/></svg></button>
+    <button class="ib" id="exportBtn" title="存为 PDF、Word、PPT 或图片" aria-haspopup="menu" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 14v5a2 2 0 002 2h12a2 2 0 002-2v-5"/></svg></button>
+    <input type="file" id="file" accept=".pdf,.docx,.pptx,.doc,.ppt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/*" hidden>
   </div>
   <div id="opts"></div>
   <div id="scroller"><div id="pages"></div></div>
 </main>
 <div id="selbar"><button data-a="ocr" id="ocrBtn" hidden>转为文字</button><button data-a="del">删除</button><button data-a="dup">复制</button><button data-a="color">改为当前颜色</button><button data-a="done">完成</button></div>
+<div class="menu" id="expMenu" role="menu" hidden><div class="mh">存储为文件</div><button data-x="pdf"><b class="ft ft-pdf">PDF</b><span>PDF 文档<small>整本笔记，适合打印和发给别人</small></span></button><button data-x="docx"><b class="ft ft-docx">Word</b><span>Word 文档<small>整本笔记，每页一张整页图 · .docx</small></span></button><button data-x="pptx"><b class="ft ft-pptx">PPT</b><span>PPT 演示文稿<small>整本笔记，每页一张幻灯片 · .pptx</small></span></button><button data-x="png"><b class="ft ft-png">图片</b><span>当前页图片<small>正在看的这一页 · .png</small></span></button><div id="expOrig"></div></div>
 <div id="toast"></div>
-<div id="drop">松手导入 PDF 或图片</div>
+<div id="drop">松手导入 PDF、Word、PPT 或图片</div>
 <div id="busy"><div id="busyTxt">处理中…</div></div>
 <div class="modal" id="ocrBox"><div><h3>识别结果</h3><p id="ocrMsg">核对一下，可以直接修改文字。</p>
 <textarea id="ocrText" rows="5" aria-label="识别出的文字"></textarea>
@@ -219,7 +235,7 @@ const mem = {notes:new Map(), pages:new Map()};
 let db = null, uidSelf = null;
 const cloudNotes = () => 'data/users/'+uidSelf;
 const cloudPages = () => 'data/users/'+uidSelf+'/lists/pages';
-function packPage(p){ return {id:p.id, noteId:p.noteId, i:p.i, updated:p.updated||0, hasBg:!!p.bg, bgW:p.bgW||0, bgH:p.bgH||0,
+function packPage(p){ return {id:p.id, noteId:p.noteId, i:p.i, updated:p.updated||0, hasBg:!!p.bg, bgW:p.bgW||0, bgH:p.bgH||0, bgFit:p.bgFit||'',
   objs: JSON.stringify(p.objs.filter(o=>o.t!=='img'))}; }
 async function initCloud(){
   if(NATIVE){ $('sync').textContent='保存在本机 · 建议定期备份'; return; }
@@ -243,8 +259,8 @@ async function initCloud(){
         const fresh = ps.docs.map(x=>x.data()).map(p=>{ const old=oldPages.find(o=>o.id===p.id);
           let objs=[]; try{ objs=JSON.parse(p.objs||'[]'); }catch(e){}
           if(old) objs=objs.concat(old.objs.filter(o=>o.t==='img'));
-          return {id:p.id,noteId:p.noteId,i:p.i,updated:p.updated,objs,bg:old&&old.bg,bgW:p.bgW,bgH:p.bgH,missingBg:p.hasBg&&!(old&&old.bg)}; });
-        const nn = {id:n.id,title:n.title,created:n.created,updated:n.updated,paper:n.paper,pcolor:n.pcolor};
+          return {id:p.id,noteId:p.noteId,i:p.i,updated:p.updated,objs,bg:old&&old.bg,bgW:p.bgW,bgH:p.bgH,bgFit:p.bgFit||'',missingBg:p.hasBg&&!(old&&old.bg)}; });
+        const nn = {id:n.id,title:n.title,created:n.created,updated:n.updated,paper:n.paper,pcolor:n.pcolor}; if(Array.isArray(n.files)) nn.files=n.files;
         if(local) Object.assign(local, nn); else notes.push(nn);
         await saveNoteLocal(nn);
         for(const p of fresh) await savePageLocal(p);
@@ -274,9 +290,9 @@ async function flushCloud(){
 }
 
 /* ---------- persistence wrappers ---------- */
-async function saveNoteLocal(n){ const v={id:n.id,title:n.title,created:n.created,updated:n.updated,paper:n.paper,pcolor:n.pcolor}; if(idb){ if(await idbPut('notes',v)==null) saveFailed(); } else mem.notes.set(n.id,v); }
+async function saveNoteLocal(n){ const v={id:n.id,title:n.title,created:n.created,updated:n.updated,paper:n.paper,pcolor:n.pcolor}; if(n.files&&n.files.length) v.files=n.files; if(idb){ if(await idbPut('notes',v)==null) saveFailed(); } else mem.notes.set(n.id,v); }
 function cleanObj(o){ if(!o||!o._im) return o; const c={...o}; delete c._im; return c; }
-function pageRecord(p){ const v={id:p.id,noteId:p.noteId,i:p.i,updated:p.updated||0,objs:(p.objs||[]).map(cleanObj)}; if(p.bg){ v.bg=p.bg; v.bgW=p.bgW; v.bgH=p.bgH; } if(p.missingBg) v.missingBg=true; return v; }
+function pageRecord(p){ const v={id:p.id,noteId:p.noteId,i:p.i,updated:p.updated||0,objs:(p.objs||[]).map(cleanObj)}; if(p.bg){ v.bg=p.bg; v.bgW=p.bgW; v.bgH=p.bgH; } if(p.bgFit) v.bgFit=p.bgFit; if(p.missingBg) v.missingBg=true; return v; }
 let saveWarned=false;
 function saveFailed(){ if(saveWarned) return; saveWarned=true; toast('保存失败：存储空间可能已满，请尽快「备份全部」'); }
 async function savePageLocal(p){ const v=pageRecord(p); if(idb){ if(await idbPut('pages',v)==null) saveFailed(); } else mem.pages.set(p.id,v); }
@@ -307,14 +323,20 @@ function renderList(){
   sortNotes();
   const q = $('q').value.trim().toLowerCase();
   const list = notes.filter(n=>!q || (n.title||'').toLowerCase().includes(q));
-  $('notes').innerHTML = list.map(n=>`<li data-id="${esc(n.id)}" class="${cur&&cur.id===n.id?'on':''}"><canvas width="92" height="120"></canvas><div><div class="t">${esc(n.title||'未命名笔记')}</div><div class="d">${esc(fmtDate(n.updated||n.created))}</div></div><button class="x" data-del="${esc(n.id)}" title="删除" aria-label="删除笔记"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></li>`).join('')
+  $('notes').innerHTML = list.map(n=>`<li data-id="${esc(n.id)}" class="${cur&&cur.id===n.id?'on':''}"><canvas width="92" height="120"></canvas><div><div class="t">${esc(n.title||'未命名笔记')}</div><div class="d">${n.files&&n.files.length?`<span class="ft ft-${esc(n.files[0].kind)}">${esc(KIND[n.files[0].kind]||'文件')}</span>`:''}${esc(fmtDate(n.updated||n.created))}</div></div><button class="x" data-del="${esc(n.id)}" title="删除" aria-label="删除笔记"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></li>`).join('')
     || `<li style="cursor:default;color:#a9a6ad">${q?'没有匹配的笔记':'还没有笔记'}</li>`;
   $('notes').querySelectorAll('li[data-id]').forEach(li=>drawThumb(li.dataset.id, li.querySelector('canvas')));
 }
+const thumbs = new Map(); // note id -> {u: updated, cv}
 async function drawThumb(nid, cv){
-  const ps = nid===cur?.id ? pages : await loadPagesLocal(nid); const p=ps[0]; const n=notes.find(x=>x.id===nid);
-  if(!p||!n) return; const g=cv.getContext('2d'); const s=cv.width/PW; g.setTransform(s,0,0,s,0,0);
+  const n=notes.find(x=>x.id===nid); if(!n) return;
+  const t=thumbs.get(nid); if(t && t.u===n.updated && nid!==cur?.id){ cv.getContext('2d').drawImage(t.cv,0,0); return; }
+  const ps = nid===cur?.id ? pages : await loadPagesLocal(nid); const p=ps[0]; if(!p) return;
+  if(p.bg){ if(!p.img){ p.img=new Image(); p.img.src=p.bg; } await waitImg(p.img); }
+  const c=document.createElement('canvas'); c.width=cv.width; c.height=cv.height;
+  const g=c.getContext('2d'); const s=c.width/PW; g.setTransform(s,0,0,s,0,0);
   drawPaper(g, n, p, 1/s); drawObjs(g, p.objs, p);
+  thumbs.set(nid,{u:n.updated,cv:c}); cv.getContext('2d').drawImage(c,0,0);
 }
 async function newNote(open=true){
   const n = {id:uid(), title:'笔记 '+new Date().toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'}), created:Date.now(), updated:Date.now(), paper:'lined', pcolor:'#ffffff'};
@@ -343,7 +365,7 @@ $('notes').onclick = async e=>{
   const del = e.target.closest('[data-del]');
   if(del){ e.stopPropagation(); const n=notes.find(x=>x.id===del.dataset.del);
     if(!await ask('删除「'+(n.title||'未命名笔记')+'」？','笔记和其中所有页面都会被删除，无法撤销。','删除')) return;
-    notes=notes.filter(x=>x.id!==n.id); const ps=await loadPagesLocal(n.id); await removeLocal(n.id);
+    notes=notes.filter(x=>x.id!==n.id); const ps=await loadPagesLocal(n.id); await removeLocal(n.id); fdelNote(n.id);
     if(db){ ps.forEach(p=>cloudDelPage(p.id)); cloudQ.set('n:'+n.id, ()=>db.doc(cloudNotes()+'/'+n.id).set({id:n.id,deleted:true,updated:Date.now()})); flushSoon(); }
     if(cur&&cur.id===n.id){ cur=null; if(notes[0]) await openNote(notes[0].id); else await newNote(); } else renderList();
     return; }
@@ -355,10 +377,10 @@ $('openSide').onclick = ()=>document.body.classList.toggle('closed');
 
 /* ---------- paper ---------- */
 function drawPaper(g, n, p, px){
-  const dark = n.pcolor==='#2a2b2e';
+  const dark = n.pcolor==='#2a2b2e', top = p.bgFit==='top';
   g.fillStyle = n.pcolor||'#fff'; g.fillRect(0,0,PW,PH);
-  if(p.bg && p.img && p.img.complete){ const r=Math.min(PW/p.bgW, PH/p.bgH); const w=p.bgW*r, h=p.bgH*r; g.drawImage(p.img,(PW-w)/2,(PH-h)/2,w,h); return; }
-  if(p.missingBg){ g.fillStyle='#999'; g.font='16px sans-serif'; g.textAlign='center'; g.fillText('此页的 PDF 背景保存在另一台设备上', PW/2, 40); g.textAlign='start'; }
+  if(p.bg && !top && p.img && p.img.complete){ const r=Math.min(PW/p.bgW, PH/p.bgH); const w=p.bgW*r, h=p.bgH*r; g.drawImage(p.img,(PW-w)/2,(PH-h)/2,w,h); return; }
+  if(p.missingBg){ g.fillStyle='#999'; g.font='16px sans-serif'; g.textAlign='center'; g.fillText('此页的文档底图保存在另一台设备上', PW/2, 40); g.textAlign='start'; }
   const lc = dark ? 'rgba(255,255,255,.14)' : 'rgba(70,110,170,.28)';
   g.strokeStyle = lc; g.fillStyle = lc; g.lineWidth = Math.max(px||1, .8);
   const k = n.paper;
@@ -372,6 +394,10 @@ function drawPaper(g, n, p, px){
     g.beginPath(); for(let x=24; x<PW; x+=24){ g.moveTo(x,0); g.lineTo(x,PH); } for(let y=24; y<PH; y+=24){ g.moveTo(0,y); g.lineTo(PW,y); } g.stroke();
   } else if(k==='dot'){
     for(let x=24; x<PW; x+=24) for(let y=24; y<PH; y+=24){ g.beginPath(); g.arc(x,y,1.3,0,7); g.fill(); }
+  }
+  if(top && p.bg && p.img && p.img.complete){
+    const m=24, h=Math.min((PW-m*2)*p.bgH/p.bgW, PH*.7), w=h*p.bgW/p.bgH, x=(PW-w)/2;
+    g.fillStyle=n.pcolor||'#fff'; g.fillRect(0,0,PW,m*1.5+h); g.drawImage(p.img,x,m,w,h); g.strokeStyle=dark?'rgba(255,255,255,.3)':'rgba(0,0,0,.22)'; g.lineWidth=Math.max(px||1,.8); g.strokeRect(x,m,w,h);
   }
 }
 
@@ -780,16 +806,46 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{ if(e.key===' ' && spaceDown){ spaceDown=false; pages.forEach(p=>p.lv&&(p.lv.style.cursor=S.tool==='text'?'text':S.tool==='eraser'?'none':'crosshair')); } });
 
-/* ---------- import PDF / images ---------- */
+/* ---------- import: PDF / Word / PPT / images ---------- */
+const MIME = {pdf:'application/pdf', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document', pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
+const KIND = {pdf:'PDF', docx:'Word', pptx:'PPT'};
+const MAXP = 200;
+const tick = () => new Promise(r=>setTimeout(r,0));
+function kindOf(f){
+  const n=(f.name||'').toLowerCase(), t=f.type||'';
+  if(t===MIME.pdf || n.endsWith('.pdf')) return 'pdf';
+  if(t===MIME.docx || n.endsWith('.docx')) return 'docx';
+  if(t===MIME.pptx || n.endsWith('.pptx')) return 'pptx';
+  if(/\.(doc|dot|docm|ppt|pps|pot|pptm|wps|dps|rtf|odt|odp|key|pages)$/.test(n) || t==='application/msword' || t==='application/vnd.ms-powerpoint') return 'old';
+  if(t.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp)$/.test(n)) return 'img';
+  return '';
+}
 $('importBtn').onclick=()=>$('file').click();
 $('file').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) importFile(f); };
+$('impNote').onclick=()=>$('docFile').click();
+$('docFile').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) importFile(f,true); };
 let dragN=0;
 addEventListener('dragenter',e=>{ if([...(e.dataTransfer?.types||[])].includes('Files')){ dragN++; $('drop').style.display='grid'; } });
 addEventListener('dragleave',()=>{ if(--dragN<=0){ dragN=0; $('drop').style.display='none'; } });
 addEventListener('dragover',e=>e.preventDefault());
-addEventListener('drop',e=>{ e.preventDefault(); dragN=0; $('drop').style.display='none'; const f=e.dataTransfer.files[0]; if(f) importFile(f, e); });
+addEventListener('drop',e=>{ e.preventDefault(); dragN=0; $('drop').style.display='none'; const f=e.dataTransfer.files[0]; if(f) importFile(f); });
 addEventListener('paste',e=>{ if(e.target.matches('input,textarea')) return; const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/')); if(it) importFile(it.getAsFile()); });
 function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+// Libraries for Word / PPT load only when needed. The iOS app carries its own copies in lib/.
+const LIBS = {
+  jszip:   ['jszip.min.js',        'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'],
+  docx:    ['docx-preview.min.js', 'https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js'],
+  h2c:     ['html2canvas.min.js',  'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'],
+  pptx:    ['pptx-preview.umd.js', 'https://cdn.jsdelivr.net/npm/pptx-preview@1.0.7/dist/pptx-preview.umd.js'],
+  pptxgen: ['pptxgen.min.js',      'https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.min.js'],
+};
+const libP = {};
+async function need(...names){ // one after another: jszip must exist before the libraries that use it
+  for(const n of names){
+    if(!libP[n]) libP[n]=loadScript(NATIVE ? 'lib/'+LIBS[n][0] : LIBS[n][1]).catch(()=>{ delete libP[n]; throw new Error('组件加载失败，请检查网络后重试'); });
+    await libP[n];
+  }
+}
 async function ensurePdf(){
   if(window.pdfjsLib) return window.pdfjsLib;
   const base = NATIVE ? 'lib/pdfjs/' : 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
@@ -798,54 +854,445 @@ async function ensurePdf(){
   return window.pdfjsLib;
 }
 function curPageInView(){ const sc=$('scroller').getBoundingClientRect(); let best=pages[0], bd=1e9; for(const p of pages){ const r=p.el.getBoundingClientRect(); const d=Math.abs(r.top+r.height/3-sc.top-sc.height/3); if(d<bd){ bd=d; best=p; } } return best; }
-async function importFile(f){
-  if(f.type==='application/pdf' || /\.pdf$/i.test(f.name)){
-    busy('正在加载 PDF…');
-    try{
-      const lib=await ensurePdf();
-      const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()), isEvalSupported:false, disableWorker:true}).promise;
-      const n=Math.min(doc.numPages,200); const start=curPageInView();
+
+// asNew: the file becomes a note of its own (sidebar 「导入文件」); otherwise its pages go into the open note
+async function importFile(f, asNew){
+  const k=kindOf(f);
+  if(k==='old'){ toast('暂不支持这种旧格式，请先在 Word / PowerPoint / WPS 里另存为 .docx、.pptx 或 PDF'); return; }
+  if(!k){ toast('支持 PDF、Word（.docx）、PPT（.pptx）和图片'); return; }
+  if(k==='img' && !asNew) return insertImage(f);
+  if(!cur) return;
+  commitText(); clearSel();
+  busy('正在打开「'+f.name+'」…');
+  try{
+    const {list,total}=await renderDoc(f,k);
+    const title=f.name.replace(/\.[^.]+$/,'').trim()||'导入的文件';
+    let kept=true;
+    if(asNew){
+      const n={id:uid(),title,created:Date.now(),updated:Date.now(),paper:'lined',pcolor:'#ffffff'};
+      list.forEach((p,i)=>{ p.noteId=n.id; p.i=i; });
+      for(const p of list){ await savePageLocal(p); cloudSavePage(p); }
+      if(k!=='img') kept=await attachFile(n,f,k);
+      notes.unshift(n); await saveNoteLocal(n); cloudSaveNote(n);
+      await openNote(n.id);
+    } else {
       const onlyBlank = pages.length===1 && !pages[0].objs.length && !pages[0].bg;
-      let at = onlyBlank ? 0 : pages.indexOf(start)+1;
-      if(onlyBlank) pages=[];
-      const added=[];
-      for(let i=1;i<=n;i++){
-        busy(`正在导入第 ${i} / ${n} 页…`);
-        const pg=await doc.getPage(i); const vp0=pg.getViewport({scale:1}); const sc=Math.min(2.2, 1700/Math.max(vp0.width,vp0.height)); const vp=pg.getViewport({scale:sc});
-        const cv=document.createElement('canvas'); cv.width=Math.round(vp.width); cv.height=Math.round(vp.height);
-        const g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height);
-        await pg.render({canvasContext:g,viewport:vp}).promise;
-        const p={id:uid(),noteId:cur.id,i:0,objs:[],updated:Date.now(),bg:cv.toDataURL('image/jpeg',.85),bgW:cv.width,bgH:cv.height};
-        pages.splice(at++,0,p); added.push(p);
-      }
-      if(onlyBlank && (!cur.title || /^笔记 /.test(cur.title))){ cur.title=f.name.replace(/\.pdf$/i,''); $('title').value=cur.title; }
+      let at = onlyBlank ? 0 : pages.indexOf(curPageInView())+1;
+      if(onlyBlank){ const old=pages[0]; if(idb) idbDel('pages',old.id); else mem.pages.delete(old.id); cloudDelPage(old.id); pages=[]; }
+      for(const p of list){ p.noteId=cur.id; pages.splice(at++,0,p); }
+      if(onlyBlank && (!cur.title || /^笔记 /.test(cur.title))){ cur.title=title; $('title').value=title; }
+      if(k!=='img') kept=await attachFile(cur,f,k);
       reindex(); pages.forEach(p=>savePageLocal(p)); buildPages();
-      if(!onlyBlank) added.forEach(p=>pushUndo({k:'addPage',page:p,at:pages.indexOf(p)}));
-      undoStack = onlyBlank ? [] : undoStack; updUndo();
-      added[0].el.scrollIntoView({block:'start'});
-      toast(`已导入 ${added.length} 页${doc.numPages>200?'（最多 200 页）':''}，可以直接在上面批注`);
-      if(db) $('sync').textContent='PDF 底图只存在此浏览器，笔迹会同步';
-    }catch(err){ toast('PDF 导入失败：'+(err&&err.message||'无法读取文件')); }
-    busy(null); return;
-  }
-  if(f.type.startsWith('image/')){
-    busy('正在插入图片…');
-    try{
-      const url=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(f); });
-      const im=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; });
-      // downscale to keep storage small
-      const max=1400, k=Math.min(1,max/Math.max(im.width,im.height)); const cv=document.createElement('canvas'); cv.width=Math.round(im.width*k); cv.height=Math.round(im.height*k); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
-      const src=cv.toDataURL(f.type==='image/png'?'image/png':'image/jpeg',.88);
-      const p=curPageInView(); const w=Math.min(PW-120, cv.width), h=w*cv.height/cv.width;
-      const sc=$('scroller').getBoundingClientRect(), r=p.cv.getBoundingClientRect(); const cy=Math.max(40,Math.min(PH-h-40,((sc.top+sc.height/2)-r.top)/r.height*PH-h/2));
-      const o={id:uid(),t:'img',src,p:[(PW-w)/2,cy,w,h]};
-      commitObjs(p,[...p.objs,o]); setTool('lasso'); sel={page:p,ids:new Set([o.id])}; renderPage(p); showSelbar();
-      toast('图片已插入，可用套索拖动位置');
-    }catch(err){ toast('无法读取这张图片'); }
-    busy(null); return;
-  }
-  toast('只支持 PDF 和图片文件');
+      if(onlyBlank) undoStack=[]; else list.forEach(p=>pushUndo({k:'addPage',page:p,at:pages.indexOf(p)}));
+      updUndo(); saveNoteLocal(cur); cloudSaveNote(cur); renderList();
+      list[0].el.scrollIntoView({block:'start'});
+    }
+    toast(`已导入 ${list.length} 页${total>list.length?`（最多 ${MAXP} 页）`:''}，可以直接在上面书写`+(kept?'':'；原文件太大，没有保存'));
+    if(db) $('sync').textContent='文档底图只存在这台设备，笔迹会同步';
+  }catch(err){ toast((KIND[k]?KIND[k]+' ':'')+'导入失败：'+(err&&err.message||'无法读取文件')); }
+  busy(null);
 }
+// Turns the file into page backgrounds (JPEG). Slides and other wide pages sit at the top of the page, with room to write below.
+async function renderDoc(f,k){
+  const list=[]; let total=0;
+  const add=async(cv,i,n,all)=>{
+    total=all;
+    const p={id:uid(),noteId:'',i:0,objs:[],updated:Date.now(),bg:cv.toDataURL('image/jpeg',.85),bgW:cv.width,bgH:cv.height};
+    if(k==='pptx' || cv.width>cv.height*1.05) p.bgFit='top';
+    cv.width=cv.height=0; list.push(p);
+    if(i+1<n) busy(`正在转换第 ${i+2} / ${n} 页…`);
+    await tick();
+  };
+  if(k==='img') await imagePage(f,add);
+  else { const buf=await f.arrayBuffer(); await (k==='pdf'?pdfPages:k==='docx'?docxPages:pptxPages)(buf,add); }
+  if(!list.length) throw new Error('文件里没有可以显示的页面');
+  return {list,total};
+}
+async function pdfPages(buf, add){
+  const lib=await ensurePdf();
+  const doc=await lib.getDocument({data:new Uint8Array(buf), isEvalSupported:false, disableWorker:true}).promise;
+  try{
+    const n=Math.min(doc.numPages,MAXP);
+    for(let i=1;i<=n;i++){
+      const pg=await doc.getPage(i); const vp0=pg.getViewport({scale:1}); const sc=Math.min(2.2, 1700/Math.max(vp0.width,vp0.height)); const vp=pg.getViewport({scale:sc});
+      const cv=document.createElement('canvas'); cv.width=Math.round(vp.width); cv.height=Math.round(vp.height);
+      const g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height);
+      await pg.render({canvasContext:g,viewport:vp}).promise; pg.cleanup();
+      await add(cv,i-1,n,doc.numPages);
+    }
+  } finally { doc.destroy(); }
+}
+const readURL = f => new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(f); });
+const loadImg = src => new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('无法读取这张图片')); i.src=src; });
+async function imagePage(f, add){
+  const im=await loadImg(await readURL(f));
+  const k=Math.min(1,1700/Math.max(im.naturalWidth,im.naturalHeight)); const cv=document.createElement('canvas'); cv.width=Math.round(im.naturalWidth*k); cv.height=Math.round(im.naturalHeight*k);
+  const g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height); g.drawImage(im,0,0,cv.width,cv.height);
+  await add(cv,0,1,1);
+}
+// Word and PPT are laid out as HTML off screen, then each page is photographed with html2canvas.
+function stage(w){ const s=document.createElement('div'); s.style.cssText='all:initial;display:block;position:fixed;left:-40000px;top:0;width:'+w+'px;background:#fff;color:#000;color-scheme:light;pointer-events:none'; document.body.appendChild(s); return s; }
+async function settle(el){
+  await Promise.all([...el.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{ i.addEventListener('load',r,{once:true}); i.addEventListener('error',r,{once:true}); })));
+  try{ await document.fonts.ready; }catch(e){}
+  await tick();
+}
+async function snap(el, outW, skip){
+  const w=el.offsetWidth||1, h=el.offsetHeight||1, k=Math.min(outW/w, 4800/h);
+  try{
+    return await html2canvas(el,{scale:k, backgroundColor:'#ffffff', logging:false, imageTimeout:15000,
+      ignoreElements:e=>(e.parentNode===document.body && !e.contains(el)) || (!!skip && skip(e))});
+  }catch(err){
+    const cv=document.createElement('canvas'); cv.width=Math.round(w*k); cv.height=Math.round(h*k);
+    const g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height);
+    g.fillStyle='#999'; g.font=Math.round(20*k)+'px sans-serif'; g.textAlign='center'; g.fillText('这一页无法显示',cv.width/2,cv.height/2);
+    return cv;
+  }
+}
+// Word stores Symbol / Wingdings bullets as private-use characters that no system font draws
+const SYM = {f0b7:'•',f0a7:'▪',f0a8:'◆',f0d8:'➢',f076:'❖',f0fc:'✓',f06e:'■',f071:'❑',f075:'◆',f0e8:'➔',f0d7:'▶',f0b2:'○',f0a1:'○',f09f:'•',f06c:'●'};
+function fixSymbols(root){
+  for(const s of root.querySelectorAll('style')) s.textContent=s.textContent.replace(/[\uf000-\uf0ff]/g,c=>SYM[c.charCodeAt(0).toString(16)]||'•');
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let t;
+  while((t=w.nextNode())) if(/[\uf000-\uf0ff]/.test(t.data)) t.data=t.data.replace(/[\uf000-\uf0ff]/g,c=>SYM[c.charCodeAt(0).toString(16)]||'•');
+}
+// docx-preview only breaks pages at explicit breaks; cut each overflowing section into page-sized pieces
+function paginateDocx(root){
+  const out=[];
+  for(const sec of [...root.querySelectorAll('section.docx')]){
+    const pageH=parseFloat(getComputedStyle(sec).minHeight)||sec.offsetWidth*1.294;
+    if(sec.offsetHeight<=pageH+2){ out.push(sec); continue; }
+    const head=sec.querySelector(':scope>header'), foot=sec.querySelector(':scope>footer');
+    const items=[]; for(const a of sec.querySelectorAll(':scope>article')) for(const c of [...a.childNodes]) items.push([a,c]);
+    const extra=[...sec.children].filter(e=>e!==head && e!==foot && e.tagName!=='ARTICLE');
+    let page, art, src, count;
+    const open=()=>{ page=sec.cloneNode(false); if(head) page.appendChild(head.cloneNode(true)); if(foot) page.appendChild(foot.cloneNode(true)); sec.before(page); out.push(page); art=src=null; count=0; };
+    const put=(a,c)=>{ if(src!==a){ art=a.cloneNode(false); page.insertBefore(art, page.querySelector(':scope>footer')); src=a; } art.appendChild(c); };
+    const over=()=>page.offsetHeight>pageH+2;
+    open();
+    for(let j=0;j<items.length;j++){
+      const [a,c]=items[j]; put(a,c);
+      if(!over()){ if(c.nodeType===1) count++; continue; }
+      // a table that reaches past the bottom is cut between rows right here, as Word does, when a row or more still fits
+      if(count>0 && c.tagName==='TABLE'){ const t2=splitRows(c,over);
+        if(t2 && c.rows.length>1 && !over()){ items.splice(j+1,0,[a,t2]); open(); continue; }
+        if(t2) for(const r of [...t2.rows]) (r.parentNode===t2?c:c.querySelector(':scope>'+r.parentNode.tagName.toLowerCase())||c).appendChild(r); }
+      if(count>0){ c.remove(); open(); put(a,c); if(!over()){ count=1; continue; } }
+      // taller than a whole page on its own: tables are split by rows, anything else gets a longer page
+      if(c.tagName==='TABLE'){ const t2=splitRows(c,over); if(t2) items.splice(j+1,0,[a,t2]); }
+      count=1;
+    }
+    for(const e of extra) page.insertBefore(e, page.querySelector(':scope>footer'));
+    sec.remove();
+  }
+  for(const p of out){ const h=getComputedStyle(p).minHeight; if(p.offsetHeight<=parseFloat(h)+2) p.style.height=h; }
+  return out;
+}
+function splitRows(tbl, over){
+  if(tbl.rows.length<2) return null;
+  const t2=tbl.cloneNode(false); for(const cg of tbl.querySelectorAll(':scope>colgroup')) t2.appendChild(cg.cloneNode(true));
+  const into=r=>{ const par=r.parentNode; if(par===tbl) return t2; let h=t2.querySelector(':scope>'+par.tagName.toLowerCase()); if(!h){ h=par.cloneNode(false); t2.appendChild(h); } return h; };
+  let moved=0;
+  while(over() && tbl.rows.length>1){ const r=tbl.rows[tbl.rows.length-1], h=into(r); h.insertBefore(r,h.firstChild); moved++; }
+  return moved ? t2 : null;
+}
+async function docxPages(buf, add){
+  await need('jszip','docx','h2c');
+  const st=stage(1600);
+  try{
+    await docx.renderAsync(buf, st, st, {inWrapper:true, breakPages:true, useBase64URL:true, renderComments:false, renderChanges:false, experimental:true});
+    fixSymbols(st); await settle(st);
+    const secs=paginateDocx(st), n=Math.min(secs.length,MAXP);
+    secs.forEach((s,i)=>s.setAttribute('data-pg',i));
+    for(let i=0;i<n;i++) await add(await snap(secs[i],1300,e=>e.tagName==='SECTION' && +e.getAttribute('data-pg')>i), i, n, secs.length);
+  } finally { st.remove(); }
+}
+// pptx-preview does not follow PowerPoint's style inheritance (slide master → layout → slide), so placeholder
+// text comes out small, without bullets and vertically centred. Copy the inherited formatting onto each slide first.
+async function flattenPptx(buf){
+  const A='http://schemas.openxmlformats.org/drawingml/2006/main', P='http://schemas.openxmlformats.org/presentationml/2006/main';
+  const zip=await JSZip.loadAsync(buf), docs=new Map();
+  const load=async path=>{ if(!path) return null; if(docs.has(path)) return docs.get(path); const f=zip.file(path); let d=null;
+    if(f){ d=new DOMParser().parseFromString(await f.async('string'),'application/xml'); if(d.getElementsByTagName('parsererror').length) d=null; } docs.set(path,d); return d; };
+  const join=(from,t)=>{ if(t.startsWith('/')) return t.slice(1); const p=from.split('/'); p.pop(); for(const s of t.split('/')){ if(s==='..') p.pop(); else if(s&&s!=='.') p.push(s); } return p.join('/'); };
+  const rel=async(path,type)=>{ const i=path.lastIndexOf('/'), r=await load(path.slice(0,i)+'/_rels/'+path.slice(i+1)+'.rels'); if(!r) return null;
+    for(const x of r.getElementsByTagName('Relationship')) if((x.getAttribute('Type')||'').endsWith('/'+type)) return join(path,x.getAttribute('Target')); return null; };
+  const kid=(el,n)=>el?[...el.children].find(c=>c.localName===n)||null:null;
+  const phOf=sp=>{ const q=kid(kid(kid(sp,'nvSpPr'),'nvPr'),'ph'); return q?{type:q.getAttribute('type')||'obj',idx:q.getAttribute('idx')}:null; };
+  const findPh=(doc,h,master)=>{ if(!doc) return null; const sps=[...doc.getElementsByTagNameNS(P,'sp')].filter(phOf);
+    const want=master?({ctrTitle:'title',subTitle:'body',obj:'body'}[h.type]||h.type):h.type;
+    return (!master&&h.idx!=null&&sps.find(s=>phOf(s).idx===h.idx)) || sps.find(s=>{ const t=phOf(s).type; return t===want||(want==='title'&&t==='ctrTitle')||(want==='ctrTitle'&&t==='title'); }) || null; };
+  const lst=(sp,n)=>{ const l=kid(kid(sp,'txBody'),'lstStyle'); return kid(l,'lvl'+n+'pPr'); };
+  const grp=n=>({buNone:'bu',buAutoNum:'bu',buChar:'bu',buBlip:'bu',buFontTx:'buf',buFont:'buf',buSzTx:'bus',buSzPct:'bus',buSzPts:'bus',buClrTx:'buc',buClr:'buc',
+    noFill:'fill',solidFill:'fill',gradFill:'fill',blipFill:'fill',pattFill:'fill',grpFill:'fill'}[n]||n);
+  // fill in what dst lacks from src: attributes, then child elements by group (a run's own colour beats an inherited one, etc.)
+  const fill=(dst,src)=>{ if(!src) return; for(const a of src.attributes) if(!dst.hasAttribute(a.name)) dst.setAttribute(a.name,a.value);
+    for(const c of src.children){ if(c.localName==='extLst') continue;
+      if(c.localName==='defRPr'){ let d=kid(dst,'defRPr'); if(!d){ d=dst.ownerDocument.createElementNS(A,'a:defRPr'); dst.appendChild(d); } fill(d,c); continue; }
+      const g=grp(c.localName); if(![...dst.children].some(x=>grp(x.localName)===g)) dst.appendChild(dst.ownerDocument.importNode(c,true)); } };
+  const theme=async m=>{ const t=await load(await rel(m,'theme')); const f={}; if(!t) return f;
+    for(const [k,tag] of [['mj','majorFont'],['mn','minorFont']]){ const e=t.getElementsByTagNameNS(A,tag)[0]; if(!e) continue;
+      f[k+'-lt']=kid(e,'latin')?.getAttribute('typeface')||''; const hans=[...e.children].find(c=>c.localName==='font'&&c.getAttribute('script')==='Hans');
+      f[k+'-ea']=kid(e,'ea')?.getAttribute('typeface')||(hans&&hans.getAttribute('typeface'))||''; f[k+'-cs']=kid(e,'cs')?.getAttribute('typeface')||''; }
+    return f; };
+  const pres=await load('ppt/presentation.xml'), sz=pres&&pres.getElementsByTagNameNS(P,'sldSz')[0], slideK=1600/(+(sz&&sz.getAttribute('cx'))||12192000);
+  // pptx-preview stops drawing when presentation.xml has no default text style (files saved by LibreOffice / WPS)
+  if(pres && !pres.getElementsByTagNameNS(P,'defaultTextStyle').length){
+    const d=new DOMParser().parseFromString('<p:defaultTextStyle xmlns:p="'+P+'" xmlns:a="'+A+'"><a:defPPr><a:defRPr lang="zh-CN"/></a:defPPr>'+[1,2,3,4,5,6,7,8,9].map(i=>'<a:lvl'+i+'pPr marL="'+(i-1)*457200+'" algn="l" defTabSz="914400"><a:defRPr sz="1800"/></a:lvl'+i+'pPr>').join('')+'</p:defaultTextStyle>','application/xml').documentElement;
+    const ext=kid(pres.documentElement,'extLst'); pres.documentElement.insertBefore(pres.importNode(d,true),ext);
+    zip.file('ppt/presentation.xml',new XMLSerializer().serializeToString(pres));
+  }
+  const WING={'§':'▪','Ø':'➢','ü':'✔','q':'❑','v':'❖','n':'■','l':'●','u':'◆','o':'□','m':'❍','w':'⬥','¨':'◻','t':'⧫','s':'⬧'};
+  const bulletAsText=(doc,p,pPr)=>{
+    const bu=kid(pPr,'buChar'), runs=[...p.children].filter(c=>c.localName==='r'||c.localName==='fld');
+    if(!bu||!runs.some(r=>(kid(r,'t')?.textContent||'').trim())) return;
+    const font=kid(pPr,'buFont')?.getAttribute('typeface')||'', sym=/wingdings|symbol|webdings/i.test(font);
+    let ch=bu.getAttribute('char')||'•'; const code=ch.charCodeAt(0);
+    if(code>=0xf000&&code<=0xf0ff) ch=(typeof SYM!=='undefined'&&SYM[code.toString(16)])||'•';
+    else if(/wingdings/i.test(font)) ch=WING[ch]||'•';
+    else if(/symbol/i.test(font)) ch=ch==='·'?'•':ch;
+    const rp=(kid(runs[0],'rPr')||doc.createElementNS(A,'a:rPr')).cloneNode(true);
+    for(const c of [...rp.children]) if(/^(latin|ea|cs|sym|hlinkClick|hlinkMouseOver|rtl|extLst)$/.test(c.localName)) rp.removeChild(c);
+    rp.removeAttribute('u'); rp.removeAttribute('strike');
+    const clr=kid(pPr,'buClr'); if(clr&&clr.firstElementChild){ for(const c of [...rp.children]) if(/Fill$/.test(c.localName)) rp.removeChild(c);
+      const f=doc.createElementNS(A,'a:solidFill'); f.appendChild(clr.firstElementChild.cloneNode(true)); const ln=kid(rp,'ln'); ln?ln.after(f):rp.insertBefore(f,rp.firstChild); }
+    const pct=kid(pPr,'buSzPct'), pts=kid(pPr,'buSzPts'), sz=+rp.getAttribute('sz')||1800;
+    if(pct) rp.setAttribute('sz',Math.max(100,Math.round(sz*(+pct.getAttribute('val')||100000)/1e7)*100)); else if(pts) rp.setAttribute('sz',pts.getAttribute('val'));
+    if(font&&!sym&&font[0]!=='+'){ const l=doc.createElementNS(A,'a:latin'); l.setAttribute('typeface',font); rp.appendChild(l); }
+    const r=doc.createElementNS(A,'a:r'), t=doc.createElementNS(A,'a:t'); t.textContent=ch+'\u2002'; r.appendChild(rp); r.appendChild(t); p.insertBefore(r,runs[0]);
+    for(const c of [...pPr.children]) if(/^bu/.test(c.localName)) pPr.removeChild(c);
+    const none=doc.createElementNS(A,'a:buNone'), after=[...pPr.children].find(c=>/^(tabLst|defRPr|extLst)$/.test(c.localName)); pPr.insertBefore(none,after||null);
+  };
+  const tblIds=new Set();
+  for(const path of Object.keys(zip.files).filter(p=>/^ppt\/slides\/slide\d+\.xml$/.test(p))){
+    try{
+      const doc=await load(path); if(!doc) continue;
+      const lay=await rel(path,'slideLayout'), mas=lay&&await rel(lay,'slideMaster');
+      const L=await load(lay), M=await load(mas), fonts=mas?await theme(mas):{};
+      const tx=M&&M.getElementsByTagNameNS(P,'txStyles')[0];
+      for(const sp of doc.getElementsByTagNameNS(P,'sp')){
+        const body=kid(sp,'txBody'); if(!body) continue;
+        const h=phOf(sp), lsp=h&&findPh(L,h,false), msp=h&&findPh(M,lsp?phOf(lsp)||h:h,true);
+        const base=h&&kid(tx,({title:'titleStyle',ctrTitle:'titleStyle',dt:'otherStyle',ftr:'otherStyle',sldNum:'otherStyle'}[h.type])||'bodyStyle');
+        const bp=kid(body,'bodyPr');
+        if(h&&bp) for(const s of [lsp,msp]){ const b=kid(kid(s,'txBody'),'bodyPr'); if(b) for(const a of b.attributes) if(!bp.hasAttribute(a.name)) bp.setAttribute(a.name,a.value); }
+        if(bp&&!bp.hasAttribute('anchor')) bp.setAttribute('anchor','t');
+        const auto=kid(kid(body,'bodyPr'),'normAutofit'), scale=auto?(+auto.getAttribute('fontScale')||100000)/100000:1, red=auto?(+auto.getAttribute('lnSpcReduction')||0)/100000:0;
+        if(auto){ auto.removeAttribute('fontScale'); auto.removeAttribute('lnSpcReduction'); }
+        for(const p of [...body.children].filter(c=>c.localName==='p')){
+          let pPr=kid(p,'pPr'); if(!pPr){ pPr=doc.createElementNS(A,'a:pPr'); p.insertBefore(pPr,p.firstChild); }
+          const n=Math.min(9,(+pPr.getAttribute('lvl')||0)+1);
+          const style=doc.createElementNS(A,'a:pPr'); fill(style,lst(sp,n)); if(h){ fill(style,lst(lsp,n)); fill(style,lst(msp,n)); fill(style,kid(base,'lvl'+n+'pPr')); }
+          const def=kid(style,'defRPr'); if(def) style.removeChild(def);
+          fill(pPr,style);
+          if(red){ let ls=kid(pPr,'lnSpc'); if(!ls){ ls=doc.createElementNS(A,'a:lnSpc'); ls.appendChild(doc.createElementNS(A,'a:spcPct')).setAttribute('val','100000'); pPr.insertBefore(ls,pPr.firstChild); }
+            const pc=kid(ls,'spcPct'); if(pc) pc.setAttribute('val',Math.round((+pc.getAttribute('val')||100000)*(1-red))); }
+          for(const r of [...p.children].filter(c=>c.localName==='r'||c.localName==='fld'||c.localName==='endParaRPr')){
+            let rp=r.localName==='endParaRPr'?r:kid(r,'rPr'); if(!rp){ rp=doc.createElementNS(A,'a:rPr'); r.insertBefore(rp,r.firstChild); }
+            fill(rp,kid(pPr,'defRPr')); fill(rp,def);
+            if(scale!==1) rp.setAttribute('sz',Math.max(100,Math.round((+rp.getAttribute('sz')||1800)*scale/100)*100));
+          }
+          bulletAsText(doc,p,pPr);
+        }
+      }
+      for(const e of doc.getElementsByTagNameNS(A,'tableStyleId')) tblIds.add(e.textContent.trim());
+      // theme font names such as +mn-lt
+      for(const e of [...doc.getElementsByTagNameNS(A,'latin'),...doc.getElementsByTagNameNS(A,'ea'),...doc.getElementsByTagNameNS(A,'cs')]){
+        const t=e.getAttribute('typeface')||''; if(t[0]!=='+') continue; const v=fonts[t.slice(1)]; if(v) e.setAttribute('typeface',v); else e.parentNode.removeChild(e); }
+      zip.file(path, new XMLSerializer().serializeToString(doc));
+    }catch(e){}
+  }
+  // Freeform shapes (custGeom) are not drawn by pptx-preview: paint each one into a PNG, put it in as a picture
+  // just below the shape, and keep the shape itself only for its text.
+  const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships', REL='http://schemas.openxmlformats.org/package/2006/relationships';
+  const kidsOf=(el,n)=>el?[...el.children].filter(c=>c.localName===n):[];
+  const hex=v=>[0,2,4].map(i=>parseInt(String(v||'000000').slice(i,i+2),16)||0);
+  const cl=v=>Math.max(0,Math.min(255,Math.round(v)));
+  const toHsl=([r,g,b])=>{ r/=255; g/=255; b/=255; const mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2; if(mx===mn) return [0,0,l];
+    const d=mx-mn, s=l>.5?d/(2-mx-mn):d/(mx+mn), h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4; return [h/6,s,l]; };
+  const fromHsl=(h,s,l)=>{ if(!s) return [cl(l*255),cl(l*255),cl(l*255)]; const q=l<.5?l*(1+s):l+s-l*s, p=2*l-q;
+    const f=t=>{ t=(t%1+1)%1; return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p; }; return [f(h+1/3),f(h),f(h-1/3)].map(v=>cl(v*255)); };
+  const PRST={black:'000000',white:'ffffff',red:'ff0000',green:'008000',blue:'0000ff',yellow:'ffff00',gray:'808080',grey:'808080',orange:'ffa500'};
+  const colorOf=(el,ctx,ph)=>{ const c=el&&(/Clr$/.test(el.localName)?el:[...el.children].find(n=>/Clr$/.test(n.localName))); if(!c) return null; let rgb, a=1;
+    if(c.localName==='srgbClr') rgb=hex(c.getAttribute('val'));
+    else if(c.localName==='sysClr') rgb=hex(c.getAttribute('lastClr'));
+    else if(c.localName==='prstClr') rgb=hex(PRST[c.getAttribute('val')]);
+    else if(c.localName==='scrgbClr') rgb=['r','g','b'].map(k=>cl((+c.getAttribute(k)||0)/100000*255));
+    else if(c.localName==='schemeClr'){ const v=c.getAttribute('val'); if(v==='phClr'){ if(!ph) return null; rgb=ph.slice(0,3); a=ph[3]; } else rgb=ctx.colors[ctx.map[v]||v]||[0,0,0]; }
+    else return null;
+    for(const t of c.children){ const v=(+t.getAttribute('val')||0)/100000;
+      if(t.localName==='alpha') a=v;
+      else if(t.localName==='lumMod'||t.localName==='lumOff'){ const [h,s,l]=toHsl(rgb); rgb=fromHsl(h,s,Math.max(0,Math.min(1,t.localName==='lumMod'?l*v:l+v))); }
+      else if(t.localName==='shade') rgb=rgb.map(x=>cl(x*v));
+      else if(t.localName==='tint') rgb=rgb.map(x=>cl(x+(255-x)*(1-v))); }
+    return [...rgb,a]; };
+  const fillOf=(spPr,style,ctx)=>{ for(const c of spPr.children){
+      if(c.localName==='noFill') return null;
+      if(c.localName==='solidFill') return colorOf(c,ctx);
+      if(c.localName==='gradFill'){ const gs=kidsOf(kid(c,'gsLst'),'gs'); return gs.length?colorOf(gs[Math.floor(gs.length/2)],ctx):null; }
+      if(c.localName==='pattFill') return colorOf(kid(c,'fgClr'),ctx);
+      if(c.localName==='blipFill'||c.localName==='grpFill') throw new Error('skip'); }
+    const r=kid(style,'fillRef'); return r&&+r.getAttribute('idx')>0?colorOf(r,ctx):null; };
+  const lineOf=(spPr,style,ctx)=>{ const ln=kid(spPr,'ln'), r=kid(style,'lnRef'), i=r?+r.getAttribute('idx'):0, ref=i>0?colorOf(r,ctx):null, w=ln&&+ln.getAttribute('w')||ctx.lw[i-1]||9525;
+    if(ln){ if(kid(ln,'noFill')) return null; const s=kid(ln,'solidFill'), c=s?colorOf(s,ctx,ref):ref; return c?{c,w}:null; }
+    return ref?{c:ref,w}:null; };
+  const paint=(sp,ctx)=>{
+    const spPr=kid(sp,'spPr'), xf=kid(spPr,'xfrm'), ext=kid(xf,'ext'), geo=kid(spPr,'custGeom'); if(!ext||!geo) return null;
+    const cx=+ext.getAttribute('cx')||0, cy=+ext.getAttribute('cy')||0; if(cx<=0&&cy<=0) return null;
+    const style=kid(sp,'style'), fc=fillOf(spPr,style,ctx), ln=lineOf(spPr,style,ctx); if(!fc&&!ln) return null;
+    const k=ctx.k, lw=ln?Math.max(1,ln.w*k):0, pad=Math.ceil(lw/2+1), W=Math.max(1,Math.round(cx*k))+pad*2, H=Math.max(1,Math.round(cy*k))+pad*2;
+    if(W*H>12e6) return null;
+    const gd={l:0,t:0,r:cx,b:cy,w:cx,h:cy,hc:cx/2,vc:cy/2,wd2:cx/2,hd2:cy/2,ss:Math.min(cx,cy)};
+    for(const lst of ['avLst','gdLst']) for(const e of kidsOf(kid(geo,lst),'gd')){ const f=(e.getAttribute('fmla')||'').trim().split(/\s+/); if(f[0]==='val') gd[e.getAttribute('name')]=+f[1]; }
+    const num=v=>{ if(v==null||v==='') return 0; if(/^-?\d+(\.\d+)?$/.test(v)) return +v; if(v in gd) return gd[v]; throw new Error('guide'); };
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d'); g.translate(pad,pad);
+    let drawn=false;
+    for(const pe of kidsOf(kid(geo,'pathLst'),'path')){
+      const sx=cx/(+pe.getAttribute('w')||cx||1)*k, sy=cy/(+pe.getAttribute('h')||cy||1)*k, path=new Path2D(); let x0=0, y0=0;
+      for(const c of pe.children){
+        const pts=kidsOf(c,'pt').map(e=>[num(e.getAttribute('x'))*sx, num(e.getAttribute('y'))*sy]), n=c.localName;
+        if(n==='moveTo'){ path.moveTo(...pts[0]); [x0,y0]=pts[0]; }
+        else if(n==='lnTo'){ path.lineTo(...pts[0]); [x0,y0]=pts[0]; }
+        else if(n==='cubicBezTo'){ path.bezierCurveTo(...pts[0],...pts[1],...pts[2]); [x0,y0]=pts[2]; }
+        else if(n==='quadBezTo'){ path.quadraticCurveTo(...pts[0],...pts[1]); [x0,y0]=pts[1]; }
+        else if(n==='arcTo'){ const wr=num(c.getAttribute('wR'))*sx, hr=num(c.getAttribute('hR'))*sy, st=num(c.getAttribute('stAng'))/60000*Math.PI/180, sw=num(c.getAttribute('swAng'))/60000*Math.PI/180, ex=x0-wr*Math.cos(st), ey=y0-hr*Math.sin(st);
+          path.ellipse(ex,ey,Math.abs(wr),Math.abs(hr),0,st,st+sw,sw<0); x0=ex+wr*Math.cos(st+sw); y0=ey+hr*Math.sin(st+sw); }
+        else if(n==='close') path.closePath();
+      }
+      if(fc && pe.getAttribute('fill')!=='none'){ g.fillStyle=`rgba(${fc.join(',')})`; g.fill(path); drawn=true; }
+      if(ln && !/^(0|false)$/.test(pe.getAttribute('stroke')||'')){ g.strokeStyle=`rgba(${ln.c.join(',')})`; g.lineWidth=lw; g.lineJoin='round'; g.lineCap='round'; g.stroke(path); drawn=true; }
+    }
+    return drawn?{cv,pad}:null;
+  };
+  let ffN=0;
+  const freeforms=async(path,doc,ctx)=>{
+    const sps=[...doc.getElementsByTagNameNS(P,'sp')].filter(sp=>kid(kid(sp,'spPr'),'custGeom')); if(!sps.length) return false;
+    const rp=path.replace(/([^/]+)$/,'_rels/$1.rels'); let rels=await load(rp);
+    if(!rels){ rels=new DOMParser().parseFromString('<Relationships xmlns="'+REL+'"/>','application/xml'); docs.set(rp,rels); }
+    let changed=false;
+    for(const sp of sps){
+      let r=null; try{ r=paint(sp,ctx); }catch(e){} if(!r) continue;
+      const blob=await new Promise(res=>r.cv.toBlob(res,'image/png')); r.cv.width=r.cv.height=0; if(!blob) continue;
+      const id=++ffN, rid='rIdMojiFF'+id, spPr=kid(sp,'spPr'), xf=kid(spPr,'xfrm'), off=kid(xf,'off'), ext=kid(xf,'ext'), pe=r.pad/ctx.k;
+      zip.file('ppt/media/image-moji-ff'+id+'.png', blob);
+      const rel=rels.createElementNS(REL,'Relationship'); rel.setAttribute('Id',rid); rel.setAttribute('Type',R+'/image'); rel.setAttribute('Target','../media/image-moji-ff'+id+'.png'); rels.documentElement.appendChild(rel);
+      const at=['rot','flipH','flipV'].filter(a=>xf.hasAttribute(a)).map(a=>` ${a}="${xf.getAttribute(a)}"`).join('');
+      const pic=new DOMParser().parseFromString(`<p:pic xmlns:p="${P}" xmlns:a="${A}" xmlns:r="${R}"><p:nvPicPr><p:cNvPr id="${90000+id}" name="freeform ${id}"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm${at}><a:off x="${Math.round((+off?.getAttribute('x')||0)-pe)}" y="${Math.round((+off?.getAttribute('y')||0)-pe)}"/><a:ext cx="${Math.round(+ext.getAttribute('cx')+2*pe)}" cy="${Math.round(+ext.getAttribute('cy')+2*pe)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`,'application/xml').documentElement;
+      sp.parentNode.insertBefore(doc.importNode(pic,true),sp);
+      const pg=doc.createElementNS(A,'a:prstGeom'); pg.setAttribute('prst','rect'); pg.appendChild(doc.createElementNS(A,'a:avLst')); spPr.replaceChild(pg,kid(spPr,'custGeom'));
+      for(const c of [...spPr.children]) if(/^(noFill|solidFill|gradFill|pattFill|blipFill|grpFill|ln)$/.test(c.localName)) spPr.removeChild(c);
+      const nf=doc.createElementNS(A,'a:noFill'), nl=doc.createElementNS(A,'a:ln'); nl.appendChild(doc.createElementNS(A,'a:noFill')); pg.after(nf); nf.after(nl);
+      for(const ref of ['fillRef','lnRef','effectRef']){ const e=kid(kid(sp,'style'),ref); if(e) e.setAttribute('idx','0'); }
+      changed=true;
+    }
+    if(changed){ zip.file(rp,new XMLSerializer().serializeToString(rels)); zip.file(path,new XMLSerializer().serializeToString(doc)); }
+    return changed;
+  };
+  const MED2='{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}';
+  if(tblIds.has(MED2)){
+    const CT='http://schemas.openxmlformats.org/package/2006/content-types', ct0=await load('[Content_Types].xml');
+    const ov=ct0&&[...ct0.documentElement.children].find(e=>e.localName==='Override'&&/tableStyles\+xml$/.test(e.getAttribute('ContentType')||''));
+    const tsPath=ov?ov.getAttribute('PartName').replace(/^\//,''):'ppt/tableStyles.xml';
+    let ts=await load(tsPath);
+    if(!ts){ ts=new DOMParser().parseFromString('<a:tblStyleLst xmlns:a="'+A+'" def="'+MED2+'"/>','application/xml'); docs.set(tsPath,ts); }
+    if(![...ts.documentElement.children].some(e=>e.getAttribute('styleId')===MED2)){
+      const ln=w=>`<a:ln w="${w}" cmpd="sng"><a:solidFill><a:schemeClr val="lt1"/></a:solidFill></a:ln>`, fill=t=>`<a:fill><a:solidFill><a:schemeClr val="accent1">${t?`<a:tint val="${t}"/>`:''}</a:schemeClr></a:solidFill></a:fill>`;
+      const tx=b=>`<a:tcTxStyle${b?' b="on"':''}><a:fontRef idx="minor"><a:prstClr val="black"/></a:fontRef><a:schemeClr val="${b?'lt1':'dk1'}"/></a:tcTxStyle>`;
+      const xml=`<a:tblStyle xmlns:a="${A}" styleId="${MED2}" styleName="Medium Style 2 - Accent 1"><a:wholeTbl>${tx(false)}<a:tcStyle><a:tcBdr>${['left','right','top','bottom','insideH','insideV'].map(n=>`<a:${n}>${ln(12700)}</a:${n}>`).join('')}</a:tcBdr>${fill(20000)}</a:tcStyle></a:wholeTbl>`
+        +`<a:band1H><a:tcStyle><a:tcBdr/>${fill(40000)}</a:tcStyle></a:band1H><a:band2H><a:tcStyle><a:tcBdr/></a:tcStyle></a:band2H><a:band1V><a:tcStyle><a:tcBdr/>${fill(40000)}</a:tcStyle></a:band1V><a:band2V><a:tcStyle><a:tcBdr/></a:tcStyle></a:band2V>`
+        +`<a:lastCol>${tx(true)}<a:tcStyle><a:tcBdr/>${fill(0)}</a:tcStyle></a:lastCol><a:firstCol>${tx(true)}<a:tcStyle><a:tcBdr/>${fill(0)}</a:tcStyle></a:firstCol>`
+        +`<a:lastRow>${tx(true)}<a:tcStyle><a:tcBdr><a:top>${ln(38100)}</a:top></a:tcBdr>${fill(0)}</a:tcStyle></a:lastRow><a:firstRow>${tx(true)}<a:tcStyle><a:tcBdr><a:bottom>${ln(38100)}</a:bottom></a:tcBdr>${fill(0)}</a:tcStyle></a:firstRow></a:tblStyle>`;
+      ts.documentElement.appendChild(ts.importNode(new DOMParser().parseFromString(xml,'application/xml').documentElement,true));
+      zip.file(tsPath,new XMLSerializer().serializeToString(ts));
+      if(ct0&&!ov){ const o=ct0.createElementNS(CT,'Override'); o.setAttribute('PartName','/'+tsPath); o.setAttribute('ContentType','application/vnd.openxmlformats-officedocument.presentationml.tableStyles+xml'); ct0.documentElement.appendChild(o);
+        zip.file('[Content_Types].xml',new XMLSerializer().serializeToString(ct0)); }
+    }
+  }
+  // pptx-preview reads a grouped shape's position as points when it is within 20000 of the group's origin, and the
+  // group's own child origin the same way: move such groups' inner coordinates away from 0 (same geometry, other numbers).
+  const xfOf=c=>c.localName==='grpSp'?kid(kid(c,'grpSpPr'),'xfrm'):c.localName==='graphicFrame'?kid(c,'xfrm'):kid(kid(c,'spPr'),'xfrm');
+  const members=g=>[...g.children].flatMap(c=>c.localName==='AlternateContent'?[...c.children].flatMap(x=>[...x.children]):[c]);
+  const fixGroups=doc=>{ let changed=false;
+    for(const g of doc.getElementsByTagNameNS(P,'grpSp')){
+      const co=kid(kid(kid(g,'grpSpPr'),'xfrm'),'chOff'); if(!co) continue;
+      const offs=members(g).map(c=>kid(xfOf(c),'off')).filter(Boolean);
+      for(const a of ['x','y']){
+        const c0=+co.getAttribute(a)||0, vs=offs.map(o=>+o.getAttribute(a)||0);
+        if(Math.abs(c0)>20000 && (a==='y' || vs.every(v=>Math.abs(v)>20000))) continue;
+        const D=Math.max(0,20001-Math.min(c0,...vs))+100000;
+        co.setAttribute(a,c0+D); for(const o of offs) o.setAttribute(a,(+o.getAttribute(a)||0)+D); changed=true;
+      }
+    }
+    return changed; };
+  const ctxCache=new Map();
+  const ctxFor=async mas=>{ if(ctxCache.has(mas)) return ctxCache.get(mas); const M=await load(mas), T=await load(mas&&await rel(mas,'theme')), c={colors:{},map:{},lw:[],k:slideK};
+    const cs=T&&T.getElementsByTagNameNS(A,'clrScheme')[0]; if(cs) for(const e of cs.children){ const v=e.children[0]; if(v) c.colors[e.localName]=v.localName==='sysClr'?hex(v.getAttribute('lastClr')):hex(v.getAttribute('val')); }
+    const m=M&&M.getElementsByTagNameNS(P,'clrMap')[0]; if(m) for(const a of m.attributes) c.map[a.name]=a.value;
+    const ls=T&&T.getElementsByTagNameNS(A,'lnStyleLst')[0]; if(ls) c.lw=kidsOf(ls,'ln').map(e=>+e.getAttribute('w')||9525);
+    ctxCache.set(mas,c); return c; };
+  for(const path of Object.keys(zip.files).filter(p=>/^ppt\/(slides\/slide|slideLayouts\/slideLayout|slideMasters\/slideMaster)\d+\.xml$/.test(p))){
+    try{ const doc=await load(path); if(!doc) continue;
+      const mas=path.includes('slideMaster')?path:path.includes('slideLayout')?await rel(path,'slideMaster'):await rel(await rel(path,'slideLayout')||'','slideMaster');
+      const moved=fixGroups(doc), drawn=await freeforms(path,doc,await ctxFor(mas));
+      if(moved&&!drawn) zip.file(path,new XMLSerializer().serializeToString(doc)); }catch(e){}
+  }
+  const ct=await load('[Content_Types].xml');
+  if(ffN && ct && ![...ct.documentElement.children].some(e=>e.localName==='Default'&&(e.getAttribute('Extension')||'').toLowerCase()==='png')){
+    const d=ct.createElementNS('http://schemas.openxmlformats.org/package/2006/content-types','Default'); d.setAttribute('Extension','png'); d.setAttribute('ContentType','image/png'); ct.documentElement.insertBefore(d,ct.documentElement.firstChild);
+    zip.file('[Content_Types].xml',new XMLSerializer().serializeToString(ct)); }
+  return zip.generateAsync({type:'arraybuffer'});
+}
+async function pptxPages(buf, add){
+  await need('jszip','pptx','h2c');
+  let cx=12192000, cy=6858000;
+  try{ const z=await JSZip.loadAsync(buf); const x=await z.file('ppt/presentation.xml').async('string'); const t=(x.match(/<p:sldSz\b[^>]*>/)||[''])[0];
+    cx=+(t.match(/\bcx="(\d+)"/)||[])[1]||cx; cy=+(t.match(/\bcy="(\d+)"/)||[])[1]||cy; }catch(e){}
+  const W=960, H=Math.round(W*cy/cx), st=stage(W); let pv=null;
+  try{
+    st.style.fontFamily='Calibri,Carlito,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif';
+    let data=buf; try{ data=await flattenPptx(buf); }catch(e){}
+    pv=pptxPreview.init(st,{width:W,height:H,mode:'list'});
+    await pv.preview(data);
+    await settle(st);
+    const slides=[...st.querySelectorAll('.pptx-preview-slide-wrapper')], n=Math.min(slides.length,MAXP);
+    for(let i=0;i<n;i++){ const s=slides[i]; await add(await snap(s,1600,e=>e!==s && e.classList.contains('pptx-preview-slide-wrapper')), i, n, slides.length); }
+  } finally { try{ pv&&pv.destroy(); }catch(e){} st.remove(); }
+}
+async function insertImage(f){
+  busy('正在插入图片…');
+  try{
+    const url=await readURL(f); const im=await loadImg(url);
+    // downscale to keep storage small
+    const max=1400, k=Math.min(1,max/Math.max(im.width,im.height)); const cv=document.createElement('canvas'); cv.width=Math.round(im.width*k); cv.height=Math.round(im.height*k); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    const src=cv.toDataURL(f.type==='image/png'?'image/png':'image/jpeg',.88);
+    const p=curPageInView(); const w=Math.min(PW-120, cv.width), h=w*cv.height/cv.width;
+    const sc=$('scroller').getBoundingClientRect(), r=p.cv.getBoundingClientRect(); const cy=Math.max(40,Math.min(PH-h-40,((sc.top+sc.height/2)-r.top)/r.height*PH-h/2));
+    const o={id:uid(),t:'img',src,p:[(PW-w)/2,cy,w,h]};
+    commitObjs(p,[...p.objs,o]); setTool('lasso'); sel={page:p,ids:new Set([o.id])}; renderPage(p); showSelbar();
+    toast('图片已插入，可用套索拖动位置');
+  }catch(err){ toast('无法读取这张图片'); }
+  busy(null);
+}
+
+/* ---------- original files (own database, so the notes database never needs an upgrade) ---------- */
+let fdbP=null;
+function fdb(){ return fdbP || (fdbP=new Promise(res=>{ try{ const r=indexedDB.open('inkpad-files',1);
+  r.onupgradeneeded=()=>{ const s=r.result.createObjectStore('files',{keyPath:'id'}); s.createIndex('note','noteId'); };
+  r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); r.onblocked=()=>res(null); }catch(e){ res(null); } })); }
+async function ftx(mode, fn){ const d=await fdb(); if(!d) return null;
+  return new Promise(res=>{ try{ const t=d.transaction('files',mode); const r=fn(t.objectStore('files')); t.oncomplete=()=>res(r?r.result:true); t.onerror=()=>res(null); t.onabort=()=>res(null); }catch(e){ res(null); } }); }
+const fput = v => ftx('readwrite', s=>s.put(v));
+const fget = id => ftx('readonly', s=>s.get(id));
+const fhas = async id => (await ftx('readonly', s=>s.getKey(id)))!=null;
+const fdelNote = nid => ftx('readwrite', s=>{ const q=s.index('note').openCursor(IDBKeyRange.only(nid)); q.onsuccess=()=>{ const c=q.result; if(c){ c.delete(); c.continue(); } }; return null; });
+async function attachFile(n, f, k){
+  let data; try{ data=await f.arrayBuffer(); }catch(e){ return false; }
+  const rec={id:uid(),noteId:n.id,name:f.name,kind:k,type:f.type||MIME[k],size:data.byteLength,added:Date.now(),data};
+  if(await fput(rec)==null) return false;
+  n.files=[...(n.files||[]),{id:rec.id,name:rec.name,kind:k,size:rec.size}]; n.updated=Date.now();
+  return true;
+}
+function b64ToBuf(b){ const s=atob(b), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u.buffer; }
 
 /* ---------- handwriting → printed text (asks Claude) ---------- */
 let sample=null, sampleOK=false;
@@ -921,7 +1368,7 @@ function finishOcr(mode){
 $('ocrYes').onclick=()=>finishOcr('replace'); $('ocrAdd').onclick=()=>finishOcr('add'); $('ocrNo').onclick=()=>finishOcr('cancel');
 $('ocrText').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Escape') finishOcr('cancel'); if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)) finishOcr('replace'); });
 
-/* ---------- export ---------- */
+/* ---------- export: PDF / Word / PPT / image / original file ---------- */
 let downloads=null;
 if(NATIVE && NP.Handwriting) $('exportBtn').hidden=false;
 else (async()=>{ try{ downloads=await claude.use('downloads'); if(downloads) $('exportBtn').hidden=false; }catch(e){} })();
@@ -930,25 +1377,136 @@ async function saveFile(filename, blob){
   if(downloads){ await downloads.save({filename, data:blob}); return true; }
   return false;
 }
-$('exportBtn').onclick=async()=>{
-  const p=curPageInView(); const cv=document.createElement('canvas'); cv.width=PW*2; cv.height=PH*2; const g=cv.getContext('2d'); g.scale(2,2);
-  drawPaper(g,cur,p,.5); drawObjs(g,p.objs,p);
-  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
-  try{ await saveFile((cur.title||'笔记')+'-第'+(p.i+1)+'页.png', blob); }catch(e){ toast('未能保存文件'); }
+const safeName = s => String(s||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80) || '笔记';
+const xmlEsc = s => String(s).replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
+const waitImg = im => im.complete ? Promise.resolve() : new Promise(r=>{ im.addEventListener('load',r,{once:true}); im.addEventListener('error',r,{once:true}); });
+async function pageCanvas(p,k){
+  const w=[];
+  if(p.bg){ if(!p.img){ p.img=new Image(); p.img.src=p.bg; } w.push(waitImg(p.img)); }
+  for(const o of p.objs) if(o.t==='img'){ if(!o._im){ o._im=new Image(); o._im.src=o.src; } w.push(waitImg(o._im)); }
+  await Promise.all(w);
+  const cv=document.createElement('canvas'); cv.width=Math.round(PW*k); cv.height=Math.round(PH*k);
+  const g=cv.getContext('2d'); g.scale(k,k); drawPaper(g,cur,p,1/k); drawObjs(g,p.objs,p);
+  return cv;
+}
+const toBlob = (cv,type,q) => new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('内存不足，请减少页数后再试')),type,q));
+async function pageJpegs(k){
+  const out=[];
+  for(let i=0;i<pages.length;i++){
+    busy(`正在生成第 ${i+1} / ${pages.length} 页…`); await tick();
+    const cv=await pageCanvas(pages[i],k); out.push(await toBlob(cv,'image/jpeg',.9)); cv.width=cv.height=0;
+  }
+  return out;
+}
+// PDF: one JPEG per page, written by hand (no library needed)
+function pdfStr(s){ let h='FEFF'; for(let i=0;i<s.length;i++) h+=s.charCodeAt(i).toString(16).padStart(4,'0'); return '<'+h.toUpperCase()+'>'; }
+async function makePdf(jpgs, title, k){
+  const enc=new TextEncoder(), parts=[], offs=[]; let len=0;
+  const put=x=>{ const b=typeof x==='string'?enc.encode(x):x; parts.push(b); len+=b.length; };
+  const obj=(id,s)=>{ offs[id]=len; put(id+' 0 obj\n'+s+'\nendobj\n'); };
+  const W=PW*.75, H=PH*.75, iw=Math.round(PW*k), ih=Math.round(PH*k), n=jpgs.length, d=new Date();
+  const when='D:'+d.getFullYear()+[d.getMonth()+1,d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join('');
+  put('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Count '+n+' /Kids ['+jpgs.map((_,i)=>(4+i*3)+' 0 R').join(' ')+'] >>');
+  obj(3,'<< /Title '+pdfStr(title)+' /Producer '+pdfStr('墨记')+' /CreationDate ('+when+') >>');
+  for(let i=0;i<n;i++){
+    const pid=4+i*3, cid=pid+1, iid=pid+2, bytes=new Uint8Array(await jpgs[i].arrayBuffer()), cs=`q ${W} 0 0 ${H} 0 0 cm /P${i} Do Q`;
+    obj(pid,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /P${i} ${iid} 0 R >> >> /Contents ${cid} 0 R >>`);
+    obj(cid,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+    offs[iid]=len; put(`${iid} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${iw} /Height ${ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`); put(bytes); put('\nendstream\nendobj\n');
+    jpgs[i]=null;
+  }
+  const size=4+n*3, xref=len;
+  put('xref\n0 '+size+'\n0000000000 65535 f \n'+offs.slice(1,size).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join(''));
+  put('trailer\n<< /Size '+size+' /Root 1 0 R /Info 3 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+  return new Blob(parts,{type:MIME.pdf});
+}
+// Word: each page is one full-page picture behind the text layer, so it can still be written on in Word
+async function makeDocx(jpgs, title){
+  await need('jszip');
+  const z=new JSZip(), n=jpgs.length, cx=PW*9525, cy=PH*9525, X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const iso=new Date().toISOString().replace(/\.\d+Z$/,'Z'), R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const paras=jpgs.map((b,i)=>{ const k=i+1; z.file(`word/media/page${k}.jpeg`, b, {compression:'STORE'});
+    return `<w:p><w:pPr>${k>1?'<w:pageBreakBefore/>':''}<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr><w:r><w:rPr><w:noProof/><w:sz w:val="2"/></w:rPr><w:drawing>`+
+      `<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${k}" behindDoc="1" locked="1" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/>`+
+      `<wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV>`+
+      `<wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${k}" name="Page ${k}"/>`+
+      `<wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">`+
+      `<pic:pic><pic:nvPicPr><pic:cNvPr id="${k}" name="page${k}.jpeg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdP${k}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>`+
+      `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>`; });
+  z.file('[Content_Types].xml', X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>');
+  z.file('_rels/.rels', X+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="${R}/extended-properties" Target="docProps/app.xml"/></Relationships>`);
+  z.file('word/_rels/document.xml.rels', X+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="${R}/settings" Target="settings.xml"/>`+jpgs.map((_,i)=>`<Relationship Id="rIdP${i+1}" Type="${R}/image" Target="media/page${i+1}.jpeg"/>`).join('')+'</Relationships>');
+  z.file('word/settings.xml', X+'<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>');
+  z.file('word/document.xml', X+`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="${R}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${paras.join('')}<w:sectPr><w:pgSz w:w="${PW*15}" w:h="${PH*15}"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+  z.file('docProps/core.xml', X+`<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xmlEsc(title)}</dc:title><dc:creator>墨记</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${iso}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${iso}</dcterms:modified></cp:coreProperties>`);
+  z.file('docProps/app.xml', X+`<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>墨记</Application><Pages>${n}</Pages></Properties>`);
+  return z.generateAsync({type:'blob', mimeType:MIME.docx, compression:'DEFLATE'});
+}
+// PPT: one slide per page, the slide the same shape as the page
+async function makePptx(jpgs, title){
+  await need('jszip','pptxgen');
+  const pres=new PptxGenJS(), w=PW/96, h=PH/96;
+  pres.defineLayout({name:'MOJI', width:w, height:h}); pres.layout='MOJI'; pres.title=title; pres.author='墨记';
+  for(let i=0;i<jpgs.length;i++){ pres.addSlide().addImage({data:'data:image/jpeg;base64,'+await blobToB64(jpgs[i]), x:0, y:0, w, h}); jpgs[i]=null; }
+  return new Blob([await pres.write({outputType:'blob'})],{type:MIME.pptx});
+}
+const MAKERS = {pdf:makePdf, docx:makeDocx, pptx:makePptx};
+async function exportNote(kind){
+  if(!cur) return; commitText(); flushSaves();
+  const name=safeName(cur.title);
+  try{
+    if(kind==='png'){ const p=curPageInView(); const cv=await pageCanvas(p,2); const blob=await toBlob(cv,'image/png'); cv.width=cv.height=0;
+      if(!await saveFile(name+'-第'+(p.i+1)+'页.png', blob)) toast('当前环境不支持保存文件'); return; }
+    const jpgs=await pageJpegs(pages.length>40?1.5:2);
+    busy('正在打包…'); await tick();
+    const blob=await MAKERS[kind](jpgs, cur.title||name, pages.length>40?1.5:2);
+    busy(null);
+    // a PPT note saved as PPT (or a PDF note as PDF) would otherwise share the original file's name
+    const clash=(cur.files||[]).some(f=>(f.name||'').toLowerCase()===(name+'.'+kind).toLowerCase());
+    if(!await saveFile(name+(clash?'-笔记':'')+'.'+kind, blob)) toast('当前环境不支持保存文件');
+  }catch(err){ busy(null); toast('导出失败：'+(err&&err.message||'请重试')); }
+}
+const menu=$('expMenu');
+$('exportBtn').onclick=e=>{ e.stopPropagation(); if(menu.hidden) openMenu(); else menu.hidden=true; };
+async function openMenu(){
+  const fs=(cur&&cur.files)||[], have=await Promise.all(fs.map(f=>fhas(f.id)));
+  $('expOrig').innerHTML = fs.length ? '<div class="mh">原文件</div>'+fs.map((f,i)=>`<button data-f="${esc(f.id)}"${have[i]?'':' disabled'}><b class="ft ft-${esc(f.kind)}">${esc(KIND[f.kind]||'文件')}</b><span>${esc(f.name)}<small>${have[i]?'导入时的原始文件 · '+(f.size>=1048576?(f.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(f.size/1024))+' KB'):'保存在另一台设备上'}</small></span></button>`).join('') : '';
+  menu.hidden=false;
+  const r=$('exportBtn').getBoundingClientRect(), mw=menu.offsetWidth;
+  menu.style.top=Math.round(r.bottom+6)+'px'; menu.style.left=Math.round(Math.max(8,Math.min(innerWidth-mw-8,r.right-mw)))+'px';
+  menu.querySelector('button').focus({preventScroll:true});
+}
+menu.onclick=async e=>{
+  const b=e.target.closest('button'); if(!b||b.disabled) return; menu.hidden=true;
+  if(b.dataset.x) return exportNote(b.dataset.x);
+  const rec=await fget(b.dataset.f); if(!rec){ toast('这台设备上没有这个原文件'); return; }
+  try{ if(!await saveFile(rec.name, new Blob([rec.data],{type:rec.type||MIME[rec.kind]||'application/octet-stream'}))) toast('当前环境不支持保存文件'); }catch(err){ toast('未能保存文件'); }
 };
+addEventListener('pointerdown',e=>{ if(!menu.hidden && !menu.contains(e.target) && !e.target.closest('#exportBtn')) menu.hidden=true; },true);
+addEventListener('keydown',e=>{ if(e.key==='Escape' && !menu.hidden){ menu.hidden=true; $('exportBtn').focus(); } });
 
 /* ---------- backup / restore ---------- */
 $('bkOut').onclick=async()=>{
-  commitText(); busy('正在打包所有笔记…');
+  commitText(); flushSaves(); busy('正在打包所有笔记…');
   try{
-    const all=[]; for(const n of notes){ const ps=(n.id===cur?.id?pages:await loadPagesLocal(n.id)).map(p=>{ const v={id:p.id,noteId:p.noteId,i:p.i,updated:p.updated,objs:p.objs.map(o=>{ const c={...o}; delete c._im; return c; })}; if(p.bg){ v.bg=p.bg; v.bgW=p.bgW; v.bgH=p.bgH; } return v; }); all.push({note:{...n},pages:ps}); }
-    const blob=new Blob([JSON.stringify({app:'inkpad',version:1,exported:Date.now(),notes:all})],{type:'application/json'});
+    const all=[], files=[]; let size=0, skipped=0;
+    for(const n of notes){
+      all.push({note:{...n},pages:(n.id===cur?.id?pages:await loadPagesLocal(n.id)).map(pageRecord)});
+      for(const m of (n.files||[])){ const rec=await fget(m.id); if(!rec) continue;
+        if(size+rec.size>80e6){ skipped++; continue; } size+=rec.size;
+        files.push({id:rec.id,noteId:rec.noteId,name:rec.name,kind:rec.kind,type:rec.type,size:rec.size,added:rec.added,b64:await blobToB64(new Blob([rec.data]))}); }
+    }
+    const blob=new Blob([JSON.stringify({app:'inkpad',version:2,exported:Date.now(),notes:all,files})],{type:'application/json'});
     const d=new Date(), name='墨记备份-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
     busy(null);
     if(!await saveFile(name, blob)) toast('当前环境不支持保存文件');
+    else if(skipped) toast(skipped+' 个原文件太大，没有放进备份');
   }catch(e){ busy(null); toast('备份失败'); }
 };
 $('bkIn').onclick=()=>$('bkFile').click();
+const cleanFiles = a => Array.isArray(a) ? a.filter(m=>m&&typeof m.id==='string'&&KIND[m.kind]).slice(0,50).map(m=>({id:m.id,name:String(m.name||'文件').slice(0,200),kind:m.kind,size:+m.size||0})) : [];
 $('bkFile').onchange=async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
   let data; try{ data=JSON.parse(await f.text()); }catch(err){ toast('不是有效的备份文件'); return; }
@@ -959,9 +1517,14 @@ $('bkFile').onchange=async e=>{
   try{
     for(const x of data.notes){ if(!x||!x.note||!x.note.id) continue;
       const n={id:String(x.note.id),title:String(x.note.title||''),created:+x.note.created||Date.now(),updated:+x.note.updated||Date.now(),paper:String(x.note.paper||'lined'),pcolor:String(x.note.pcolor||'#ffffff')};
-      const old=notes.find(m=>m.id===n.id); if(old){ for(const p of await loadPagesLocal(n.id)){ if(idb) await idbDel('pages',p.id); else mem.pages.delete(p.id); } Object.assign(old,n); } else notes.push(n);
+      const fl=cleanFiles(x.note.files); if(fl.length) n.files=fl;
+      const old=notes.find(m=>m.id===n.id); if(old){ for(const p of await loadPagesLocal(n.id)){ if(idb) await idbDel('pages',p.id); else mem.pages.delete(p.id); } delete old.files; Object.assign(old,n); } else notes.push(n);
       await saveNoteLocal(n); cloudSaveNote(n);
-      for(const p of (x.pages||[])){ const v={id:String(p.id),noteId:n.id,i:+p.i||0,updated:+p.updated||Date.now(),objs:Array.isArray(p.objs)?p.objs.filter(o=>o&&typeof o==='object'&&(o.t!=='img'||(typeof o.src==='string'&&o.src.startsWith('data:image/')))):[]}; if(typeof p.bg==='string'&&p.bg.startsWith('data:image/')){ v.bg=p.bg; v.bgW=+p.bgW; v.bgH=+p.bgH; } await savePageLocal(v); cloudSavePage(v); }
+      for(const p of (x.pages||[])){ const v={id:String(p.id),noteId:n.id,i:+p.i||0,updated:+p.updated||Date.now(),objs:Array.isArray(p.objs)?p.objs.filter(o=>o&&typeof o==='object'&&(o.t!=='img'||(typeof o.src==='string'&&o.src.startsWith('data:image/')))):[]}; if(typeof p.bg==='string'&&p.bg.startsWith('data:image/')){ v.bg=p.bg; v.bgW=+p.bgW; v.bgH=+p.bgH; } if(p.bgFit==='top') v.bgFit='top'; await savePageLocal(v); cloudSavePage(v); }
+    }
+    for(const r of (Array.isArray(data.files)?data.files:[])){
+      if(!r||typeof r.id!=='string'||typeof r.b64!=='string'||!KIND[r.kind]||!notes.some(n=>n.id===String(r.noteId))) continue;
+      try{ const buf=b64ToBuf(r.b64); await fput({id:r.id,noteId:String(r.noteId),name:String(r.name||'文件').slice(0,200),kind:r.kind,type:MIME[r.kind],size:buf.byteLength,added:+r.added||Date.now(),data:buf}); }catch(err){}
     }
     busy(null); toast('已恢复 '+data.notes.length+' 本笔记');
     if(cur) await openNote(notes.find(n=>n.id===cur.id)?cur.id:notes[0].id); renderList();
@@ -996,9 +1559,9 @@ async function seedWelcome(){
     T(100,152,'· 选上方的钢笔，直接在纸上写；手写笔支持压感',20),
     T(100,184,'· 荧光笔画直线会自动拉直；橡皮擦碰到哪条擦哪条',20),
     T(100,216,'· 套索圈住笔迹，可以拖动、复制、删除、改颜色',20),
-    T(100,248,'· 右上角导入 PDF 或图片，在上面批注',20),
+    T(100,248,'· 右上角导入 PDF、Word、PPT 或图片，在上面批注',20),
     T(100,280,'· Ctrl + 滚轮缩放，按住空格拖动页面',20),
-    T(100,312,'· 笔记会自动保存，左侧笔记库可以搜索和切换',20),
+    T(100,312,'· 自动保存；右上角可以存为 PDF、Word、PPT 文件',20),
     T(100,344,'· 用套索圈住手写字，点「转为文字」变成印刷体',20),
     wave(110,440,300,8,COLORS[1],3),
     {id:uid(),t:'arrow',c:COLORS[2],w:2.4,p:[430,440,520,410]},

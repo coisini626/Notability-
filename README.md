@@ -6,9 +6,13 @@
 
 - 钢笔（Apple Pencil 压感）、荧光笔、橡皮擦、套索、文字、形状
 - 检测到 Apple Pencil 后自动防误触：只有笔能写，手指滚动和双指缩放
-- 横线 / 方格 / 点阵 / 康奈尔纸张，导入 PDF 和图片批注
+- 横线 / 方格 / 点阵 / 康奈尔纸张
+- **导入 PDF、Word（.docx）、PPT（.pptx）和图片**：每页变成一页笔记，直接在上面批注；PPT 的幻灯片放在页面上方，下面留出横线写笔记。导入的原文件一起保存，随时可以再导出
+- **存为文件**：整本笔记存为 PDF、Word 或 PPT（每页一张整页图），或把当前页存为 PNG
 - **手写转印刷体**：套索圈住手写字 →「转为文字」。使用 iOS 自带的 Vision 文字识别，完全离线，支持简体、繁体中文和英文
-- 导出页面为 PNG、备份 / 恢复全部笔记（通过系统分享面板存到「文件」或 iCloud Drive）
+- 备份 / 恢复全部笔记，包括导入的原文件（文件都通过系统分享面板存到「文件」或 iCloud Drive）
+
+Word 和 PPT 是在 App 里重新排版显示的，复杂版式或特殊字体可能和 Office 里略有差别；需要完全一致时，先在 Office / WPS 里导出 PDF 再导入。旧的 .doc / .ppt 要先另存为 .docx / .pptx。
 
 笔记保存在本机。删除 App 会删除笔记，请定期用「备份全部」导出。
 
@@ -50,7 +54,7 @@ iOS 16 及以上还需要打开：设置 → 隐私与安全性 → 开发者模
 
 ```bash
 npm ci
-npm run sync        # 把 src/index.html 复制到 www/ 并同步到 ios/
+npm run sync        # 把 src/index.html 和离线用的组件（pdf.js、Word / PPT 组件）复制到 www/，并同步到 ios/
 ```
 
 - `src/index.html`：整个 App（单文件网页）

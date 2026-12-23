@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build an unsigned (ad-hoc signed binary) iOS .ipa on Linux, without Xcode.
-# Needs: clang, ld64.lld (LLVM lld), python3, zip, node_modules/pdfjs-dist, and an iOS SDK.
+# Needs: clang, ld64.lld (LLVM lld), python3, zip, node_modules (npm ci), and an iOS SDK.
 #   IOS_SDK=/path/to/iPhoneOS16.5.sdk BUILD_NUMBER=7 scripts/build-ipa-linux.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -25,7 +25,7 @@ SDK_VERSION=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['Ve
 echo "SDK $SDK_VERSION at $SDK, linker $LD64"
 
 rm -rf "$OUT"
-mkdir -p "$APP/www/lib/pdfjs"
+mkdir -p "$APP"
 
 "$CLANG" -target "arm64-apple-ios$MIN_IOS" -isysroot "$SDK" \
   -fobjc-arc -O2 -Wall -Wextra -Wno-unused-parameter \
@@ -39,8 +39,7 @@ mkdir -p "$APP/www/lib/pdfjs"
 python3 scripts/make-plist.py "$APP/Info.plist" "$BUILD_NUMBER" "$SDK_VERSION"
 printf 'APPL????' > "$APP/PkgInfo"
 cp native/icons/*.png "$APP/"
-cp src/index.html "$APP/www/index.html"
-cp node_modules/pdfjs-dist/build/pdf.min.js node_modules/pdfjs-dist/build/pdf.worker.min.js "$APP/www/lib/pdfjs/"
+node scripts/build-web.mjs "$APP/www"
 
 chmod 755 "$APP/Moji"
 (cd "$OUT" && rm -f Moji-unsigned.ipa && zip -qry -X Moji-unsigned.ipa Payload)

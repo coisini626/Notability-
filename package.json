@@ -10,7 +10,12 @@
     "@capacitor/core": "9.2.0",
     "@capacitor/ios": "9.2.0",
     "capacitor-handwriting": "file:plugins/handwriting",
-    "pdfjs-dist": "3.11.174"
+    "docx-preview": "0.4.1",
+    "html2canvas": "1.4.1",
+    "jszip": "3.10.1",
+    "pdfjs-dist": "3.11.174",
+    "pptx-preview": "1.0.7",
+    "pptxgenjs": "4.0.1"
   },
   "devDependencies": {
     "@capacitor/cli": "9.2.0"
