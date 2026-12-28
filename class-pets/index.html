@@ -209,7 +209,7 @@ const LEGACY = { cat: 'orange', dog: 'golden', rabbit: 'ragdoll', panda: 'tuxedo
 const PERIODS = ['幼崽时期', '少年时期', '成年时期', '荣耀时期'], MAX = 12;   // 每个时期 3 级
 const OLD_WEAR = { bow: 1, scarf: 1, glass: 2, straw: 2, party: 2, crown: 4 };   // 旧版装扮的徽章价，用来退还
 const DEFAULTS = {
-  v: 4, pin: '', mult: 1, mood: true, days: 8, steps: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110],   // 升到 2～12 级各需要的经验
+  v: 5, pin: '', mult: 1, mood: true, days: 8, steps: [6, 14, 24, 36, 50, 66, 84, 104, 127, 152, 180],   // 升到 2～12 级各需要的经验；按每周 10 分、18 周满级算
   names: ['初生期', '睁眼期', '学坐期', '学步期', '伸展期', '玩耍期', '奔跑期', '飞跃期', '挺立期', '勇士', '王者', '传奇'],
   rules: [
     ['按时交作业', 1, '学习'], ['作业全对', 2, '学习'], ['书写工整', 1, '学习'], ['积极发言', 1, '学习'], ['认真听讲', 1, '学习'], ['背诵过关', 2, '学习'], ['考试进步', 3, '学习'], ['考试满分', 5, '学习'], ['没交作业', -1, '学习'], ['作业马虎', -1, '学习'],
@@ -280,6 +280,7 @@ function tidyCfg(r) {
   if (!r) return structuredClone(DEFAULTS);
   const st = rows([r.steps])[0]?.map(n => Math.round(num(n))) || [];
   if (st.length == 7 && st.join() != '5,15,30,50,75,105,140') while (st.length < MAX - 1) st.push(st.at(-1) + Math.max(1, st.at(-1) - st.at(-2)));   // 旧版 8 级，按最后的间隔补满
+  if (!(num(r.v) >= 5) && st.join() == '10,20,30,40,50,60,70,80,90,100,110') st.length = 0;   // 没改过的旧默认值，换成新默认值
   const out = { ...structuredClone(DEFAULTS), pin: String(r.pin || ''), steps: st.length == MAX - 1 && st.every((n, i) => n > (st[i - 1] || 0)) ? st : [...DEFAULTS.steps], names: DEFAULTS.names.map((n, i) => String(r.names?.[i] || n).slice(0, 6)) };
   if (num(r.v) >= 2) return { ...out, mult: clamp(num(r.mult, 1), .5, 10), mood: r.mood !== false, days: clamp(Math.round(num(r.days, 8)), 2, 60), rules: rows(r.rules).map(rule), goods: rows(r.goods).map(good) };
   // 旧版设置：保留自己加过的项目；积分标价按 10 分折合 1 枚徽章
@@ -440,7 +441,7 @@ function enrol(text, cls) {
   return names(text).map(([name, code]) => { const s = tidy(newId(), { v: 4, name, code, cls: cls.trim() || '我的班级', no: ++no }); save(s); return s });
 }
 function demo() {
-  const x = [112, 103, 92, 83, 71, 64, 52, 43, 26, 14, 35, 0], wk = [6, 9, 7, 5, 4, 3, 4, 2, 0, 3, 5, 0], pet = ['ragdoll', 'husky', 'orange', 'shepherd', 'bengal', 'corgi', 'siamese', 'golden', 'shiba', 'british', 'samoyed', 'none'];
+  const x = [186, 158, 133, 109, 88, 71, 54, 41, 27, 9, 17, 0], wk = [6, 9, 7, 5, 4, 3, 4, 2, 0, 3, 5, 0], pet = ['ragdoll', 'husky', 'orange', 'shepherd', 'bengal', 'corgi', 'siamese', 'golden', 'shiba', 'british', 'samoyed', 'none'];
   enrol('01小明,02小红,03小刚,04小丽,05小华,06小雨,07小杰,08小美,09小宇,10小雪,11小浩,12小静', '示例班级').forEach((s, i) => {
     s.kind = pet[i]; s.exp = s.total = x[i]; s.grp = `第${1 + i % 3}组`; s.full = [95, 88, 70, 80, 82, 60, 80, 80, 0, 20, 70, 80][i];
     if (wk[i]) s.log = [{ id: newId(), t: Date.now() - i * 6e4, k: 'award', n: '示例加分', p: wk[i], x: wk[i], b: 0, f: 0, w: '' }];
@@ -590,7 +591,7 @@ const VIEWS = {
     <details><summary>评价指标（${cfg.rules.length} 项）</summary><p class="mute">名称、分类、分数。扣分就写负数。</p>${editRows('rules', cfg.rules)}
       <label for="bulk" style="margin-top:14px">批量新增，一行一项：名称 分数 分类</label><textarea id="bulk" placeholder="上课迟到 -1 纪律"></textarea></details>
     <details><summary>小卖部奖品（${cfg.goods.length} 种）</summary><p class="mute">名称、需要的徽章数、库存。库存空着表示不限量。</p>${editRows('goods', cfg.goods)}</details>
-    <details><summary>宠物规则</summary><p>每一级的名称，和升到这一级需要的总经验（后面的要比前面的大）：</p><ul class="lvs">${cfg.names.map((n, i) => `<li><span class="lv fun" style="width:64px;text-align:center;flex:none">Lv.${i + 1}</span><input id="nm-${i}" value="${esc(n)}" maxlength="6" aria-label="${i + 1} 级名称" style="flex:1"><input id="st-${i - 1}" type="number" min="1" value="${i ? cfg.steps[i - 1] : 0}" ${i ? '' : 'disabled'} aria-label="${i + 1} 级需要的经验" style="width:96px;flex:none"></li>`).join('')}</ul>
+    <details><summary>宠物规则</summary><p>每一级的名称，和升到这一级需要的总经验（后面的要比前面的大）。默认按每人每周约 10 分、18 周满级来算：</p><ul class="lvs">${cfg.names.map((n, i) => `<li><span class="lv fun" style="width:64px;text-align:center;flex:none">Lv.${i + 1}</span><input id="nm-${i}" value="${esc(n)}" maxlength="6" aria-label="${i + 1} 级名称" style="flex:1"><input id="st-${i - 1}" type="number" min="1" value="${i ? cfg.steps[i - 1] : 0}" ${i ? '' : 'disabled'} aria-label="${i + 1} 级需要的经验" style="width:96px;flex:none"></li>`).join('')}</ul>
       <label for="mult" style="margin-top:14px">每得 1 分，宠物长多少经验</label><input id="mult" type="number" min="0.5" max="10" step="0.5" value="${cfg.mult}" style="max-width:120px">
       <label class="row" style="margin-top:14px"><input id="mood" type="checkbox" ${cfg.mood ? 'checked' : ''} style="width:24px;min-height:24px">长时间没得分，宠物会饿、会出门找饭</label>
       <label for="days" style="margin-top:14px">几天没得分会出门</label><input id="days" type="number" min="2" max="60" value="${cfg.days}" style="max-width:120px"><p class="mute">一加分它就回来，等级不会掉。放寒暑假前，把上面的勾去掉就行。</p></details>
@@ -646,7 +647,7 @@ const DO = {
     const bad = !steps.every((n, i) => n > (steps[i - 1] || 0)) ? '升级经验要一级比一级大，请检查“宠物规则”。' : bulk.filter(Boolean).length < lines ? '批量新增里有一行看不懂，请写成“名称 分数 分类”。' : '';
     $('set-e').textContent = bad; if (bad) return;
     if ($('mood').checked && !cfg.mood) for (const s of kids.values()) { s.full = 80; s.fullAt = Date.now(); save(s) }   // 假期结束，从吃饱开始算
-    cfg = { ...cfg, v: 4, names: DEFAULTS.names.map((n, i) => $('nm-' + i).value.trim().slice(0, 6) || n), days: clamp(Math.round(num($('days').value, 8)), 2, 60), steps, mult: clamp(num($('mult').value, 1), .5, 10), mood: $('mood').checked, goods: read('goods').map(good),
+    cfg = { ...cfg, v: 5, names: DEFAULTS.names.map((n, i) => $('nm-' + i).value.trim().slice(0, 6) || n), days: clamp(Math.round(num($('days').value, 8)), 2, 60), steps, mult: clamp(num($('mult').value, 1), .5, 10), mood: $('mood').checked, goods: read('goods').map(good),
       rules: [...read('rules').map(([n, c, p]) => [n, p, c]), ...bulk.filter(Boolean).map(m => [m[1], m[2], m[3]])].map(rule).filter(r => r[1]) };
     saveCfg(); dlg.close(); toast('已保存');
   },
