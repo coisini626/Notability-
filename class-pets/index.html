@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>积分宠物园</title>
+<meta name="claude:search" content="小学生积分养宠物软件。老师或家长给孩子加分，孩子用积分喂宠物，宠物从蛋孵化、长大、进化，还能买装扮、兑换奖励。页面是一片草地和一格格卡通宠物，有本周排行榜、随机点名、批量加分和备份。也叫班级宠物、班级积分管理、电子宠物。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#7cc653,#17301d);--ink:light-dark(#1d3322,#eef7e6);--card:light-dark(#fffdf4,#24412b);
+--soft:light-dark(#eef4d8,#315438);--mute:light-dark(#4d6350,#b9ceb6);--line:light-dark(#cfdcb4,#456a4b);
+--red:light-dark(#d93a2b,#ff8a73);--sky1:light-dark(#57c1ea,#12284d);--sky2:light-dark(#c9f0f4,#31567d);
+--hill1:light-dark(#a9dc8a,#2b5648);--hill2:light-dark(#8fd063,#1f4430);--sun:#ffd338}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip}
+h1,h2,h3,.fun{font-family:"ZCOOL KuaiLe","Yuanti SC","YouYuan","PingFang SC",sans-serif;font-weight:400;margin:0;line-height:1.1}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:14px;padding:8px 16px;background:var(--card);cursor:pointer;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.go{background:var(--sun);color:#3a2a00}
+button.bad{color:var(--red)}
+button[aria-pressed=true],button[aria-selected=true],dialog button[aria-pressed=true],dialog button[aria-selected=true]{background:light-dark(#1d3322,#eef7e6);color:light-dark(#fff,#17301d)}
+:focus-visible{outline:3px solid #e8482f;outline-offset:2px}
+input,textarea,select{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+textarea{resize:vertical;min-height:120px}
+label{display:block;font-weight:600}
+svg{display:block;width:100%;height:auto}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp{flex:1}
+small,.mute{color:var(--mute);font-size:14px}
+
+#hero{position:relative;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2))}
+#land{position:absolute;inset:auto 0 0;height:100%;width:100%}
+#hero .wrap{position:relative;padding-top:18px}
+#hero h1{font-size:clamp(32px,5vw,50px);color:light-dark(#10344a,#fff)}
+#podium{display:grid;grid-template-columns:repeat(3,minmax(0,210px));justify-content:center;align-items:end;gap:clamp(4px,3vw,40px);padding-top:8px}
+#podium button{background:none;padding:0;color:inherit;border-radius:20px 20px 0 0}
+#podium .sign{display:block;background:light-dark(#fffdf4,#fffdf4);color:#1d3322;border-radius:14px 14px 0 0;padding:8px 6px 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#podium .first .sign{background:var(--sun);padding-bottom:36px}
+#podium .second .sign{padding-bottom:22px}
+#podium b{display:block;font-size:18px;overflow:hidden;text-overflow:ellipsis}
+#podium svg{margin-bottom:-12px}
+
+#bar{padding-block:16px}
+#find{width:150px;flex:1 1 130px;max-width:240px}
+#order{width:auto}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}
+#tabs button{flex:none}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px;padding-bottom:110px}
+.pet{padding:0;border-radius:20px;overflow:hidden;text-align:left;background:var(--card);position:relative;display:block}
+.pet .art{display:block;padding:8px 14% 0;color:#1d3322}
+.pet .info{display:block;padding:10px 12px 12px}
+.pet .nm{display:flex;justify-content:space-between;gap:6px;font-size:18px}
+.pet .nm span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pet .coin{white-space:nowrap}
+.pet[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 0 0 5px #e8482f}
+.tag{position:absolute;top:8px;left:8px;background:#fffdf4;color:#b02a1c;border-radius:10px;padding:1px 9px;font-size:14px}
+.track{display:block;height:9px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:6px}
+.track i{display:block;height:100%;background:#ff9f1c;border-radius:9px}
+.track.full i{background:#e8574a}
+
+#empty{background:var(--card);border-radius:24px;padding:clamp(18px,3vw,36px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px;margin-block:18px 60px}
+#empty h2{font-size:32px;margin-bottom:8px}
+#batch{position:fixed;inset:auto 0 0;background:#1d3322;color:#fff;padding:12px 16px;z-index:5}
+#batch button{color:#1d3322;background:#fffdf4}#batch button.go{background:var(--sun)}
+#note{background:var(--sun);color:#3a2a00;padding:8px 16px;text-align:center}
+
+dialog{border:0;border-radius:24px;padding:0;background:var(--card);color:var(--ink);width:min(940px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto}
+dialog::backdrop{background:#0b1c10b3}
+dialog button{background:var(--soft)}
+dialog button.go{background:var(--sun)}
+dialog button.x{position:absolute;right:12px;top:12px;z-index:3;width:44px;padding:0;font-size:22px;background:#fffdf4;color:#1d3322}
+.pad{padding:22px clamp(16px,3vw,28px)}
+.pad h2{font-size:30px;margin-right:52px;margin-bottom:14px}
+.pad h3{font-size:21px;margin:22px 0 8px}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+.room{color:#1d3322;padding:20px;text-align:center;position:relative}
+.room h2{font-size:34px;overflow-wrap:anywhere;padding-inline:44px}
+.room .big{max-width:290px;margin:4px auto;padding:0;background:none;display:block;width:100%}
+.room .track{background:#ffffff80}
+.meter{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:15px}
+.meter .track{margin:0;height:12px}
+.say{display:inline-block;background:#fffdf4;border-radius:14px;padding:6px 14px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;padding:8px}
+.tiles button[aria-pressed=true] small{color:inherit}
+.tiles svg{width:54px}
+.minus{color:var(--red)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+li .sp{overflow-wrap:anywhere}
+li input:last-of-type{width:84px;flex:none}
+.rank svg{width:52px;flex:none}
+.rank .n{width:1.6em;font-size:22px;text-align:center;flex:none}
+.pop{animation:pop .6s}.bob{animation:bob 2.6s ease-in-out infinite;transform-origin:50% 95%}
+@keyframes pop{0%{transform:scale(.6)}55%{transform:scale(1.12)}}
+@keyframes bob{50%{transform:translateY(-5px) scale(1.015,.985)}}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d3322;color:#fff;border-radius:16px;padding:8px 10px 8px 18px;display:flex;align-items:center;gap:12px;z-index:9;width:max-content;max-width:calc(100vw - 24px);min-height:52px}
+#toast button{background:var(--sun);color:#3a2a00}
+@media(max-width:680px){#bar .sp{display:none}#find{flex:1 1 90px}#bar select{padding-inline:6px}.two{grid-template-columns:minmax(0,1fr)}.room .big{max-width:180px}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="note" role="status" hidden></div>
+<header id="hero">
+  <svg id="land" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="var(--hill1)" d="M0 250Q200 150 430 235T860 215T1200 235V400H0Z"/>
+    <path fill="var(--hill2)" d="M0 310Q260 240 560 300T1200 285V400H0Z"/>
+    <path fill="var(--bg)" d="M0 365Q300 320 640 358T1200 345V400H0Z"/>
+  </svg>
+  <div class="wrap">
+    <div class="row">
+      <h1>积分宠物园</h1><span class="sp"></span>
+      <button id="b-pick">随机点名</button><button id="b-rank">排行榜</button>
+      <button id="b-set">设置</button><button id="b-lock">锁定</button>
+    </div>
+    <div id="podium"></div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="bar" class="row">
+    <button id="b-multi" class="go" aria-pressed="false">批量加分</button>
+    <span class="sp"></span>
+    <input id="find" type="search" placeholder="找学生" aria-label="找学生">
+    <select id="order" aria-label="排序"><option value="no">按名单</option><option value="week">本周积分</option><option value="lv">宠物等级</option><option value="hungry">最饿的在前</option></select>
+  </div>
+  <div id="tabs"></div>
+  <p id="wait" role="status">正在打开宠物园……</p>
+  <section id="empty" hidden>
+    <div><h2>先请孩子们来领蛋</h2>
+      <p>每个孩子会得到一颗宠物蛋。加分后用积分喂它，它就会孵化、长大、进化。</p>
+      <div id="family" class="tiles" style="grid-template-columns:repeat(4,1fr)"></div></div>
+    <form id="f-new">
+      <label for="n-cls">班级（或家庭）名称</label><input id="n-cls" value="我的班级" maxlength="20">
+      <label for="n-names" style="margin-top:12px">学生名单，一行一个，也可以用逗号或空格隔开</label>
+      <textarea id="n-names" rows="6"></textarea>
+      <div class="row" style="margin-top:12px"><button class="go">发放宠物蛋</button><button type="button" id="b-demo" style="background:var(--soft)">先用示例班级试玩</button></div>
+    </form>
+  </section>
+  <div id="grid"></div>
+</main>
+<div id="batch" hidden><div class="wrap row"><b id="b-count"></b><span class="sp"></span><button id="b-all">全选</button><button id="b-give" class="go">给他们加分</button><button id="b-cancel">取消</button></div></div>
+<dialog id="dlg" aria-label="宠物园窗口"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+/* ---------- 小工具 ---------- */
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const num = (v, d = 0) => Number.isFinite(+v) ? +v : d;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const DAY = 864e5;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const device = {   // 只记在本机的小设置
+  get(k) { try { return localStorage.getItem('petpark-' + k) } catch { return null } },
+  set(k, v) { try { localStorage.setItem('petpark-' + k, v); return true } catch { return false } }
+};
+
+/* ---------- 宠物、食物、装扮 ---------- */
+const KINDS = {
+  cat:    { name: '橘猫', c: '#ffa63d', d: '#e07f1a', b: '#fff1d6', bg: '#ffe08a' },
+  dog:    { name: '小狗', c: '#d99a62', d: '#8f5730', b: '#fff3e2', bg: '#9edcf0' },
+  rabbit: { name: '兔子', c: '#fff6f4', d: '#ffb3bd', b: '#ffffff', bg: '#ff9fae' },
+  panda:  { name: '熊猫', c: '#ffffff', d: '#2f3437', b: '#ffffff', bg: '#a8dd84' },
+  dragon: { name: '小龙', c: '#4fc4a4', d: '#238a74', b: '#fff0b8', bg: '#ffc46b' },
+  penguin:{ name: '企鹅', c: '#3b5b8c', d: '#27406a', b: '#ffffff', bg: '#bfeaf5' },
+  fox:    { name: '狐狸', c: '#f26b3a', d: '#5a2e22', b: '#fff6ea', bg: '#ffd9a0' },
+  pig:    { name: '小猪', c: '#ffafc0', d: '#ec7a95', b: '#ffd6de', bg: '#c5e88f' }
+};
+const STAGES = ['宠物蛋', '幼崽', '成长期', '成年', '传说'];
+const FOODS = [['小饼干', 1], ['苹果', 2], ['牛奶', 3], ['大餐', 5], ['生日蛋糕', 10]];
+const WEAR = {
+  bow: ['蝴蝶结', 10, 'neck'], scarf: ['围巾', 12, 'neck'], glass: ['墨镜', 15, 'face'],
+  straw: ['草帽', 15, 'head'], party: ['派对帽', 20, 'head'], crown: ['皇冠', 50, 'head']
+};
+const DEFAULTS = {
+  rules: [['按时交作业', 1], ['作业全对', 2], ['积极发言', 1], ['认真听讲', 1], ['帮助同学', 2], ['考试进步', 3], ['没交作业', -1], ['上课走神', -1]],
+  gifts: [['小贴纸', 10], ['选一次座位', 30], ['免一次抄写', 30], ['当一天小班长', 50]], pin: ''
+};
+
+/* ---------- 画宠物（200×200） ---------- */
+const WEAR_ART = {
+  bow: '<path d="M100 136l-24-12v24zM100 136l24-12v24z" fill="#e8482f"/><circle cx="100" cy="136" r="7" fill="#b02a1c"/>',
+  scarf: '<path d="M62 124q38 20 76 0l2 13q-40 20-80 0z" fill="#2f8fd8"/><path d="M118 136l17-4 5 32-17 3z" fill="#1f6fae"/>',
+  glass: '<path d="M60 82h34v10a17 15 0 0 1-34 0zM106 82h34v10a17 15 0 0 1-34 0zM92 82h16v5H92z" fill="#20242a"/><path d="M66 86h10l-6 10zM112 86h10l-6 10z" fill="#7e8b99"/>',
+  straw: '<ellipse cx="100" cy="48" rx="56" ry="11" fill="#d9a53c"/><path d="M68 47q2-34 32-34t32 34q-32 9-64 0z" fill="#f2c65c"/><path d="M67 40q33 9 66 0v8q-33 9-66 0z" fill="#e8482f"/>',
+  party: '<path d="M100 0l27 48q-27 9-54 0z" fill="#7a4fd0"/><path d="M89 20l24 6 7 11-37-8zM77 41l31 9-22 0-13-2z" fill="#ffd338"/><circle cx="100" cy="4" r="8" fill="#ff7f9c"/>',
+  crown: '<path d="M66 50l-6-34 22 15 18-25 18 25 22-15-6 34q-34 8-68 0z" fill="#ffc928"/><path d="M66 42q34 8 68 0v8q-34 8-68 0z" fill="#e39a0c"/><circle cx="100" cy="35" r="5" fill="#e8482f"/>'
+};
+function petSvg(kind, stage, mood = 2, wear = {}, label = '') {
+  const k = KINDS[kind] || KINDS.cat, { c, d, b } = k;
+  const open = `<svg viewBox="0 0 200 200" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>`;
+  const shade = (o = .13) => `<path d="M156 85A56 48 0 0 1 60.4 118.9A74 54 0 0 0 156 85Z" fill="#30103a" opacity="${o}"/>`;
+  if (!stage) return open + `<ellipse cx="100" cy="182" rx="52" ry="9" fill="#1d3322" opacity=".22"/>
+    <path d="M100 48C134 48 155 96 155 130a55 52 0 0 1-110 0C45 96 66 48 100 48Z" fill="${b}"/>
+    <path d="M49 108l17 14 17-14 17 14 17-14 17 14 17-14q4 12 4 22l-1 9-20-14-17 14-17-14-17 14-17-14-20 14-1-9q0-10 4-22z" fill="${kind == 'panda' ? d : kind == 'rabbit' ? d : c}"/>
+    <circle cx="88" cy="78" r="8" fill="${d}"/><circle cx="116" cy="88" r="5" fill="${d}"/><circle cx="82" cy="162" r="6" fill="${d}"/><circle cx="120" cy="160" r="8" fill="${d}"/>
+    <path d="M140 80C156 118 160 150 130 172 116 182 92 184 78 178 130 172 146 130 140 80Z" fill="#30103a" opacity=".12"/>
+    <path d="M74 74q8-14 18-16" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/></svg>`;
+  const back = {
+    cat: `<path d="M136 160q38 2 32-36" stroke="${c}" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M50 70L52 18 90 42ZM150 70L148 18 110 42Z" fill="${c}"/><path d="M58 52L59 31 76 42ZM142 52L141 31 124 42Z" fill="#ffc9b0"/>`,
+    dog: `<path d="M134 158q28-4 26-28" stroke="${c}" stroke-width="13" stroke-linecap="round" fill="none"/>`,
+    rabbit: `<circle cx="142" cy="160" r="13" fill="#fff"/><ellipse cx="76" cy="32" rx="15" ry="36" transform="rotate(-9 76 32)" fill="${c}"/><ellipse cx="124" cy="32" rx="15" ry="36" transform="rotate(9 124 32)" fill="${c}"/><ellipse cx="76" cy="34" rx="7" ry="25" transform="rotate(-9 76 34)" fill="${d}"/><ellipse cx="124" cy="34" rx="7" ry="25" transform="rotate(9 124 34)" fill="${d}"/>`,
+    panda: `<circle cx="56" cy="48" r="19" fill="${d}"/><circle cx="144" cy="48" r="19" fill="${d}"/>`,
+    dragon: `<path d="M130 166q44 6 46-30l10-4-8-12-14 9 5 7q-6 16-34 12z" fill="${c}"/><path d="M68 48Q56 30 62 14q14 8 22 26zM132 48q12-18 6-34-14 8-22 26z" fill="#ffd97a"/><path d="M86 40l14-22 14 22z" fill="${d}"/>`,
+    penguin: `<path d="M92 40q-2-18 12-22-3 9 8 9-8 4-6 13z" fill="${d}"/>`,
+    fox: `<path d="M130 164q48 10 46-42-20 8-26 22-6 12-22 10z" fill="${c}"/><path d="M176 122q2 20-6 30-12-4-13-15 7-9 19-15z" fill="#fff"/><path d="M46 74L42 14 90 42ZM154 74L158 14 110 42Z" fill="${c}"/><path d="M47 44L42 14 66 28ZM153 44L158 14 134 28Z" fill="${d}"/>`,
+    pig: `<path d="M136 152q16 2 14-10t-12 0 14 6" stroke="${d}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M52 66L50 26 86 42ZM148 66L150 26 114 42Z" fill="${d}"/>`
+  }[kind] || '';
+  const limb = kind == 'panda' || kind == 'fox' ? d : kind == 'rabbit' ? '#ffe3e3' : kind == 'penguin' ? d : c;
+  const foot = kind == 'penguin' ? '#ffa726' : limb;
+  const body = `<ellipse cx="78" cy="176" rx="17" ry="10" fill="${foot}"/><ellipse cx="122" cy="176" rx="17" ry="10" fill="${foot}"/>
+    <ellipse cx="100" cy="146" rx="42" ry="35" fill="${c}"/><ellipse cx="100" cy="151" rx="28" ry="26" fill="${b}"/>
+    <path d="M142 146A42 35 0 0 1 72 172A56 42 0 0 0 142 146Z" fill="#30103a" opacity=".12"/>
+    <ellipse cx="60" cy="143" rx="11" ry="19" transform="rotate(24 60 143)" fill="${limb}"/><ellipse cx="140" cy="143" rx="11" ry="19" transform="rotate(-24 140 143)" fill="${limb}"/>`;
+  const mask = {
+    cat: `<path d="M94 38h12l-3 18h-6zM76 41l10-2 2 13-6 1zM124 41l-10-2-2 13 6 1z" fill="${d}"/><ellipse cx="100" cy="109" rx="24" ry="15" fill="${b}"/>`,
+    dog: `<path d="M106 38q46 4 48 40-6 26-30 26-24-22-18-66z" fill="${d}" opacity=".45"/><ellipse cx="100" cy="109" rx="26" ry="17" fill="${b}"/><path d="M62 46Q34 44 32 84q2 26 16 24 14-20 14-62zM138 46q28-2 30 38-2 26-16 24-14-20-14-62z" fill="${d}"/>`,
+    panda: `<ellipse cx="76" cy="90" rx="17" ry="20" transform="rotate(24 76 90)" fill="${d}"/><ellipse cx="124" cy="90" rx="17" ry="20" transform="rotate(-24 124 90)" fill="${d}"/>`,
+    dragon: `<ellipse cx="100" cy="110" rx="32" ry="17" fill="${b}"/>`,
+    penguin: `<path d="M100 66q-10-16-28-12-20 6-18 34 4 38 46 40 42-2 46-40 2-28-18-34-18-4-28 12z" fill="#fff"/>`,
+    fox: `<path d="M46 92q30-2 54 16 24-18 54-16-6 40-54 41-48-1-54-41z" fill="${b}"/>`
+  }[kind] || '';
+  const nose = kind == 'penguin' ? '<path d="M87 100q13-9 26 0-13 16-26 0z" fill="#ffa726"/>'
+    : kind == 'pig' ? `<ellipse cx="100" cy="104" rx="19" ry="13" fill="${d}"/><ellipse cx="93" cy="104" rx="3.5" ry="5" fill="#8f3350"/><ellipse cx="107" cy="104" rx="3.5" ry="5" fill="#8f3350"/>`
+    : kind == 'dragon' ? '<circle cx="93" cy="101" r="2.5" fill="#238a74"/><circle cx="107" cy="101" r="2.5" fill="#238a74"/>'
+    : `<path d="M93 99q7-4 14 0-2 8-7 8t-7-8z" fill="${kind == 'rabbit' ? '#f0788c' : '#3b2424'}"/>`;
+  const my = kind == 'penguin' || kind == 'pig' ? 118 : 110;
+  const mouth = mood == 2 ? `<path d="M90 ${my}q10 15 20 0z" fill="#a33038" stroke="#5b1f25" stroke-width="3" stroke-linejoin="round"/>`
+    : mood == 1 ? `<path d="M91 ${my}q9 8 18 0" stroke="#5b1f25" stroke-width="4" fill="none" stroke-linecap="round"/>`
+    : `<path d="M91 ${my + 7}q9-9 18 0" stroke="#5b1f25" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M142 88q9 13 0 17-9-4 0-17z" fill="#4db5ee"/>`;
+  const eye = x => `<ellipse cx="${x}" cy="89" rx="9" ry="${mood ? 11 : 8}" fill="#251a22"/><circle cx="${x - 3}" cy="85" r="3.6" fill="#fff"/><circle cx="${x + 3}" cy="93" r="1.8" fill="#fff"/>`;
+  const wings = stage < 3 ? '' : (f => `<path d="M66 140Q18 134 6 86q22 2 32 12-6-16-2-26 28 20 36 62zM134 140q48-6 60-54-22 2-32 12 6-16 2-26-28 20-36 62z" fill="${f}"/><path d="M66 140Q30 128 6 86q36 16 60 54zM134 140q36-12 60-54-36 16-60 54z" fill="#fff" opacity=".45"/>`)(stage == 4 ? '#ffc928' : '#fffbe8');
+  const star = (x, y, s) => `<path d="M${x} ${y - s}l${s * .3} ${s * .7} ${s * .7} ${s * .3}-${s * .7} ${s * .3}-${s * .3} ${s * .7}-${s * .3}-${s * .7}-${s * .7}-${s * .3} ${s * .7}-${s * .3}z" fill="#fff6b8"/>`;
+  const z = [0, .76, .88, .96, 1][stage];
+  const on = Object.values(WEAR_ART).length ? ['neck', 'face', 'head'].map(s => WEAR_ART[wear[s]] || '') : [];
+  return open + `<ellipse cx="100" cy="184" rx="${56 * z}" ry="9" fill="#1d3322" opacity=".22"/>
+    <g transform="translate(${100 - 100 * z} ${186 - 186 * z}) scale(${z})">${wings}${back}${body}${on[0]}
+    <ellipse cx="100" cy="85" rx="56" ry="48" fill="${c}"/>${mask}${shade()}
+    <path d="M58 66q8-16 24-20" stroke="#fff" opacity=".55" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <ellipse cx="60" cy="107" rx="9" ry="6" fill="#ff7f86" opacity=".6"/><ellipse cx="140" cy="107" rx="9" ry="6" fill="#ff7f86" opacity=".6"/>
+    ${eye(77)}${eye(123)}${nose}${mouth}${on[1]}${on[2]}</g>${stage == 4 ? star(26, 46, 15) + star(176, 40, 11) + star(180, 166, 13) : ''}</svg>`;
+}
+
+/* ---------- 规则 ---------- */
+const need = lv => 5 * lv * (lv - 1) / 2;                 // 到达该等级需要的总成长值
+const levelOf = x => { let l = 1; while (l < 10 && x >= need(l + 1)) l++; return l };
+const stageOf = l => l < 2 ? 0 : l < 4 ? 1 : l < 7 ? 2 : l < 10 ? 3 : 4;
+const fullNow = s => clamp(Math.round(s.full - (Date.now() - s.fullAt) / DAY * 12), 0, 100);
+const moodOf = s => { const f = fullNow(s); return f > 55 ? 2 : f > 25 ? 1 : 0 };
+const monday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return +d };
+const weekOf = s => { const m = monday(); return s.log.reduce((a, e) => a + (e.k == 'award' && e.t >= m ? e.p : 0), 0) };
+const petOf = (s, l = levelOf(s.exp)) => petSvg(s.kind, stageOf(l), moodOf(s), s.wear, `${s.name}的${KINDS[s.kind].name}`);
+const pair = a => (Array.isArray(a) ? a : []).filter(Array.isArray).map(r => [String(r[0]).slice(0, 20), Math.round(num(r[1]))]);
+
+// 数据库里的字段都当作不可信，统一整理一遍
+function tidy(id, r = {}) {
+  const wear = {}, own = (Array.isArray(r.own) ? r.own : []).filter(w => Object.hasOwn(WEAR, w));
+  for (const w of Object.values(r.wear || {})) if (own.includes(w)) wear[WEAR[w][2]] = w;
+  return {
+    id, name: String(r.name || '同学').slice(0, 20), cls: String(r.cls || '我的班级').slice(0, 20), no: num(r.no),
+    kind: Object.hasOwn(KINDS, r.kind) ? r.kind : 'cat', coins: Math.max(0, num(r.coins)), total: num(r.total), exp: Math.max(0, num(r.exp)),
+    full: num(r.full, 80), fullAt: num(r.fullAt, Date.now()), own, wear,
+    grads: (Array.isArray(r.grads) ? r.grads : []).filter(k => Object.hasOwn(KINDS, k)),
+    log: (Array.isArray(r.log) ? r.log : []).slice(0, 200).map(e => ({ id: String(e.id), t: num(e.t), k: String(e.k), n: String(e.n), p: num(e.p), c: num(e.c), x: num(e.x), f: num(e.f), w: String(e.w || '') }))
+  };
+}
+const tidyCfg = r => r ? { rules: pair(r.rules), gifts: pair(r.gifts), pin: String(r.pin || '') } : structuredClone(DEFAULTS);
+
+/* ---------- 存储：Claude 页面里存数据库，单独打开文件时存本机 ---------- */
+let kids = new Map(), cfg = structuredClone(DEFAULTS), db = null, ready = false;
+const pending = new Map(), busy = new Set();
+function warn(t) { $('note').textContent = t; $('note').hidden = !t }
+function saveLocal() {
+  if (!device.set('data', JSON.stringify({ kids: [...kids.values()], cfg }))) warn('这个浏览器不能保存数据，关闭页面后记录会丢失，请到“设置”里复制备份。');
+}
+function write(path, val) {           // 每份文档同一时间只写一次，后来的覆盖排队中的
+  if (!db) return saveLocal();
+  pending.set(path, val && structuredClone(val)); pump(path);
+}
+async function pump(path) {
+  if (busy.has(path)) return;
+  busy.add(path);
+  while (pending.has(path)) {
+    const v = pending.get(path);
+    try {
+      await (v ? db.doc(path).set(v) : db.doc(path).delete());
+      if (pending.get(path) === v) pending.delete(path);
+      if (!pending.size) warn('');
+    } catch (e) {
+      warn('刚才的修改还没保存成功，正在重试，请先不要关闭页面。');
+      await new Promise(r => setTimeout(r, 4000));
+    }
+  }
+  busy.delete(path);
+}
+const save = s => { kids.set(s.id, s); write('kids/' + s.id, s) };
+const saveCfg = () => write('settings/main', cfg);
+function drop(id) { kids.delete(id); picked.delete(id); write('kids/' + id, null) }
+
+async function boot() {
+  if (window.claude?.use) {
+    const slow = setTimeout(() => { $('wait').textContent = '连接有点慢，还在读取数据，请稍等……' }, 10000);
+    try { db = await claude.use('db') } catch { db = null }
+    if (db) {
+      const fail = () => { clearTimeout(slow); warn('读取数据失败，请检查网络后刷新页面。'); if (!ready) $('wait').textContent = '暂时打不开宠物园。' };
+      let gotCfg = false, gotKids = false;
+      const go = () => { if (gotCfg && gotKids) { ready = true; clearTimeout(slow) } if (ready) refresh() };
+      db.doc('settings/main').onSnapshot(s => {
+        if (!s.exists && s.metadata?.fromCache) return;
+        if (!pending.has('settings/main')) cfg = tidyCfg(s.exists ? s.data() : null);
+        gotCfg = true; go();
+      }, fail);
+      db.collection('kids').onSnapshot(q => {
+        if (!q.docs.length && q.metadata?.fromCache) return;
+        const m = new Map(q.docs.map(d => [d.id, tidy(d.id, d.data())]));
+        for (const [p, v] of pending) if (p.startsWith('kids/')) { const id = p.slice(5); v ? m.set(id, kids.get(id) || tidy(id, v)) : m.delete(id) }
+        kids = m; gotKids = true; go();
+      }, fail);
+      return;
+    }
+    clearTimeout(slow);
+    warn('现在只能把数据保存在这台设备的浏览器里，请常到“设置”里备份。');
+  }
+  try {
+    const d = JSON.parse(device.get('data') || 'null');
+    if (d) { kids = new Map(d.kids.map(s => [s.id, tidy(s.id, s)])); cfg = tidyCfg(d.cfg) }
+  } catch { warn('本机保存的数据读不出来，可以用备份恢复。') }
+  ready = true; refresh();
+}
+
+/* ---------- 动作 ---------- */
+let audio;
+function sing(notes) {
+  if (device.get('mute') == '1') return;
+  try {
+    audio ||= new (window.AudioContext || webkitAudioContext)();
+    notes.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .11;
+      o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + .22);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .24);
+    });
+  } catch { }
+}
+let toastTimer;
+function toast(text, undo) {
+  const t = $('toast'); clearTimeout(toastTimer);
+  t.innerHTML = `<span>${esc(text)}</span>` + (undo ? '<button>撤销</button>' : '');
+  if (undo) t.querySelector('button').onclick = () => { undo(); t.hidden = true };
+  ($('dlg').open ? $('dlg') : document.body).append(t);   // 弹窗在最上层，提示要放进去才看得见
+  t.hidden = false; toastTimer = setTimeout(() => t.hidden = true, undo ? 7000 : 3000);
+}
+// 每条记录都存下实际变化量，撤销时原样退回
+function change(s, k, n, { p = 0, c = 0, x = 0, f = 0, w = '' }) {
+  const now = fullNow(s), coins = Math.max(0, s.coins + c), full = clamp(now + f, 0, 100);
+  const e = { id: newId(), t: Date.now(), k, n, p, c: coins - s.coins, x, f: full - now, w };
+  s.coins = coins; s.total += p; s.exp += x; s.full = full; s.fullAt = Date.now();
+  s.log = [e, ...s.log].slice(0, 200); save(s);
+  return e;
+}
+function undo(id, eid) {
+  const s = kids.get(id), e = s?.log.find(e => e.id == eid);
+  if (!e) return;
+  s.coins = Math.max(0, s.coins - e.c); s.total -= e.p; s.exp = Math.max(0, s.exp - e.x);
+  s.full = clamp(fullNow(s) - e.f, 0, 100); s.fullAt = Date.now();
+  if (e.w) { s.own = s.own.filter(w => w != e.w); for (const k in s.wear) if (s.wear[k] == e.w) delete s.wear[k] }
+  s.log = s.log.filter(x => x != e); save(s); refresh();
+}
+function award(ids, n, p) {
+  const done = ids.map(id => kids.get(id)).filter(Boolean).map(s => [s.id, change(s, 'award', n, { p, c: p }).id]);
+  if (!done.length) return;
+  sing(p > 0 ? [660, 880] : [330, 260]);
+  const who = done.length == 1 ? kids.get(done[0][0]).name : done.length + ' 人';
+  toast(`${who}：${n} ${p > 0 ? '+' : ''}${p} 分`, () => done.forEach(d => undo(...d)));
+  refresh();
+}
+function feed(s, [n, cost]) {
+  if (s.coins < cost) return;
+  const a = levelOf(s.exp), e = change(s, 'feed', '喂了' + n, { c: -cost, x: cost, f: cost * 12 }), b = levelOf(s.exp);
+  if (b > a) {
+    const g = stageOf(b) > stageOf(a);
+    cheer = g ? (a == 1 ? `破壳啦！是一只${KINDS[s.kind].name}` : `进化成${STAGES[stageOf(b)]}！`) : `升到 ${b} 级啦！`;
+    sing([523, 659, 784, 1047]);
+  } else { cheer = '真好吃！'; sing([587, 784]) }
+  refresh(); $('dlg').querySelector('.big')?.classList.add('pop');
+  toast(`${n}：花了 ${cost} 分，成长 +${cost}`, () => { cheer = ''; undo(s.id, e.id) });
+}
+function enrol(names, cls) {
+  const ks = Object.keys(KINDS); let no = Math.max(0, ...[...kids.values()].map(s => s.no));
+  cls = cls.trim() || '我的班级';
+  const list = names.split(/[\s,，、;；]+/).filter(Boolean);
+  const out = list.map(name => { const s = tidy(newId(), { name, cls, no: ++no, kind: ks[(no - 1) % ks.length] }); save(s); return s });
+  return out;
+}
+function demo() {
+  const pts = [230, 118, 82, 40, 24, 12, 4, 0], wk = [6, 9, 7, 5, 4, 3, 4, 0], ids = ['小明', '小红', '小刚', '小丽', '小华', '小雨', '小杰', '小美'];
+  const w = [['crown'], ['scarf'], ['glass'], [], ['bow'], [], [], []];
+  enrol(ids.join(' '), '示例班级').forEach((s, i) => {
+    s.exp = pts[i]; s.coins = [12, 26, 9, 15, 6, 8, 5, 3][i]; s.total = pts[i] + s.coins; s.full = [95, 88, 70, 45, 82, 18, 80, 80][i];
+    s.own = w[i]; w[i].forEach(k => s.wear[WEAR[k][2]] = k);
+    if (wk[i]) s.log = [{ id: newId(), t: Date.now(), k: 'award', n: '示例加分', p: wk[i], c: 0, x: 0, f: 0, w: '' }];
+    save(s);
+  });
+}
+
+/* ---------- 主页面 ---------- */
+let cls = device.get('cls') || '', multi = false, picked = new Set(), locked = device.get('lock') == '1', view = null, cheer = '';
+const classes = () => [...new Set([...kids.values()].sort((a, b) => a.no - b.no).map(s => s.cls))];
+const inClass = () => [...kids.values()].filter(s => !cls || s.cls == cls).sort((a, b) => a.no - b.no);
+function shown() {
+  const q = $('find').value.trim(), o = $('order').value, l = inClass().filter(s => s.name.includes(q));
+  const by = { week: weekOf, lv: s => s.exp, hungry: s => stageOf(levelOf(s.exp)) ? -fullNow(s) : -999 }[o];
+  return by ? l.sort((a, b) => by(b) - by(a)) : l;
+}
+function refresh() { paint(); if (view && !view.still) openView(view, true) }
+function paint() {
+  if (!ready) return;
+  if (locked && !cfg.pin) { locked = false; device.set('lock', '0') }
+  const cs = classes(); if (cls && !cs.includes(cls)) cls = '';
+  const none = !kids.size;
+  $('wait').hidden = true; $('empty').hidden = !none; $('bar').hidden = none;
+  for (const b of ['b-pick', 'b-rank', 'b-lock']) $(b).hidden = none;
+  $('b-set').hidden = $('b-multi').hidden = locked; $('b-lock').textContent = locked ? '解锁' : '锁定';
+  if (locked) multi = false;
+  $('tabs').hidden = cs.length < 2;
+  $('tabs').innerHTML = ['', ...cs].map(c => `<button data-c="${esc(c)}" aria-pressed="${c == cls}">${esc(c || '全部')}</button>`).join('');
+  $('b-multi').setAttribute('aria-pressed', multi); $('batch').hidden = !multi;
+  $('b-count').textContent = `已选 ${picked.size} 人`; $('b-give').disabled = !picked.size;
+
+  const top = none ? ['cat', 'dragon', 'rabbit'].map((k, i) => ({ html: petSvg(k, 2 + (i == 1) * 2) }))
+    : inClass().map(s => ({ s, w: weekOf(s) })).sort((a, b) => b.w - a.w || b.s.exp - a.s.exp).slice(0, 3).map(({ s, w }, i) => ({ s, i, w, html: petOf(s) }));
+  const seat = none ? top : [top[1], top[0], top[2]];
+  $('podium').innerHTML = seat.map(t => !t ? '<span></span>' : !t.s ? `<span>${t.html}</span>` :
+    `<button data-kid="${t.s.id}" class="${['first', 'second', ''][t.i]}"><span class="${t.i ? '' : 'bob'}" style="display:block">${t.html}</span><span class="sign"><b class="fun">${esc(t.s.name)}</b>本周 ${t.w} 分</span></button>`).join('');
+
+  const list = shown();
+  $('grid').innerHTML = none ? '' : list.map(s => {
+    const l = levelOf(s.exp), f = fullNow(s), st = stageOf(l);
+    return `<button class="pet" data-kid="${s.id}" ${multi ? `aria-pressed="${picked.has(s.id)}"` : ''}>
+      <span class="art" style="background:${KINDS[s.kind].bg}">${petOf(s, l)}</span>${st && f <= 25 ? '<span class="tag">饿了</span>' : ''}
+      <span class="info"><span class="nm"><span>${esc(s.name)}</span><span class="coin fun">${s.coins} 分</span></span>
+      <small>${l} 级 ${STAGES[st]}</small><span class="track"><i style="width:${l == 10 ? 100 : (s.exp - need(l)) / (need(l + 1) - need(l)) * 100}%"></i></span></span></button>`;
+  }).join('') || '<p>没有找到这个学生。</p>';
+}
+
+/* ---------- 弹窗 ---------- */
+const dlg = $('dlg');
+function openView(v, again) {
+  const top = dlg.scrollTop; view = v;
+  const html = VIEWS[v.name](v);
+  if (html == null) return dlg.close();
+  $('toast').parentNode == dlg && document.body.append($('toast'));
+  dlg.innerHTML = `<button class="x" data-do="close" aria-label="关闭">×</button>` + html;
+  if (!dlg.open) dlg.showModal();
+  if (!$('toast').hidden) dlg.append($('toast'));
+  dlg.scrollTop = again ? top : 0;
+}
+dlg.addEventListener('close', () => { document.body.append($('toast')); view = null; cheer = ''; clearInterval(spin); paint() });
+dlg.addEventListener('click', e => { if (e.target == dlg) dlg.close() });
+let spin;
+const ruleTiles = () => `<div class="tiles">${cfg.rules.map(([n, p], i) => `<button data-do="rule" data-i="${i}">${esc(n)}<b class="${p < 0 ? 'minus' : ''}">${p > 0 ? '+' : ''}${p}</b></button>`).join('')}</div>
+  <form data-form="custom" class="row" style="margin-top:12px"><input id="c-n" placeholder="其他原因" aria-label="其他原因" maxlength="20" style="flex:2 1 130px"><input id="c-p" type="number" min="-100" max="100" value="1" aria-label="分数" style="flex:0 0 84px"><button class="go">确定</button></form>`;
+const when = t => { const d = new Date(t); return `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, 0)}:${String(d.getMinutes()).padStart(2, 0)}` };
+const editRows = (key, a) => `<ul id="e-${key}">${a.map(r => editRow(r)).join('')}</ul><button data-do="addrow" data-k="${key}" type="button" style="margin-top:8px">加一项</button>`;
+const editRow = ([n, p] = ['', 1]) => `<li><input value="${esc(n)}" aria-label="名称" maxlength="20"><input type="number" value="${p}" aria-label="分数"><button type="button" class="bad" data-do="delrow">删除</button></li>`;
+
+const VIEWS = {
+  kid(v) {
+    const s = kids.get(v.id); if (!s) return null;
+    const l = levelOf(s.exp), st = stageOf(l), f = fullNow(s), k = KINDS[s.kind];
+    if (locked && v.tab == 'award') v.tab = 'feed';
+    const tabs = { award: '加分', feed: '喂养', wear: '装扮', gift: '兑换', log: '记录' }; if (locked) delete tabs.award, delete tabs.gift;
+    const body = {
+      award: ruleTiles,
+      feed: () => `<div class="tiles">${FOODS.map(([n, c], i) => `<button data-do="feed" data-i="${i}" ${s.coins < c ? 'disabled' : ''}>${n}<small>${c} 分，成长 +${c}</small></button>`).join('')}</div>
+        ${l == 10 ? `<h3>已经是传说宠物了</h3><p>可以让它住进纪念册，再领养一颗新蛋。</p><button class="go" data-do="grad">领养新宠物</button>`
+          : st ? '' : `<h3>选一颗喜欢的蛋</h3><div class="tiles">${Object.entries(KINDS).map(([id, x]) => `<button data-do="kind" data-k="${id}" aria-pressed="${id == s.kind}">${petSvg(id, 1)}${x.name}</button>`).join('')}</div>`}`,
+      wear: () => `${st ? '' : '<p>孵化以后就能穿上装扮。</p>'}<div class="tiles">${Object.entries(WEAR).map(([id, [n, c, slot]]) => {
+        const own = s.own.includes(id), on = s.wear[slot] == id;
+        return `<button data-do="wear" data-k="${id}" aria-pressed="${on}" ${!own && s.coins < c ? 'disabled' : ''}><svg viewBox="${{ head: '40 -6 120 70', face: '50 60 100 60', neck: '50 110 100 60' }[slot]}" aria-hidden="true">${WEAR_ART[id]}</svg>${n}<small>${on ? '脱下' : own ? '穿上' : c + ' 分'}</small></button>`
+      }).join('')}</div>`,
+      gift: () => cfg.gifts.length ? `<div class="tiles">${cfg.gifts.map(([n, c], i) => `<button data-do="gift" data-i="${i}" ${s.coins < c ? 'disabled' : ''}>${esc(n)}<small>${c} 分</small></button>`).join('')}</div>` : '<p>还没有奖励，可以到“设置”里添加。</p>',
+      log: () => `<p>累计得分 ${s.total}</p>` + (s.log.length ? `<ul>${s.log.slice(0, 60).map(e => { const d = e.k == 'award' ? e.p : e.c; return `<li><span class="sp">${esc(e.n)}<br><small>${when(e.t)}</small></span><b class="${d < 0 ? 'minus' : ''}">${d > 0 ? '+' : ''}${d}</b>${locked ? '' : `<button data-do="undo" data-e="${esc(e.id)}">撤销</button>`}</li>` }).join('')}</ul>` : '<p>还没有记录，先加第一分吧。</p>')
+        + (s.grads.length ? `<h3>纪念册</h3><div class="tiles">${s.grads.map(g => `<span style="text-align:center">${petSvg(g, 4)}${KINDS[g].name}</span>`).join('')}</div>` : '')
+    }[v.tab]();
+    return `<div class="two"><div class="room" style="background:${k.bg}"><h2>${esc(s.name)}</h2>
+      <button class="big" data-do="pat" aria-label="摸摸宠物"><span class="bob" style="display:block">${petOf(s, l)}</span></button>
+      <p class="say">${cheer || (!st ? '蛋里有动静，快喂喂我' : ['肚子好饿呀', '今天也要加油', '吃饱啦，真开心'][moodOf(s)])}</p>
+      <div class="meter"><span>${l} 级</span><span class="track"><i style="width:${l == 10 ? 100 : (s.exp - need(l)) / (need(l + 1) - need(l)) * 100}%"></i></span><span>${l == 10 ? '满级' : `差 ${need(l + 1) - s.exp}`}</span>
+      ${st ? `<span>饱食</span><span class="track full"><i style="width:${f}%"></i></span><span>${f}</span>` : ''}</div>
+      <p class="fun" style="font-size:30px;margin:14px 0 0">可用 ${s.coins} 分</p></div>
+      <div class="pad"><div class="row" role="tablist" style="margin:0 52px 16px 0">${Object.entries(tabs).map(([t, n]) => `<button role="tab" data-do="tab" data-t="${t}" aria-selected="${t == v.tab}">${n}</button>`).join('')}</div>${body}</div></div>`;
+  },
+  batch: () => `<div class="pad"><h2>给 ${picked.size} 人加分</h2>${ruleTiles()}</div>`,
+  rank(v) {
+    const by = v.all ? s => s.total : weekOf, l = inClass().sort((a, b) => by(b) - by(a)); let r = 0, last;
+    return `<div class="pad"><h2>排行榜</h2><div class="row"><button data-do="rank" data-a="" aria-pressed="${!v.all}">本周</button><button data-do="rank" data-a="1" aria-pressed="${!!v.all}">累计</button></div>
+      <ul class="rank" style="margin-top:12px">${l.map((s, i) => { const p = by(s); if (p !== last) r = i + 1; last = p; return `<li><span class="n fun">${r}</span>${petOf(s)}<span class="sp">${esc(s.name)}<br><small>${levelOf(s.exp)} 级${KINDS[s.kind].name}</small></span><b class="fun" style="font-size:24px">${p}</b></li>` }).join('')}</ul></div>`;
+  },
+  pick(v) {
+    const s = kids.get(v.id); if (!s) return null;
+    return `<div class="room" style="background:${KINDS[s.kind].bg};padding-bottom:28px"><div class="big ${v.done ? 'pop' : ''}">${petOf(s)}</div><h2 style="font-size:52px;margin-bottom:20px" aria-live="polite">${esc(s.name)}</h2>
+      <div class="row" style="justify-content:center;visibility:${v.done ? 'visible' : 'hidden'}"><button data-do="again" style="background:#fffdf4;color:#1d3322">再抽一次</button>${locked ? '' : `<button class="go" data-do="open" data-id="${s.id}">给TA加分</button>`}</div></div>`;
+  },
+  pin: v => `<form class="pad" data-form="pin"><h2>${v.set ? '设置解锁密码' : '输入密码解锁'}</h2><p>${v.set ? '锁定后，孩子只能喂宠物、换装扮，不能加分和改设置。这个锁只防误点，不是安全密码，请不要用常用密码。' : '忘记密码时，可以用以前的备份恢复，或者请 Claude 帮忙清除。'}</p>
+      <label for="pin">4 位数字</label><input id="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off" style="max-width:180px"><p id="pin-e" class="minus" role="alert"></p><button class="go">${v.set ? '锁定' : '解锁'}</button></form>`,
+  set: () => `<div class="pad"><h2>设置</h2>
+    <h3 style="margin-top:0">添加学生</h3><form data-form="add"><label for="a-c">班级</label><input id="a-c" list="cl" value="${esc(cls || classes()[0] || '我的班级')}" maxlength="20"><datalist id="cl">${classes().map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+      <label for="a-n" style="margin-top:8px">名单，一行一个</label><textarea id="a-n" required></textarea><button class="go" style="margin-top:8px">添加</button></form>
+    <h3>学生名单</h3><details><summary>改名、换班或删除（${kids.size} 人）</summary><ul>${[...kids.values()].sort((a, b) => a.no - b.no).map(s => `<li data-id="${s.id}"><input data-f="name" value="${esc(s.name)}" aria-label="姓名" maxlength="20"><input data-f="cls" value="${esc(s.cls)}" aria-label="班级" maxlength="20" style="width:36%"><button class="bad" data-do="del">删除</button></li>`).join('')}</ul></details>
+    <div class="row" style="margin-top:8px">${classes().map(c => `<button class="bad" data-do="delcls" data-c="${esc(c)}">删除“${esc(c)}”全班</button>`).join('')}</div>
+    <h3>加分和扣分项目</h3>${editRows('rules', cfg.rules)}<h3>兑换奖励</h3>${editRows('gifts', cfg.gifts)}
+    <div style="margin-top:14px"><button class="go" data-do="savecfg">保存项目和奖励</button></div>
+    <h3>声音</h3><button data-do="mute" aria-pressed="${device.get('mute') != '1'}">${device.get('mute') == '1' ? '已关闭' : '已打开'}</button>
+    <h3>备份和恢复</h3><p>把备份文字存到微信收藏或记事本。恢复时粘贴回来，同一个学生会变回备份时的样子，其他学生不受影响。</p>
+    <label for="bk">备份文字</label><textarea id="bk"></textarea><div class="row" style="margin-top:8px"><button data-do="copy">生成并复制备份</button><button data-do="restore">用上面的文字恢复</button></div></div>`
+};
+function roll() {
+  const l = inClass(); if (!l.length) return;
+  const pick = () => l[Math.random() * l.length | 0].id; let n = calm ? 1 : 14; clearInterval(spin);
+  const step = () => { n--; if (!n) { clearInterval(spin); sing([659, 988]) } openView({ name: 'pick', id: pick(), done: !n, still: true }) };
+  step(); if (n > 0) spin = setInterval(step, 90);
+}
+const twice = (b, text) => { if (b.dataset.sure) return true; const old = b.textContent; b.dataset.sure = 1; b.textContent = text; setTimeout(() => { b.dataset.sure = ''; if (b.isConnected) b.textContent = old }, 4000); return false };
+const targets = () => view.name == 'batch' ? [...picked] : [view.id];
+function give(n, p) { const ids = targets(), b = view.name == 'batch'; if (b) { multi = false; picked.clear(); dlg.close() } award(ids, n, p) }
+
+const DO = {
+  close: () => dlg.close(),
+  tab: b => { cheer = ''; openView({ ...view, tab: b.dataset.t }) },
+  rule: b => give(...cfg.rules[b.dataset.i]),
+  feed: (b, s) => feed(s, FOODS[b.dataset.i]),
+  pat: () => { cheer = '嘿嘿，好舒服'; sing([784, 880]); refresh(); dlg.querySelector('.big').classList.add('pop') },
+  kind: (b, s) => { s.kind = b.dataset.k; save(s); refresh() },
+  wear: (b, s) => {
+    const id = b.dataset.k, [n, c, slot] = WEAR[id];
+    if (s.own.includes(id)) { s.wear[slot] == id ? delete s.wear[slot] : s.wear[slot] = id; save(s) }
+    else if (s.coins >= c) { s.own.push(id); s.wear[slot] = id; const e = change(s, 'wear', '买了' + n, { c: -c, w: id }); sing([659, 880]); toast(`买到${n}`, () => undo(s.id, e.id)) }
+    refresh();
+  },
+  gift: (b, s) => { const [n, c] = cfg.gifts[b.dataset.i]; if (s.coins < c) return; const e = change(s, 'gift', '兑换' + n, { c: -c }); sing([784, 988]); toast(`${s.name}兑换了${n}`, () => undo(s.id, e.id)); refresh() },
+  undo: b => undo(view.id, b.dataset.e),
+  grad: (b, s) => { s.grads.push(s.kind); s.exp = 0; s.full = 80; s.fullAt = Date.now(); s.log.forEach(e => { e.x = 0 }); save(s); cheer = '新的蛋来啦'; refresh() },
+  rank: b => openView({ name: 'rank', all: b.dataset.a }),
+  again: roll,
+  open: b => openView({ name: 'kid', id: b.dataset.id, tab: 'award' }),
+  addrow: b => { $('e-' + b.dataset.k).insertAdjacentHTML('beforeend', editRow()); $('e-' + b.dataset.k).lastElementChild.querySelector('input').focus() },
+  delrow: b => b.closest('li').remove(),
+  savecfg: () => {
+    const read = k => [...$('e-' + k).children].map(li => [...li.querySelectorAll('input')].map(i => i.value.trim())).filter(r => r[0] && +r[1]);
+    cfg.rules = pair(read('rules')); cfg.gifts = pair(read('gifts')).map(([n, c]) => [n, Math.abs(c)]); saveCfg(); toast('已保存');
+  },
+  del: b => { if (twice(b, '确定删除？')) { drop(b.closest('li').dataset.id); b.closest('li').remove(); paint() } },
+  delcls: b => { if (twice(b, '全班记录都会删除，确定？')) { [...kids.values()].filter(s => s.cls == b.dataset.c).forEach(s => drop(s.id)); dlg.close(); toast('已删除') } },
+  mute: b => { const m = device.get('mute') != '1'; device.set('mute', m ? '1' : '0'); b.textContent = m ? '已关闭' : '已打开'; b.setAttribute('aria-pressed', !m) },
+  copy: async () => {
+    const t = $('bk'); t.value = JSON.stringify({ app: 'petpark', kids: [...kids.values()], cfg });
+    try { await navigator.clipboard.writeText(t.value); toast('备份已复制') } catch { t.select(); toast('请按 Ctrl+C 复制选中的文字') }
+  },
+  restore: () => {
+    let d; try { d = JSON.parse($('bk').value) } catch { }
+    if (d?.app != 'petpark' || !Array.isArray(d.kids)) return toast('这不是宠物园的备份文字');
+    let n = 0; for (const s of d.kids) if (/^[a-z0-9]{6,30}$/.test(s?.id)) { save(tidy(s.id, s)); n++ }
+    cfg = tidyCfg(d.cfg); saveCfg(); dlg.close(); toast(`已恢复 ${n} 个学生`);
+  }
+};
+dlg.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b) DO[b.dataset.do](b, kids.get(view?.id)) });
+dlg.addEventListener('change', e => {
+  const f = e.target.dataset.f, s = f && kids.get(e.target.closest('li').dataset.id), v = e.target.value.trim();
+  if (s && v) { s[f] = v; save(s); paint(); toast('已保存') }
+});
+dlg.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target.dataset.form;
+  if (f == 'custom') { const p = clamp(Math.round(num($('c-p').value)), -100, 100); if (p) give($('c-n').value.trim() || (p > 0 ? '奖励' : '扣分'), p) }
+  if (f == 'add') { const n = enrol($('a-n').value, $('a-c').value).length; dlg.close(); toast(`新来了 ${n} 个小朋友`) }
+  if (f == 'pin') {
+    const p = $('pin').value;
+    if (view.set) { cfg.pin = p; saveCfg(); locked = true }
+    else if (p == cfg.pin) locked = false;
+    else { $('pin-e').textContent = '密码不对，再试一次'; return }
+    device.set('lock', locked ? '1' : '0'); dlg.close();
+  }
+});
+
+/* ---------- 主页面事件 ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-kid]'); if (!b) return;
+  const id = b.dataset.kid;
+  if (multi) { picked.has(id) ? picked.delete(id) : picked.add(id); const x = scrollY; paint(); scrollTo(0, x); document.querySelector(`#grid [data-kid="${id}"]`)?.focus({ preventScroll: true }) }
+  else openView({ name: 'kid', id, tab: locked ? 'feed' : 'award' });
+});
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { cls = b.dataset.c; device.set('cls', cls); picked.clear(); paint() } };
+$('find').oninput = $('order').onchange = paint;
+$('b-multi').onclick = $('b-cancel').onclick = () => { multi = !multi; picked.clear(); paint() };
+$('b-all').onclick = () => { const l = shown(), all = l.every(s => picked.has(s.id)); l.forEach(s => all ? picked.delete(s.id) : picked.add(s.id)); paint() };
+$('b-give').onclick = () => openView({ name: 'batch', still: true });
+$('b-pick').onclick = roll;
+$('b-rank').onclick = () => openView({ name: 'rank' });
+$('b-set').onclick = () => { if (ready) openView({ name: 'set', still: true }) };
+$('b-lock').onclick = () => { if (!locked && cfg.pin) { locked = true; device.set('lock', '1'); paint(); toast('已锁定') } else openView({ name: 'pin', set: !locked, still: true }) };
+$('f-new').onsubmit = e => { e.preventDefault(); const n = enrol($('n-names').value, $('n-cls').value).length; n ? ($('n-names').value = '', refresh()) : $('n-names').focus() };
+$('b-demo').onclick = () => { demo(); refresh(); toast('这是示例班级，可以在设置里删除') };
+$('family').innerHTML = Object.keys(KINDS).map(k => petSvg(k, 2)).join('').replaceAll('<svg', '<svg style="width:100%"');
+
+// 页面更新时保留没提交的文字
+const DRAFT = ['n-cls', 'n-names', 'a-c', 'a-n'];
+window.claude?.hot?.snapshot?.(() => ({ d: DRAFT.map(i => [i, $(i)?.value]), set: view?.name == 'set' }));
+const start = d => { boot(); const put = () => (d?.d || []).forEach(([i, v]) => { if (v && $(i)) $(i).value = v }); put(); if (d?.set) { const t = setInterval(() => { if (ready) { clearInterval(t); if (!locked) { openView({ name: 'set', still: true }); put() } } }, 200) } };
+window.claude?.hot?.ready ? claude.hot.ready(start) : start(window.claude?.hot?.data);
+
+// 字体不挡页面：没网也能用系统圆体
+const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap'; document.head.append(l);
+}
+</script>
+</body>
+</html>
