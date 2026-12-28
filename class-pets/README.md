@@ -13,4 +13,6 @@
 
 ## 重新生成宠物图片
 
-造型和花纹写在 `art/pets3d.js`，用 Playwright 渲染：`cd art && node render.js ../pets`，也可以只渲染一种：`node render.js ../pets corgi`。
+造型、花纹和动作写在 `art/pets3d.js`，用 Playwright 渲染：`cd art && node render.js ../pets`，全部画完约 20 分钟；也可以只画一种 `node render.js ../pets corgi`，或只画某几级 `node render.js ../pets corgi 6,7`。已有的动画会跳过，要重画请先删掉对应文件。
+
+`<品种>.webp` 是 12 个级别的静止图，`<品种>-<级别>.webp` 是这一级的动画条（10 格循环 + 2 格眨眼）。

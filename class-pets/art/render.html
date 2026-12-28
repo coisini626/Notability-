@@ -5,7 +5,7 @@ const int MX=88;
 uniform int N; uniform vec4 A[MX],B[MX],F[MX],M[MX]; uniform vec3 C1[MX],C2[MX];
 uniform vec2 res; uniform vec4 view; // 中心xy、半高、俯角
 uniform vec3 H; uniform mat3 HR; uniform float Hr; uniform mat3 BR;
-uniform int pat; uniform vec3 pc, pc2, iris; uniform float fur, eyeR, shut, dog, slit, mz; uniform vec3 eyeP; uniform vec4 bnd;
+uniform int pat; uniform vec3 pc, pc2, iris; uniform float fur, eyeR, shut, dog, slit, mz; uniform vec3 eyeP; uniform vec4 bnd; uniform vec2 gaze;
 out vec4 o;
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -65,8 +65,8 @@ void main(){
  if(head>.5&&q.z>.2){vec3 e=(vec3(ax,q.y,q.z)-eyeP)/eyeR;
   if(shut<.5||shut>1.5&&shut<2.5)col=mix(col,vec3(.13,.09,.1),sst(1.24,1.1,length(e)+(e.y<0.?.05:0.))*.92);
   else{float c=abs(length(e.xy-vec2(0.,.55))-1.);col=mix(col,vec3(.16,.1,.1),sst(.13,.06,c)*sst(-.02,-.12,e.y)*sst(1.0,.8,abs(e.x)));}
-  if(shut<1.5&&g>0.){vec2 c=dog>.5?vec2(.12,-.4):vec2(.105,-.36);float r=dog>.5?.12:.105;float l=abs(length(vec2(ax,q.y)-c)-r);float ln=sst(.03,.014,l)*step(q.y,c.y);if(dog<.5)ln=max(ln,sst(.02,.01,ax)*step(c.y,q.y)*step(q.y,-.2));col=mix(col,vec3(.2,.1,.1),ln*.85*step(.5,q.z));}
-  if(pat!=4)col=mix(col,vec3(1.,.52,.5),sst(.24,.05,length(vec2(ax,q.y)-vec2(.62,-.25)))*.22);}
+  {vec2 c=dog>.5?vec2(.12,-.4):vec2(.105,-.36);float r=dog>.5?.12:.105;float l=abs(length(vec2(ax,q.y)-c)-r);float ln=sst(.03,.014,l)*step(q.y,c.y);if(dog<.5)ln=max(ln,sst(.02,.01,ax)*step(c.y,q.y)*step(q.y,-.2));col=mix(col,vec3(.2,.1,.1),ln*.85*step(.5,q.z));}
+  if(pat!=4)col=mix(col,vec3(1.,.52,.5),sst(.24,.05,length(vec2(ax,q.y)-vec2(.62,-.25)))*.34);}
  }
  vec3 L=normalize(vec3(-.5,.85,.75)),L2=normalize(vec3(.9,.25,.35));vec3 V=-D;
  if(furry){vec3 s=b*vec3(70.,24.,70.);vec3 dn=vec3(ns(s),ns(s+31.),ns(s+57.))-.5;vec3 s2=b*vec3(24.,12.,24.);dn+=.7*(vec3(ns(s2),ns(s2+11.),ns(s2+23.))-.5);n=normalize(n+dn*fur);col*=.93+.16*ns(b*vec3(110.,34.,110.));}
@@ -77,9 +77,9 @@ void main(){
  col=pow(col,vec3(2.2));float fr=pow(1.-clamp(dot(n,V),0.,1.),3.);vec3 hv=normalize(L+V);
  vec3 c=col*lit;
  if(furry)c+=(col*.6+.12)*fr*.55*ao;
- if(g>7.5&&g<8.5){vec3 e=(vec3(ax,q.y,q.z)-eyeP)/eyeR;vec2 gz=vec2(.1,-.02);float r=length(e.xy-gz*vec2(1.,1.));
+ if(g>7.5&&g<8.5){vec3 e=(vec3(ax,q.y,q.z)-eyeP)/eyeR;vec2 gz=gaze;float r=length(e.xy-gz*vec2(1.,1.));
   vec3 ic=pow(iris,vec3(2.2));vec3 k=mix(ic*1.7,ic*.45,sst(-.7,.6,e.y));k=mix(k,ic*.12,sst(.62,.86,r));float pr=slit>.5?length((e.xy-gz)*vec2(1.25,1.)):r;k=mix(vec3(.004),k,sst(.44,.54,pr));k=mix(k,vec3(.75),sst(.9,1.02,r)*.6);
-  c=k*(.75+.4*df);float sx=q.x>0.?1.:-1.;vec2 ev=vec2(e.x*sx,e.y);c+=1.2*sst(.27,.19,length(ev-vec2(-.24,.36)));c+=.6*sst(.13,.07,length(ev-vec2(.26,-.3)));c*=mix(.55,1.,sst(.95,.4,e.y));}
+  c=k*(.75+.4*df);float sx=q.x>0.?1.:-1.;vec2 ev=vec2(e.x*sx,e.y);c+=1.3*sst(.31,.22,length(ev-vec2(-.26,.36)));c+=.8*sst(.16,.09,length(ev-vec2(.3,-.3)));c+=ic*.9*sst(.3,.9,-e.y)*sst(.8,.55,r);c*=mix(.55,1.,sst(.95,.4,e.y));}
  if(g>8.5&&g<9.5){c+=.55*pow(clamp(dot(n,hv),0.,1.),40.)+fr*.12;}          // 鼻子、项圈
  if(g>9.5&&g<10.5){vec3 rf=reflect(D,n);float e=sst(-.2,.9,rf.y)*.7+.25;c=col*(e*1.5+df*.5)+pow(clamp(dot(n,hv),0.,1.),50.)*.9;} // 金属
  if(g>10.5){c=col*lit*.95+fr*.06;}

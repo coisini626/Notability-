@@ -35,7 +35,9 @@ svg{display:block;width:100%;height:auto}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sp{flex:1}
 small,.mute{color:var(--mute);font-size:14px}
-.pic{display:block;width:100%;aspect-ratio:1;background-size:1200% 100%;background-repeat:no-repeat}
+.pic{display:block;position:relative;width:100%;aspect-ratio:1;background-size:1200% 100%;background-repeat:no-repeat}
+.zz{position:absolute;left:34%;top:22%;font:italic 700 clamp(14px,1.3em,24px) "Baloo 2",sans-serif;color:light-dark(#6d86b5,#a9bfe8);opacity:0;animation:zz 3.2s ease-out infinite}.zz+.zz{animation-delay:1.3s;left:42%}.rank .zz{display:none}
+.live{animation:live 4s step-end infinite}
 
 #name{display:flex;align-items:center;gap:10px;padding-block:14px 6px}
 #name h1{font-size:24px;white-space:nowrap}
@@ -134,10 +136,11 @@ dialog:has(.draw){width:min(520px,calc(100vw - 20px))}
 .timer{text-align:center}.timer h2{margin-inline:52px}.timer .row{justify-content:center;margin-bottom:12px}#t-num{font-size:clamp(90px,24vw,220px);line-height:1;margin:10px 0 20px;font-variant-numeric:tabular-nums}.timer>.go{font-size:22px;padding-inline:48px}
 .lvs li{flex-wrap:nowrap!important;padding:5px 0;border:0}
 details{border:2px solid var(--line);border-radius:16px;padding:2px 14px;margin-bottom:10px}details[open]{padding-bottom:14px}summary{font-weight:600;min-height:44px;cursor:pointer;padding-block:8px}
-.pop{animation:pop .6s}.bob{display:block;animation:bob 2.8s ease-in-out infinite;transform-origin:50% 95%}
+.pop{animation:pop .6s}.bob{display:block;transform-origin:50% 92%}.hop .bob{animation:hop .75s ease-out}
 .fly{position:fixed;z-index:8;pointer-events:none;width:58px;height:58px}
+@keyframes zz{0%{opacity:0;transform:translate(0,14px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(18px,-26px) scale(1.25)}}
 @keyframes pop{0%{transform:scale(.8)}50%{transform:scale(1.1)}75%{transform:scale(.98)}}
-@keyframes bob{50%{transform:scale(1.015,.985)}}
+@keyframes hop{0%,100%{transform:none}12%{transform:scale(1.1,.86)}38%{transform:translateY(-34px) scale(.95,1.07)}62%{transform:scale(1.08,.9)}80%{transform:translateY(-9px)}}
 @keyframes rise{from{transform:translateY(18px);opacity:0}}
 #toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#1c2536;color:#fff;border-radius:20px;padding:8px 10px 8px 20px;display:flex;align-items:center;gap:14px;z-index:9;width:max-content;max-width:calc(100vw - 24px);min-height:56px;box-shadow:0 0 0 2px #ffffff30,0 12px 30px #0005}
 #toast span{padding-right:10px}#toast button{background:var(--sun);color:#3d2500;flex:none}
@@ -222,6 +225,21 @@ const DEFAULTS = {
 /* ---------- 宠物图片 ---------- */
 const BOX = `<svg class="box" viewBox="0 0 200 200" role="img" aria-label="待领养"><ellipse cx="100" cy="176" rx="76" ry="9" fill="#23344f" opacity=".16"/><path d="M38 84l62-20 62 20v72q0 6-6 8l-56 14-56-14q-6-2-6-8z" fill="#8f6239"/><path d="M38 84l62 20v74l-56-14q-6-2-6-8z" fill="url(#card1)"/><path d="M162 84l-62 20v74l56-14q6-2 6-8z" fill="#b27c46"/><path d="M38 84L18 108l60 20 22-24zM162 84l20 24-60 20-22-24z" fill="#ecc494"/><path d="M38 84l16-28 58 14-12 34z" fill="#d6a56e" opacity=".0"/><g fill="#fff4e0"><ellipse cx="68" cy="150" rx="9" ry="7"/><circle cx="57" cy="139" r="4"/><circle cx="66" cy="136" r="4"/><circle cx="76" cy="140" r="4"/></g><path d="M100 88q-26-17-18-32 8-11 18 1 10-12 18-1 8 15-18 32z" fill="#f2604b"/><path d="M88 58q-4 4-2 11" stroke="#ffc1b5" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
 const SIGN = `<svg class="box" viewBox="0 0 200 200" role="img" aria-label="宠物太饿，出门找饭去了"><ellipse cx="100" cy="168" rx="92" ry="15" fill="#a07a52" opacity=".45"/><path d="M118 66h13v98h-13z" fill="#7d5530"/><path d="M118 66h5v98h-5z" fill="#a4764a"/><g transform="rotate(-5 122 62)"><path d="M62 28l120-3 5 13-4 20 5 17-3 21-121 3-5-16 4-18-5-20z" fill="url(#wood)"/><path d="M61 51l125-2M61 74l126-2" stroke="#6b4524" stroke-width="2.500" opacity=".6"/><path d="M72 37h34M130 88h40M82 63h18" stroke="#e4bf8f" stroke-width="2" opacity=".7"/><circle cx="70" cy="34" r="2.500" fill="#4c3018"/><circle cx="178" cy="90" r="2.500" fill="#4c3018"/><g fill="#3d2410" font-size="20" font-weight="700" text-anchor="middle" font-family="KaiTi,STKaiti,'PingFang SC',sans-serif"><text x="123" y="58">肚子好饿</text><text x="123" y="84">出门找饭</text></g></g><path d="M12 136h72l-8 28q-28 8-56 0z" fill="url(#tin)"/><ellipse cx="48" cy="136" rx="36" ry="9" fill="#8d97a4"/><ellipse cx="48" cy="137" rx="29" ry="6" fill="#4c545f"/><path d="M22 146l4 15" stroke="#e9edf2" stroke-width="4" stroke-linecap="round" opacity=".7"/><g fill="#d9853b"><path d="M150 164q9-12 19-3-9 10-19 3z"/><path d="M92 172q7-9 15-2-7 8-15 2z"/><path d="M22 92q9-10 17-1-9 9-17 1z"/></g><path d="M174 122q8-9 15 0-7 8-15 0z" fill="#b8602a"/></svg>`;
+// 会动的宠物：每级一条动画图，前 10 格是一个循环，后 2 格是第 4、5 格的闭眼版；放 4 遍循环，最后一遍眨眼
+document.head.append(Object.assign(document.createElement('style'), { textContent: `@keyframes live{${Array.from({ length: 40 }, (_, i) => `${i * 2.5}%{background-position:${(i == 34 ? 10 : i == 35 ? 11 : i % 10) / 11 * 100}% 0}`).join('')}}` }));
+const PACE = [3.2, 2.6, 2, 1.1, 2.4, 1.2, .75, 1.3, 1.8, 1.8, 2.2, 1.1];   // 每级一遍循环几秒
+const strips = new Set, born = performance.now();
+const petLive = (k, l, label = '') => {
+  if (calm || !KINDS[k]) return petPic(k, l, label);
+  const f = `pets/${k}-${l}.webp`, d = PACE[l - 1] * 4, z = l == 1 ? '<i class="zz">z</i><i class="zz">Z</i>' : '';
+  if (!strips.has(f)) {   // 先显示静止图，动画图下载好再换上
+    if (!strips.has('?' + f)) { strips.add('?' + f); const m = new Image; m.onload = () => { strips.add(f); for (const e of document.querySelectorAll(`[data-live="${f}"]`)) wake(e, f, d) }; m.onerror = () => strips.delete('?' + f); m.src = f }
+    return petPic(k, l, label).replace('class="pic"', `class="pic" data-live="${f}"`).replace('></span>', `>${z}</span>`);
+  }
+  return `<span class="pic live" ${label ? `role="img" aria-label="${esc(label)}"` : ''} style="background-image:url(${f});animation-duration:${d}s">${z}</span>`;
+};
+const wake = (e, f, d) => { e.style.cssText = `background-image:url(${f});animation-duration:${d}s`; e.classList.add('live'); delete e.dataset.live; desync() };
+const desync = () => document.querySelectorAll('#grid .live').forEach((e, i) => { const a = e.getAnimations()[0]; if (a) a.currentTime = performance.now() - born + i * 1730 });   // 大家不要同时眨眼
 const petPic = (k, l, label = '') => KINDS[k] ? `<span class="pic" ${label ? `role="img" aria-label="${esc(label)}"` : ''} style="background-image:url(pets/${k}.webp);background-position:${(l - 1) / (MAX - 1) * 100}% 0"></span>` : BOX;
 
 /* ---------- 小图标 ---------- */
@@ -259,7 +277,7 @@ const moodOf = s => { const f = fullNow(s); return !cfg.mood || f > 55 ? 2 : f >
 const monday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return +d };
 const weekOf = s => { const m = monday(); return s.log.reduce((a, e) => a + (e.k == 'award' && e.t >= m ? e.p : 0), 0) };
 const gone = s => cfg.mood && s.kind != 'none' && fullNow(s) <= 0;   // 太久没得分，出门找饭；一加分就回来
-const petOf = (s, l = levelOf(s.exp)) => gone(s) ? SIGN : petPic(s.kind, l, `${s.name}的${nameOf(s.kind)}`);
+const petOf = (s, l = levelOf(s.exp)) => gone(s) ? SIGN : petLive(s.kind, l, `${s.name}的${nameOf(s.kind)}`);
 
 // 数据库里的字段都当作不可信，统一整理一遍；没有 v 的是旧版数据，顺便转换
 function tidy(id, r = {}) {
@@ -405,7 +423,7 @@ function award(ids, n, p, from) {
   refresh();
   if (view?.name == 'kid' && p > 0) {
     toss(MEAT.replace('class="i"', ''), from);
-    setTimeout(() => { dlg.querySelector('.stage .big')?.classList.add('pop'); burst(ups.length ? 22 : 6) }, calm ? 0 : 430);
+    setTimeout(() => { dlg.querySelector('.stage .big')?.classList.add(ups.length ? 'pop' : 'hop'); burst(ups.length ? 22 : 6) }, calm ? 0 : 430);
   } else if (ups.length) openView({ name: 'ups', ids: ups, still: true });
   toast(`${one ? one.name : done.length + ' 人'}：${n} ${p > 0 ? '+' : ''}${p} 分`, () => { done.forEach(d => undo(d[0], d[1])); if (view?.name == 'ups') dlg.close() });
 }
@@ -483,7 +501,7 @@ function paint() {
       <div class="nm"><b>${s.code ? `<small>${esc(s.code)}</small> ` : ''}${esc(s.name)}</b><span class="xp fun">${s.exp} <span>${l == MAX ? '满级' : '/' + need(l + 1)}</span>${MEAT}</span></div>
       <span class="track"><i style="width:${barOf(s.exp, l)}%"></i></span>
       <div class="ft"><span class="lv fun">Lv.${l}</span><small>${esc(cfg.names[l - 1])}</small><button data-tab="pet" aria-label="${no ? '领养宠物' : '查看或更换宠物'}"><span>${nameOf(s.kind)}${UI.pen}</span></button></div></article>`;
-  }).join('') || '<p>没有找到这个学生。</p>');
+  }).join('') || '<p>没有找到这个学生。</p>'); desync();
 }
 
 /* ---------- 弹窗 ---------- */
@@ -617,7 +635,7 @@ const DO = {
   tab: b => { cheer = ''; openView({ ...view, tab: b.dataset.t }) },
   cat: b => { cat = b.dataset.k; openView(view, true) },
   rule: b => { const [n, p] = cfg.rules[b.dataset.i]; give(n, p, b.getBoundingClientRect()) },
-  pat: () => { cheer = '嘿嘿，好舒服'; sing([784, 880]); refresh(); const h = dlg.querySelector('.big'); h.classList.remove('pop'); h.offsetWidth; h.classList.add('pop'); burst(5) },
+  pat: (b, s) => { const say = s.kind == 'none' ? ['快给我找个家吧'] : KINDS[s.kind][1] ? ['喵～好舒服', '喵喵！再摸摸我', '呼噜呼噜……', '蹭蹭你～'] : ['汪！好开心', '汪汪！再摸摸我', '摇尾巴，摇尾巴～', '我们去玩吧！']; cheer = say[Math.random() * say.length | 0]; sing(KINDS[s.kind]?.[1] ? [880, 1047, 784] : [523, 659]); refresh(); const h = dlg.querySelector('.big'); h.classList.remove('hop'); h.offsetWidth; h.classList.add('hop'); burst(5) },
   kind: (b, s) => { const first = s.kind == 'none'; s.kind = b.dataset.k; save(s); cheer = `你好，我是${nameOf(s.kind)}`; sing([523, 659, 784]); refresh(); if (first) burst(18) },
   series: b => { series = +b.dataset.i; openView(view, true) },
   good: (b, s) => {
