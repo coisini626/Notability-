@@ -3,207 +3,173 @@
 <head>
 <meta charset="utf-8">
 <title>积分宠物园</title>
-<meta name="claude:search" content="小学生积分养宠物软件。老师给学生加减分，积分变成宠物的经验，宠物从蛋孵化、升级、毕业，升级得到的徽章可以在小卖部换奖品。页面是一片有树和云的草地，每只卡通宠物住在自己的小场景里，有光荣榜、评价记录、随机点名、倒计时、批量加分和备份。也叫班级宠物、班级积分管理、电子宠物。">
+<meta name="claude:search" content="小学生积分养宠物软件。老师给学生加减分，积分变成宠物的经验，立体毛绒感的小猫小狗从初生期、幼年期长到成年期，升级得徽章，可以到小卖部换奖品。白色卡片界面，有分组、排序、光荣榜、评价记录、随机点名、倒计时和备份。也叫班级宠物、班级积分管理、电子宠物。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#9ad677,#16301f);--ink:light-dark(#23382a,#eef7e6);--card:light-dark(#fffdf6,#23402c);
---soft:light-dark(#f1f3dd,#30533a);--mute:light-dark(#566b58,#b9ceb6);--line:light-dark(#e2e6c8,#41654a);
---edge:light-dark(#d9dcb9,#1a3122);--red:light-dark(#cf3a2c,#ff9480);--sky1:light-dark(#4fb9ea,#0d1f42);--sky2:light-dark(#d8f5ef,#3a6288);
---hill0:light-dark(#bfe6b4,#2c5560);--hill1:light-dark(#a5dc8c,#28504a);--hill2:light-dark(#8bcf6c,#1f4434);--leaf:light-dark(#5fae52,#2f6a45);--leaf2:light-dark(#7cc566,#3d7d50);
---lift:0 1px 2px light-dark(#2a4a1c33,#0006),0 10px 22px -8px light-dark(#2a4a1c55,#0009);--sun:#ffd23e;--sund:#e2a510}
+--bg:light-dark(#f6f8fb,#10151e);--ink:light-dark(#1c2536,#eef2f8);--card:light-dark(#fff,#1b2331);--soft:light-dark(#f1f4f9,#27313f);
+--mute:light-dark(#5b687d,#a5b2c6);--line:light-dark(#e3e8f0,#33405a);--red:light-dark(#cc3a22,#ff9a80);--or:light-dark(#c2410c,#ffb27a);--orbg:light-dark(#ffedd5,#4a2d18);
+--lift:0 1px 2px light-dark(#23344f12,#0005),0 6px 18px -8px light-dark(#23344f2e,#0008);--sun:#ffb629}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;color:var(--ink);font:16px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='150' fill='none' stroke='%23348a3a' stroke-opacity='.2' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M30 40q-1-9-6-12M34 40q0-11 2-16M38 40q1-8 7-11M122 112q-1-9-6-12M126 112q0-11 2-16M130 112q1-8 7-11'/%3E%3C/svg%3E")}
-h1,h2,h3,.fun{font-family:"Baloo 2","ZCOOL KuaiLe","Yuanti SC","YouYuan","PingFang SC",sans-serif;font-weight:600;margin:0;line-height:1.1}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;margin:0;line-height:1.2}
+.fun{font-family:"Baloo 2","PingFang SC","Microsoft YaHei",sans-serif;font-weight:700}
 button,input,textarea,select{font:inherit;color:inherit}
-button{min-height:44px;border:0;border-radius:15px;padding:7px 16px 10px;background:var(--card);cursor:pointer;font-weight:600;box-shadow:inset 0 -4px var(--edge),0 3px 8px -3px #1c331a55;transition:transform .12s,filter .12s}
-button:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-1px)}
-button:active:not(:disabled){transform:translateY(2px)}
-button:disabled{opacity:.5;cursor:not-allowed}
-button.go{background:var(--sun);color:#442f00;box-shadow:inset 0 -4px var(--sund),inset 0 2px #fff6,0 3px 8px -3px #1c331a55}
+button{min-height:44px;border:0;border-radius:14px;padding:8px 16px;background:var(--card);cursor:pointer;font-weight:600;transition:transform .12s,filter .12s}
+button:hover:not(:disabled){filter:brightness(.97)}button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.go{background:var(--sun);color:#3d2500}
 button.bad{color:var(--red);white-space:nowrap;flex:none}
-button[aria-pressed=true],button[aria-selected=true],dialog button[aria-pressed=true],dialog button[aria-selected=true]{background:light-dark(#2f7d4a,#d5f0b8);color:light-dark(#fff,#17301d);box-shadow:inset 0 -4px light-dark(#1f5f35,#a5cc80)}
-:focus-visible{outline:3px solid #e8482f;outline-offset:2px}
+button[aria-pressed=true],button[aria-selected=true],dialog button[aria-pressed=true],dialog button[aria-selected=true]{background:var(--orbg);color:var(--or)}
+:focus-visible{outline:3px solid #f97316;outline-offset:2px}
 input,textarea,select{width:100%;min-height:44px;border:2px solid var(--line);border-radius:14px;padding:8px 14px;background:var(--card)}
-input::placeholder{color:var(--mute)}
-textarea{resize:vertical;min-height:120px}
+input::placeholder,textarea::placeholder{color:var(--mute)}
+input[type=checkbox]{accent-color:#f97316}
+textarea{resize:vertical;min-height:110px}
 label{display:block;font-weight:600}
 svg{display:block;width:100%;height:auto}
-.i{width:20px;height:20px;flex:none;display:inline-block;vertical-align:-4px}
-.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.i{width:22px;height:22px;flex:none;display:inline-block;vertical-align:-5px}
+.wrap{max-width:1320px;margin:auto;padding-inline:max(14px,2.5vw)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sp{flex:1}
 small,.mute{color:var(--mute);font-size:14px}
+.pic{display:block;width:100%;aspect-ratio:1;background-size:800% 100%;background-repeat:no-repeat}
 
-#hero{position:relative;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 80%)}
-#land{position:absolute;inset:0;height:100%;width:100%}
-#hero .wrap{position:relative;padding-top:18px}
-#hero h1{font-size:clamp(33px,5vw,52px);color:#fff;-webkit-text-stroke:7px light-dark(#1f6d9c,#0b1a38);paint-order:stroke fill;padding-left:4px}
-#top{display:flex;flex-wrap:wrap;gap:8px}
-#top button{display:flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap}
-#podium{display:grid;grid-template-columns:repeat(3,minmax(0,200px));justify-content:center;align-items:end;gap:clamp(6px,1.4vw,18px);padding-top:10px}
-#podium button{background:none;box-shadow:none;padding:0;color:inherit;position:relative}
-#podium .sign{display:block;position:relative;color:#4a2d12;border-radius:16px 16px 0 0;padding:14px 8px 14px;background:linear-gradient(#ffe9c4,#f3c98c);box-shadow:inset 0 7px #fff6dd,inset 0 -30px 24px -22px #a8692e55}
-#podium .first .sign{background:linear-gradient(#ffe277,#f7b733);box-shadow:inset 0 7px #fff3b5,inset 0 -30px 24px -22px #a8692e66;padding-bottom:52px}
-#podium .second .sign{padding-bottom:32px}
-#podium b{display:block;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#podium svg{margin-bottom:-14px;position:relative;z-index:1}
-#podium .medal{position:absolute;z-index:2;right:8px;top:-15px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:#fff;border:3px solid #fff;background:#c9803f}
-#podium .first .medal{background:#e89a00}#podium .second .medal{background:#8b9bab}
+#name{display:flex;align-items:center;gap:10px;padding-block:14px 6px}
+#name h1{font-size:24px;white-space:nowrap}
+#name .logo{width:44px;flex:none}
+#klass{width:auto;max-width:44vw;margin-left:auto}
+#bar{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--bg) 94%,transparent);padding-block:10px;box-shadow:0 8px 12px -12px #23344f55}
+#bar .wrap{display:flex;gap:8px;align-items:center}
+.pick{position:relative;flex:0 1 200px}
+.pick .i{position:absolute;left:14px;top:13px;color:var(--mute);pointer-events:none}
+.pick select{padding-left:44px;height:48px;border-radius:18px;font-weight:600;text-overflow:ellipsis}
+#find{flex:0 1 200px;height:48px;border-radius:18px;margin-right:auto}
+#find[hidden]~#b-set{margin-left:auto}
+.sq{width:48px;height:48px;flex:none;padding:0;border-radius:16px;display:grid;place-items:center;color:light-dark(#41506a,#c9d4e6);border:2px solid var(--line)}
 
-#bar{padding-block:18px 14px}
-#find{flex:1 1 130px;max-width:240px}
-#order{width:auto}
-#tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px}
-#tabs button{flex:none}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px;padding-bottom:110px}
-.pet{padding:6px;border-radius:24px;text-align:left;position:relative;display:block;box-shadow:var(--lift)}
-.pet:hover .art>svg:last-child{transform:scale(1.06)}
-.art{display:block;position:relative;overflow:hidden;border-radius:19px;padding:12px 16% 4px;box-shadow:inset 0 0 0 2px #fff5}
-.art>svg:last-child{position:relative;transform-origin:50% 95%;transition:transform .2s}
-.scene{position:absolute;inset:0;width:100%;height:100%}
-.pet .info{display:block;padding:9px 8px 6px}
-.pet .nm{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:18px}
-.pet .nm span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.coin{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:19px}
-.pet[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 0 0 5px #ef5a3c,var(--lift)}
-.pet[aria-pressed=true]::after{content:"✓";position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;background:#ef5a3c;color:#fff;display:grid;place-items:center;font-size:20px;border:3px solid #fff}
-.tag{position:absolute;top:14px;left:14px;background:#fffdf4;color:#b02a1c;border-radius:12px;padding:1px 10px;font-size:14px;box-shadow:0 2px 5px #0003}
-.track{display:block;height:11px;border-radius:9px;background:light-dark(#e6e9cd,#16301f);overflow:hidden;margin-top:6px;box-shadow:inset 0 2px 2px #0002}
-.track i{display:block;height:100%;border-radius:9px;background:linear-gradient(#ffc95c 45%,#ff9f1c 45%);transition:width .5s}
-.track.full i{background:linear-gradient(#ff9a8a 45%,#ee6352 45%)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;padding-block:14px 120px}
+.pet{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:9px;box-shadow:var(--lift);position:relative}
+.pet.on{border-color:#f97316;box-shadow:0 0 0 3px #f97316}
+.pet.on::after{content:"✓";position:absolute;left:18px;top:18px;width:36px;height:36px;border-radius:50%;background:#f97316;color:#fff;display:grid;place-items:center;font-size:21px;font-weight:700}
+.art{display:block;position:relative;width:100%;padding:4px 40px 0 6px;border-radius:21px;border:2px solid light-dark(#eef2f7,#2b3648);background:radial-gradient(circle at 42% 35%,light-dark(#fff,#33405a),light-dark(#f5f8fc,#202a3a));overflow:hidden}
+.art .pic,.art svg{max-width:210px;margin:auto}
+.side{position:absolute;right:16px;top:50%;transform:none;display:grid;gap:8px;top:30px}
+.side button{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);background:color-mix(in srgb,var(--card) 90%,transparent);color:light-dark(#4a5a75,#c9d4e6)}
+.nm{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:8px 6px 0}
+.nm b{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xp{white-space:nowrap;font-size:25px;line-height:1}.xp span{font-size:19px;color:light-dark(#7b889d,#94a3bb)}.xp .i{width:25px;height:25px;vertical-align:-3px;margin-left:3px}
+.track{display:block;height:11px;border-radius:9px;background:light-dark(#e8edf4,#2c384b);overflow:hidden;margin:8px 6px}
+.track i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#f97316,#ffc247);transition:width .5s}
+.track.full i{background:linear-gradient(90deg,#ef5f6b,#ff9aa2)}
+.ft{display:flex;align-items:center;gap:7px;padding:0 4px 2px}
+.lv{background:var(--orbg);color:var(--or);border-radius:9px;padding:1px 9px;font-size:16px;white-space:nowrap}
+.ft small{white-space:nowrap;font-weight:600}
+.ft button{margin-left:auto;min-height:44px;margin-block:-4px;padding:0;background:none;display:flex;align-items:center;overflow:hidden}
+.ft button span{display:flex;align-items:center;gap:5px;border:2px solid var(--line);background:var(--soft);border-radius:14px;padding:2px 9px;font-size:15px;white-space:nowrap}
+.ft .i{width:15px;height:15px;color:var(--mute)}
+.tag{position:absolute;z-index:1;left:18px;top:17px;background:var(--orbg);color:var(--or);border-radius:11px;padding:1px 10px;font-size:14px;font-weight:600;pointer-events:none}
 
-#empty{background:var(--card);border-radius:28px;padding:clamp(18px,3vw,36px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px;margin-block:22px 60px;box-shadow:var(--lift)}
+#dock,#batch{position:fixed;inset:auto 0 0;z-index:5;background:var(--card);border-top:2px solid var(--line);padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+#dock .wrap{display:flex;justify-content:center;gap:6px}
+#dock button{display:flex;gap:7px;align-items:center;justify-content:center;white-space:nowrap}
+#batch{border-top-color:#f97316}#batch button:not(.go){background:var(--soft)}
+#empty{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:clamp(18px,3vw,36px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px;margin-block:14px 60px;box-shadow:var(--lift)}
 #empty h2{font-size:32px;margin-bottom:8px}
-#family .art{padding:6px 8% 2px;border-radius:16px}
-#grid .sub{font-size:14px}.sub .i{width:17px;height:17px;margin-right:3px}
-.tag.gold{background:var(--sun);color:#442f00}
-.cats{margin-bottom:12px}.cats button{min-height:44px;padding-inline:18px}
-.pets .art{padding:6px 12% 2px;border-radius:14px;width:100%;margin-bottom:4px}.pets .art svg:last-child{width:100%}
-.sum{display:flex;justify-content:space-around;gap:8px;margin:14px 0 0;color:var(--mute);font-size:15px}.sum b{font-size:22px;color:var(--ink)}
-.timer{text-align:center}.timer h2{margin-inline:52px}.timer .row{justify-content:center;margin-bottom:12px}#t-num{font-size:clamp(90px,24vw,220px);line-height:1;margin:10px 0 20px;font-variant-numeric:tabular-nums}.timer>.go{font-size:22px;padding-inline:48px}
-.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
-details{border:2px solid var(--line);border-radius:16px;padding:2px 14px;margin-bottom:10px}details[open]{padding-bottom:14px}summary{font-weight:600}
-#batch{position:fixed;inset:auto 0 0;background:light-dark(#2f7d4a,#0e2115);color:#fff;padding:12px 16px;z-index:5;box-shadow:0 -6px 20px #0003}
-#batch button:not(.go){color:#23382a;background:#fffdf4}
-#note{background:var(--sun);color:#3a2a00;padding:8px 16px;text-align:center}
+#family{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#family span{background-color:var(--soft);border-radius:18px}
+#note{background:var(--sun);color:#3a2400;padding:8px 16px;text-align:center}
 
-dialog{border:0;border-radius:28px;padding:0;background:var(--card);color:var(--ink);width:min(960px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;box-shadow:0 30px 70px #0007}
-dialog[open]{animation:rise .25s ease-out}
-dialog::backdrop{background:#0b1c10b3}
+dialog{border:0;border-radius:28px;padding:0;background:var(--card);color:var(--ink);width:min(980px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;box-shadow:0 30px 70px #0006}
+dialog[open]{animation:rise .22s ease-out}
+dialog::backdrop{background:#0f172aa8}
 dialog button{background:var(--soft)}
-dialog button.x{position:absolute;right:14px;top:14px;z-index:3;width:44px;padding:0;background:#fffdf4;color:#23382a;display:grid;place-items:center}
+dialog button.x{position:absolute;right:14px;top:14px;z-index:3;width:44px;padding:0;background:var(--card);border:2px solid var(--line);display:grid;place-items:center}
 .pad{padding:22px clamp(16px,3vw,28px)}
-.pad h2{font-size:32px;margin-right:52px;margin-bottom:14px}
-.pad h3{font-size:22px;margin:24px 0 10px}
+.pad h2{font-size:28px;margin-right:52px;margin-bottom:14px}
+.pad h3{font-size:19px;margin:22px 0 10px}
 .two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);height:min(660px,calc(100dvh - 20px))}
 .two>.pad{overflow-y:auto}
-.room{background:light-dark(#f7f5df,#1c3624);text-align:center;display:flex;flex-direction:column}
-.stage{position:relative;overflow:hidden;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:18px 16px 10px;min-height:300px}
-.big{position:relative;max-width:270px;padding:0;width:100%}
-.stage button.big{background:none;box-shadow:none}
-.say{position:relative;margin:0 0 8px;background:#fffdf4;color:#23382a;border-radius:18px;padding:8px 18px;font-weight:600;box-shadow:0 4px 12px #0002;max-width:calc(100% - 60px)}
-.say::after{content:"";position:absolute;left:50%;bottom:-7px;width:16px;height:16px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:3px}
-.facts{padding:16px 20px 18px}
-.facts .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;text-align:left}
-.facts h2{font-size:32px;overflow-wrap:anywhere}
-.facts .coin{font-size:24px;background:var(--sun);color:#442f00;border-radius:16px;padding:5px 14px}
+.room{background:light-dark(#f3f7fc,#182130);text-align:center;display:flex;flex-direction:column}
+.stage{position:relative;overflow:hidden;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:18px 16px 4px;min-height:300px;background:radial-gradient(circle at 50% 55%,light-dark(#fff,#3a4966) 10%,transparent 62%)}
+.big{position:relative;max-width:330px;padding:0;width:100%}
+.stage button.big{background:none}
+.say{position:relative;margin:0 0 6px;background:var(--card);border-radius:18px;padding:8px 18px;font-weight:600;box-shadow:0 4px 14px #23344f22;max-width:calc(100% - 60px)}
+.say::after{content:"";position:absolute;left:50%;bottom:-6px;width:14px;height:14px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:3px}
+.facts{padding:14px 20px 18px;background:var(--card);margin:0 12px 12px;border-radius:22px;border:2px solid var(--line)}
+.facts .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;text-align:left}
+.facts h2{font-size:27px;overflow-wrap:anywhere}
+.coin{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.facts .coin{font-size:21px;background:var(--orbg);color:var(--or);border-radius:14px;padding:3px 12px}
 .meter{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;font-size:15px}
-.meter .track{margin:0;height:14px}
-.path{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;line-height:1.35;gap:4px;margin-top:12px;font-size:13px;color:var(--mute)}
-.path span{border-radius:12px;padding:4px 2px}
-.path .now{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 0 0 2px var(--sun)}
-.path .not svg{filter:brightness(0);opacity:.25}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .path .not svg{filter:brightness(0) invert(1);opacity:.35}}
-:root[data-theme=dark] .path .not svg{filter:brightness(0) invert(1);opacity:.35}
-.path svg{max-width:72px;margin:auto}
-.tabs{margin:0 52px 18px 0;gap:6px}
-.tabs button{padding-inline:13px}
+.meter .track{margin:0;height:13px}
+.sum{display:flex;justify-content:space-around;gap:8px;margin:12px 0 0;color:var(--mute);font-size:15px}.sum b{font-size:21px;color:var(--ink)}
+.tabs{margin:0 52px 18px 0;gap:6px}.tabs button{padding-inline:14px}
+.cats{margin-bottom:12px}.cats button{padding-inline:18px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-.tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:66px;padding:10px 8px 13px;border-radius:18px}
-.tiles button[aria-pressed=true] small{color:inherit}
-.tiles svg{width:58px}
-.tiles .art .scene{width:100%}
-.tiles .i{width:18px;height:18px}
+.tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:66px;padding:10px 8px;border-radius:18px}
+.tiles button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #f97316}
+.tiles svg{width:58px}.tiles .i{width:18px;height:18px}
 .tiles small{display:flex;align-items:center;gap:3px}
 .rules button{flex-direction:row;justify-content:space-between;padding-inline:14px 10px;text-align:left}
-.chip{background:var(--sun);color:#442f00;border-radius:12px;padding:3px 9px;font-size:18px;flex:none}
-.chip.m{background:#f0604a;color:#fff}
+.chip{background:var(--orbg);color:var(--or);border-radius:11px;padding:2px 10px;font-size:18px;flex:none}
+.chip.m{background:light-dark(#ffe1e1,#552029);color:light-dark(#b91c2c,#ffb3b8)}
 .minus{color:var(--red)}
+.path{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px;line-height:1.35;color:var(--mute)}
+.path>span{border-radius:16px;padding:4px 2px 8px;background:var(--soft)}
+.path .now{color:var(--or);font-weight:600;box-shadow:inset 0 0 0 2px #f97316}
+.path .not .pic{filter:grayscale(1);opacity:.35}
+.adopt .pic{max-width:150px}
+.pets>span{text-align:center}
 ul{list-style:none;margin:0;padding:0}
 li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
-li:last-child{border:0}
-li .sp{overflow-wrap:anywhere}
-li input:last-of-type{width:84px;flex:none}
-.rank .art{width:62px;flex:none;padding:5px 7px 1px;border-radius:16px}
+li:last-child{border:0}li .sp{overflow-wrap:anywhere}
+.rank .pic,.rank svg.box{width:60px;flex:none}
 .rank .n{width:38px;height:38px;border-radius:50%;font-size:21px;display:grid;place-items:center;flex:none}
-.rank .r1{background:#f0a500;color:#fff}.rank .r2{background:#8b9bab;color:#fff}.rank .r3{background:#c9803f;color:#fff}
-dialog:has(.draw){width:min(560px,calc(100vw - 20px))}
-.draw{min-height:460px;padding-bottom:24px}
-.draw h2{position:relative;font-size:54px;color:#fff;-webkit-text-stroke:9px #23382a;paint-order:stroke fill;margin:4px 0 16px}
-.draw .row{position:relative;justify-content:center}
-summary{min-height:44px;cursor:pointer;padding-block:8px}
+.rank .r1{background:#e08a00;color:#fff}.rank .r2{background:#7c8ba0;color:#fff}.rank .r3{background:#b87333;color:#fff}
+dialog:has(.draw){width:min(520px,calc(100vw - 20px))}
+.draw{min-height:460px;padding-bottom:24px}.draw h2{font-size:50px;margin:0 0 16px}.draw .row{justify-content:center}
+.timer{text-align:center}.timer h2{margin-inline:52px}.timer .row{justify-content:center;margin-bottom:12px}#t-num{font-size:clamp(90px,24vw,220px);line-height:1;margin:10px 0 20px;font-variant-numeric:tabular-nums}.timer>.go{font-size:22px;padding-inline:48px}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+details{border:2px solid var(--line);border-radius:16px;padding:2px 14px;margin-bottom:10px}details[open]{padding-bottom:14px}summary{font-weight:600;min-height:44px;cursor:pointer;padding-block:8px}
 .pop{animation:pop .6s}.bob{display:block;animation:bob 2.8s ease-in-out infinite;transform-origin:50% 95%}
-.wob{display:block;animation:wob 2.4s ease-in-out infinite;transform-origin:50% 92%}
 .fly{position:fixed;z-index:8;pointer-events:none;width:58px;height:58px}
-.drift{animation:drift 26s ease-in-out infinite alternate}
-@keyframes pop{0%{transform:scale(.7)}50%{transform:scale(1.12)}75%{transform:scale(.97)}}
-@keyframes bob{50%{transform:translateY(-4px) scale(1.012,.988)}}
-@keyframes wob{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(-6deg)}76%{transform:rotate(5deg)}84%{transform:rotate(-3deg)}}
+@keyframes pop{0%{transform:scale(.8)}50%{transform:scale(1.1)}75%{transform:scale(.98)}}
+@keyframes bob{50%{transform:scale(1.015,.985)}}
 @keyframes rise{from{transform:translateY(18px);opacity:0}}
-@keyframes drift{to{transform:translateX(60px)}}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#23382a;color:#fff;border-radius:20px;padding:8px 10px 8px 20px;display:flex;align-items:center;gap:14px;z-index:9;width:max-content;max-width:calc(100vw - 24px);min-height:56px;box-shadow:0 0 0 2px #ffffff30,0 12px 30px #0006}
-#toast span{padding-right:10px}
-#toast button{background:var(--sun);color:#442f00;box-shadow:inset 0 -4px var(--sund);flex:none}
-@media(max-width:680px){#top{width:100%;gap:6px}#top{flex-wrap:wrap}#top button{flex:1 1 30%;padding-inline:4px;font-size:15px}#hero h1+.sp{display:none}#bar .sp{display:none}#find{flex:1 1 90px}#bar select{padding-inline:8px}
-.two{grid-template-columns:minmax(0,1fr);height:auto}li:has(input){flex-wrap:wrap}li input:not([style*=flex]){flex:1 1 100%}.stage{min-height:0;padding-top:16px}.big{max-width:170px}#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tabs{margin-right:0}.tabs button{flex:1;padding-inline:4px}.draw{min-height:380px}.draw .big{max-width:220px}}
+#toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#1c2536;color:#fff;border-radius:20px;padding:8px 10px 8px 20px;display:flex;align-items:center;gap:14px;z-index:9;width:max-content;max-width:calc(100vw - 24px);min-height:56px;box-shadow:0 0 0 2px #ffffff30,0 12px 30px #0005}
+#toast span{padding-right:10px}#toast button{background:var(--sun);color:#3d2500;flex:none}
+@media(max-width:680px){#find{display:none}.pick{flex:1 1 0}.pick select{padding:8px 2px 8px 10px;font-size:15px}.pick .i{display:none}#bar .wrap{gap:6px}.sq{width:44px}
+#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pet{border-radius:24px;padding:7px}.art{padding:2px 26px 0 0}.side{right:10px;top:26px}.side button{width:44px;height:44px}.nm{padding-inline:4px}.nm b{font-size:16px}.nm small{display:none}.xp{font-size:22px}.xp span{font-size:16px}.xp .i{width:21px;height:21px}.ft{gap:4px;padding-inline:2px}.lv{padding-inline:6px;font-size:14px}.ft small{font-size:13px}.ft button span{padding-inline:6px;font-size:13px}.ft .i{display:none}
+#dock .wrap{padding-inline:6px;gap:2px}#dock button{flex:1;flex-direction:column;gap:0;font-size:13px;padding:4px 2px}
+.two{grid-template-columns:minmax(0,1fr);height:auto}.stage{min-height:0;padding-top:16px}.big{max-width:210px}.tabs{margin-right:0}.tabs button{flex:1;padding-inline:4px}.draw{min-height:380px}
+li:has(input){flex-wrap:wrap}li input:not([style*=flex]){flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<svg id="defs" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"></svg>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+  <linearGradient id="p-gold" x2="0" y2="1"><stop stop-color="#fff0a0"/><stop offset=".5" stop-color="#ffcb30"/><stop offset="1" stop-color="#ee9a10"/></linearGradient>
+  <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#c79a66"/><stop offset="1" stop-color="#8f6239"/></linearGradient>
+  <linearGradient id="tin" x2="0" y2="1"><stop stop-color="#c3cad3"/><stop offset="1" stop-color="#77818e"/></linearGradient>
+  <linearGradient id="card1" x2="0" y2="1"><stop stop-color="#e2b27c"/><stop offset="1" stop-color="#c08a52"/></linearGradient>
+  <linearGradient id="meat" x2="1" y2="1"><stop stop-color="#ff9a78"/><stop offset=".55" stop-color="#d9442f"/><stop offset="1" stop-color="#96201c"/></linearGradient></defs></svg>
 <div id="note" role="status" hidden></div>
-<header id="hero">
-  <svg id="land" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs><radialGradient id="glow"><stop offset=".3" stop-color="#fff3b0" stop-opacity=".75"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>
-      <g id="tree"><ellipse cy="2" rx="38" ry="7" fill="#1d3322" opacity=".18"/><path d="M-6 0q3-30 0-52h12q-3 22 0 52z" fill="#9a6a3c"/><circle cy="-72" r="34" fill="var(--leaf)"/><circle cx="-24" cy="-54" r="23" fill="var(--leaf)"/><circle cx="25" cy="-55" r="22" fill="var(--leaf)"/><circle cx="-9" cy="-81" r="21" fill="var(--leaf2)"/><circle cx="-29" cy="-60" r="12" fill="var(--leaf2)"/><circle cx="14" cy="-56" r="4.500" fill="#ef6a4c"/><circle cx="-14" cy="-52" r="4.500" fill="#ef6a4c"/><circle cx="10" cy="-86" r="4.500" fill="#ef6a4c"/></g>
-      <g id="cloud"><path d="M0 40a22 22 0 0 1 6-43 34 34 0 0 1 64-12 26 26 0 0 1 42 14 21 21 0 0 1 2 41z" fill="light-dark(#fff,#6d8fb5)" opacity=".92"/><path d="M4 40a22 22 0 0 1-16-28q30 18 124 10a20 20 0 0 1 2 18z" fill="light-dark(#cfeaf5,#53749b)"/></g>
-      <g id="flower"><path d="M0 0v-14" stroke="var(--leaf)" stroke-width="3"/><circle cx="-5" cy="-17" r="4.500"/><circle cx="5" cy="-17" r="4.500"/><circle cx="0" cy="-22" r="4.500"/><circle cx="0" cy="-12" r="4.500"/><circle cy="-17" r="3.500" fill="#ffd23e"/></g></defs>
-    <g fill="light-dark(transparent,#fff)"><circle cx="300" cy="60" r="2.500"/><circle cx="470" cy="120" r="2"/><circle cx="640" cy="50" r="2.500"/><circle cx="760" cy="110" r="1.800"/><circle cx="890" cy="40" r="2"/><circle cx="1010" cy="130" r="2.500"/><circle cx="1290" cy="90" r="2"/><circle cx="150" cy="140" r="2"/><circle cx="1450" cy="50" r="2.500"/></g>
-    <circle cx="1120" cy="120" r="105" fill="url(#glow)"/><circle cx="1120" cy="120" r="42" fill="light-dark(#ffe071,#fbf3cf)"/>
-    <g class="drift"><use href="#cloud" x="250" y="130"/><use href="#cloud" x="560" y="85"/><use href="#cloud" x="960" y="155"/><use href="#cloud" x="1340" y="120"/></g>
-    <path fill="var(--hill0)" d="M0 275Q180 175 400 255T820 225 1230 240 1600 205V420H0Z"/>
-    <path fill="var(--hill1)" d="M0 310Q260 215 560 300T1090 265 1600 290V420H0Z"/>
-    <g><use href="#tree" transform="translate(170 285) scale(.8)"/><use href="#tree" transform="translate(255 272) scale(.6)"/><use href="#tree" transform="translate(1190 272) scale(.7)"/><use href="#tree" transform="translate(560 304) scale(.6)"/><use href="#tree" transform="translate(1500 288) scale(.85)"/></g>
-    <path fill="var(--hill2)" d="M0 350Q330 275 700 340T1600 325V420H0Z"/>
-    <path d="M60 356V318l8-9 8 9v38zM110 352V314l8-9 8 9v38zM160 347V309l8-9 8 9v38zM210 344V306l8-9 8 9v38zM44 326l200-13v9l-200 13zM44 342l200-13v9l-200 13z" fill="light-dark(#fff7e3,#8ba39a)"/>
-    <g><use href="#tree" transform="translate(330 352) scale(1.150)"/><use href="#tree" transform="translate(1330 350) scale(1.250)"/><use href="#tree" transform="translate(1440 352) scale(.9)"/></g>
-    <path fill="var(--bg)" d="M0 398Q400 365 860 392T1600 385V421H0Z"/>
-    <g fill="#ff8fa3"><use href="#flower" x="420" y="392"/><use href="#flower" x="1200" y="396"/><use href="#flower" x="120" y="396"/></g><g fill="#fff"><use href="#flower" x="450" y="398"/><use href="#flower" x="1235" y="392"/><use href="#flower" x="1420" y="394"/><use href="#flower" x="250" y="396"/></g>
-  </svg>
-  <div class="wrap">
-    <div class="row">
-      <h1>积分宠物园</h1><span class="sp"></span>
-      <div id="top"><button id="b-pick"></button><button id="b-time"></button><button id="b-rank"></button><button id="b-log"></button><button id="b-set"></button><button id="b-lock"></button></div>
-    </div>
-    <div id="podium"></div>
-  </div>
-</header>
+<header id="name" class="wrap"><span class="logo pic" style="background-image:url(pets/corgi.webp);background-position:14.285% 0"></span><h1>积分宠物园</h1><select id="klass" aria-label="选择班级"></select></header>
+<div id="bar"><div class="wrap">
+  <label class="pick"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="7" r="3"/><circle cx="16.500" cy="7" r="3"/><path d="M2.500 19c0-7 11-7 11 0M14 13.300c4-1.300 7.500 1 7.500 5.700" stroke-linecap="round"/></svg><select id="grp" aria-label="分组"></select></label>
+  <label class="pick"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4.500 7.500L8 4l3.500 3.500M16 20V4M12.500 16.500L16 20l3.500-3.500"/></svg><select id="order" aria-label="排序"><option value="no">名单排序</option><option value="name">姓名排序</option><option value="week">本周积分</option><option value="lv">宠物等级</option><option value="badge">徽章数量</option><option value="hungry">最饿在前</option></select></label>
+  <input id="find" type="search" placeholder="找学生" aria-label="找学生">
+  <button id="b-rank" class="sq" aria-label="光荣榜" title="光荣榜"></button><button id="b-log" class="sq" aria-label="评价记录" title="评价记录"></button><button id="b-set" class="sq" aria-label="设置" title="设置"></button>
+</div></div>
 <main class="wrap">
-  <div id="bar" class="row">
-    <button id="b-multi" class="go" aria-pressed="false">批量加分</button><button id="b-adopt">一键随机领养</button>
-    <span class="sp"></span>
-    <input id="find" type="search" placeholder="找学生" aria-label="找学生">
-    <select id="order" aria-label="排序"><option value="no">按名单</option><option value="week">本周积分</option><option value="lv">宠物等级</option><option value="badge">徽章数量</option><option value="hungry">最饿的在前</option></select>
-  </div>
-  <div id="tabs"></div>
   <p id="wait" role="status">正在打开宠物园……</p>
   <section id="empty" hidden>
-    <div><h2>先请孩子们来领蛋</h2>
-      <p>每个孩子领养一只宠物。加分就是喂宠物：经验满了就升级，升一级得一枚徽章，徽章可以到小卖部换奖品。满级毕业后，还能再领养一只。</p>
-      <div id="family" class="tiles" style="grid-template-columns:repeat(4,1fr)"></div></div>
+    <div><h2>请孩子们来领养猫狗</h2>
+      <p>每个孩子领养一只小猫或小狗。加分就是喂宠物，它会从初生期一路长到成年。升一级得一枚徽章，可以到小卖部换奖品。</p>
+      <div id="family"></div></div>
     <form id="f-new">
       <label for="n-cls">班级（或家庭）名称</label><input id="n-cls" value="我的班级" maxlength="20">
       <label for="n-names" style="margin-top:12px">学生名单，一行一个，可以带学号，如“01 小明”</label>
@@ -213,6 +179,7 @@ summary{min-height:44px;cursor:pointer;padding-block:8px}
   </section>
   <div id="grid"></div>
 </main>
+<nav id="dock"><div class="wrap"><button id="b-multi"></button><button id="b-pick"></button><button id="b-time"></button><button id="b-adopt"></button><button id="b-lock"></button></div></nav>
 <div id="batch" hidden><div class="wrap row"><b id="b-count"></b><span class="sp"></span><button id="b-all">全选</button><button id="b-give" class="go">给他们加分</button><button id="b-cancel">取消</button></div></div>
 <dialog id="dlg" aria-label="宠物园窗口"></dialog>
 <div id="toast" role="status" hidden></div>
@@ -232,26 +199,17 @@ const device = {   // 只记在本机的小设置
   set(k, v) { try { localStorage.setItem('petpark-' + k, v); return true } catch { return false } }
 };
 
-/* ---------- 宠物、装扮、默认规则 ---------- */
-const KINDS = {   // art 表示借用哪种宠物的造型
-  cat: { name: '橘猫', c: '#ffa63d', d: '#e07f1a', b: '#fff1d6' }, dog: { name: '小狗', c: '#d99a62', d: '#8f5730', b: '#fff3e2' },
-  rabbit: { name: '白兔', c: '#fff6f4', d: '#ffb3bd', b: '#ffffff' }, panda: { name: '熊猫', c: '#ffffff', d: '#2f3437', b: '#ffffff' },
-  dragon: { name: '青龙', c: '#4fc4a4', d: '#238a74', b: '#fff0b8' }, penguin: { name: '企鹅', c: '#3b5b8c', d: '#27406a', b: '#ffffff' },
-  fox: { name: '狐狸', c: '#f26b3a', d: '#5a2e22', b: '#fff6ea' }, pig: { name: '小猪', c: '#ffafc0', d: '#ec7a95', b: '#ffd6de' },
-  bluecat: { art: 'cat', name: '蓝猫', c: '#8ea6c4', d: '#5b7396', b: '#f3f7fc' }, husky: { art: 'dog', name: '哈士奇', c: '#c3ccd8', d: '#525f73', b: '#ffffff' },
-  greyrabbit: { art: 'rabbit', name: '紫兔', c: '#c9b0ee', d: '#f7b6d2', b: '#f7f0ff' }, bear: { art: 'panda', name: '棕熊', c: '#b87a48', d: '#7d4b28', b: '#f6d9b0' },
-  firedragon: { art: 'dragon', name: '火龙', c: '#ef6650', d: '#a92f3d', b: '#ffe2a0' }, pinkpenguin: { art: 'penguin', name: '粉企鹅', c: '#f58fb0', d: '#cf5f86', b: '#ffffff' },
-  snowfox: { art: 'fox', name: '雪狐', c: '#dcecf8', d: '#6f93b5', b: '#ffffff' }, goldpig: { art: 'pig', name: '金猪', c: '#ffd257', d: '#ee9d2b', b: '#fff0b5' },
-  none: { art: 'dog', name: '待领养的蛋', c: '#cfd9c6', d: '#9fb096', b: '#fbfbf1' }
+/* ---------- 猫狗系列、默认规则 ---------- */
+const KINDS = {   // 图片在 pets/ 里，每张从左到右是 1～8 级
+  orange: ['橘猫', 1], bengal: ['豹猫', 1], ragdoll: ['布偶猫', 1], british: ['蓝猫', 1], siamese: ['暹罗猫', 1], tuxedo: ['奶牛猫', 1],
+  shepherd: ['德牧', 0], husky: ['哈士奇', 0], samoyed: ['萨摩耶', 0], corgi: ['柯基', 0], golden: ['金毛', 0], shiba: ['柴犬', 0]
 };
-const PETS = Object.keys(KINDS).filter(k => k != 'none');
-const STAGES = ['宠物蛋', '破壳', '幼崽', '少年', '小勇士', '成年', '闪耀', '传说'], MAX = 8;
-const WEAR = {   // 价格是徽章数
-  bow: ['蝴蝶结', 1, 'neck'], scarf: ['围巾', 1, 'neck'], glass: ['墨镜', 2, 'face'],
-  straw: ['草帽', 2, 'head'], party: ['派对帽', 2, 'head'], crown: ['皇冠', 4, 'head']
-};
+const PETS = Object.keys(KINDS), nameOf = k => KINDS[k]?.[0] || '待领养';
+const LEGACY = { cat: 'orange', dog: 'golden', rabbit: 'ragdoll', panda: 'tuxedo', dragon: 'bengal', penguin: 'husky', fox: 'shiba', pig: 'corgi', bluecat: 'british', greyrabbit: 'samoyed', bear: 'shepherd', firedragon: 'orange', pinkpenguin: 'siamese', snowfox: 'samoyed', goldpig: 'golden' };
+const STAGES = ['初生期', '幼年期', '成长期I', '成长期II', '成熟期I', '成熟期II', '成年期', '巅峰期'], MAX = 8;
+const OLD_WEAR = { bow: 1, scarf: 1, glass: 2, straw: 2, party: 2, crown: 4 };   // 旧版装扮的徽章价，用来退还
 const DEFAULTS = {
-  v: 2, pin: '', mult: 1, mood: true, steps: [5, 15, 30, 50, 75, 105, 140],   // 升到 2～8 级各需要的经验
+  v: 3, pin: '', mult: 1, mood: true, days: 8, steps: [10, 20, 30, 40, 50, 60, 70],   // 升到 2～8 级各需要的经验
   rules: [
     ['按时交作业', 1, '学习'], ['作业全对', 2, '学习'], ['书写工整', 1, '学习'], ['积极发言', 1, '学习'], ['认真听讲', 1, '学习'], ['背诵过关', 2, '学习'], ['考试进步', 3, '学习'], ['考试满分', 5, '学习'], ['没交作业', -1, '学习'], ['作业马虎', -1, '学习'],
     ['课前准备好', 1, '纪律'], ['坐姿端正', 1, '纪律'], ['排队整齐', 1, '纪律'], ['按时到校', 1, '纪律'], ['上课走神', -1, '纪律'], ['随意讲话', -1, '纪律'], ['迟到', -1, '纪律'], ['追逐打闹', -2, '纪律'],
@@ -260,96 +218,10 @@ const DEFAULTS = {
   goods: [['小贴纸', 1, -1], ['铅笔一支', 2, 20], ['选一次座位', 3, -1], ['免一次抄写', 4, -1], ['当一天小班长', 5, -1], ['神秘礼物', 7, 5]]
 };
 
-/* ---------- 画宠物（200×200） ---------- */
-const WEAR_ART = {
-  bow: '<path d="M100 136l-24-12v24zM100 136l24-12v24z" fill="#e8482f"/><circle cx="100" cy="136" r="7" fill="#b02a1c"/>',
-  scarf: '<path d="M62 124q38 20 76 0l2 13q-40 20-80 0z" fill="#2f8fd8"/><path d="M118 136l17-4 5 32-17 3z" fill="#1f6fae"/>',
-  glass: '<path d="M60 82h34v10a17 15 0 0 1-34 0zM106 82h34v10a17 15 0 0 1-34 0zM92 82h16v5H92z" fill="#20242a"/><path d="M66 86h10l-6 10zM112 86h10l-6 10z" fill="#7e8b99"/>',
-  straw: '<ellipse cx="100" cy="48" rx="56" ry="11" fill="#d9a53c"/><path d="M68 47q2-34 32-34t32 34q-32 9-64 0z" fill="#f2c65c"/><path d="M67 40q33 9 66 0v8q-33 9-66 0z" fill="#e8482f"/>',
-  party: '<path d="M100 0l27 48q-27 9-54 0z" fill="#7a4fd0"/><path d="M89 20l24 6 7 11-37-8zM77 41l31 9-22 0-13-2z" fill="#ffd338"/><circle cx="100" cy="4" r="8" fill="#ff7f9c"/>',
-  crown: '<path d="M66 50l-6-34 22 15 18-25 18 25 22-15-6 34q-34 8-68 0z" fill="url(#p-gold)"/><path d="M66 42q34 8 68 0v8q-34 8-68 0z" fill="#e39a0c"/><circle cx="100" cy="35" r="5" fill="#e8482f"/>'
-};
-const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, 0)).join('');
-// 渐变和场景只定义一次，所有卡片共用
-const tuft = (x, y, c) => `<path d="M${x} ${y}q-1-6-5-8M${x + 3} ${y}q0-7 1-11M${x + 6} ${y}q1-5 5-7" stroke="${c}" stroke-width="2" stroke-linecap="round" fill="none"/>`;
-const SCENES = {
-  cat: ['#ffe9b8', '#ffd58a', `<path d="M0 0h200v150H0z" fill="url(#sk-cat)"/><g fill="#f6bd6a" opacity=".35"><path d="M20 0h12v110H20zM60 0h12v110H60zM128 0h12v110h-12zM168 0h12v110h-12z"/></g><rect x="22" y="14" width="56" height="60" rx="28" fill="#fff8e6"/><rect x="28" y="20" width="44" height="48" rx="22" fill="#8fd6f0"/><path d="M28 56q20-14 44 2-6 11-22 10-18 0-22-12z" fill="#8bcf6c"/><path d="M48 18h4v52h-4z" fill="#fff8e6"/><path d="M144 58h40v6h-40z" fill="#b8763f"/><path d="M150 40h7v18h-7zM158 44h8v14h-8z" fill="#ef6a4c"/><path d="M168 38h7v20h-7z" fill="#4aa3a0"/><path d="M0 108h200v42H0z" fill="#d99a5b"/><path d="M0 108h200v5H0z" fill="#fff3da"/><ellipse cx="100" cy="136" rx="72" ry="13" fill="#ef7b62"/><ellipse cx="100" cy="135" rx="58" ry="9" fill="#ffd9b0"/>`],
-  dog: ['#7fd0f2', '#def6f7', `<path d="M0 0h200v150H0z" fill="url(#sk-dog)"/><path d="M20 34a9 9 0 0 1 3-18 14 14 0 0 1 26-4 11 11 0 0 1 16 22z" fill="#fff" opacity=".9"/><path d="M0 100q60-28 110-8t90-6v64H0z" fill="#a5dc8c"/><path d="M130 62h48v50h-48z" fill="#e8745a"/><path d="M122 66l32-28 32 28-5 6-27-23-27 23z" fill="#a8432f"/><path d="M142 112V88a12 12 0 0 1 24 0v24z" fill="#5b2a20"/><path d="M0 118q90-16 200-4v36H0z" fill="#7fc763"/>${tuft(18, 134, '#4f9c43')}${tuft(172, 138, '#4f9c43')}<path d="M24 122a5 5 0 1 1 5-6h12a5 5 0 1 1 0 6H29a5 5 0 0 1-5 0z" fill="#fff8e6"/>`],
-  rabbit: ['#ffb6c4', '#ffeed8', `<path d="M0 0h200v150H0z" fill="url(#sk-rabbit)"/><circle cx="154" cy="36" r="17" fill="#fff6da"/><path d="M0 96q50-34 106-10t94-14v78H0z" fill="#ffd0b8"/><path d="M0 112q80-22 200-4v42H0z" fill="#93d077"/><g fill="#ff7f6a"><path d="M22 112q-9-6-6-17l6 5 6-7 6 7 6-5q2 12-7 17z" /><path d="M170 116q-8-5-5-15l5 5 5-6 5 6 5-5q2 10-6 15z"/></g><path d="M27 111v22M175 115v20" stroke="#4f9c43" stroke-width="3"/><path d="M48 130l5-16h6l5 16q-8 12-16 0z" fill="#ff9a3c"/><path d="M53 114q-4-9-1-11 4 2 4 11 0-10 5-10 2 4-3 10z" fill="#4f9c43"/>${tuft(140, 138, '#4f9c43')}`],
-  panda: ['#cdeeb0', '#f3fbd9', `<path d="M0 0h200v150H0z" fill="url(#sk-panda)"/><g fill="#b5dd92"><path d="M46 0h9v120h-9zM142 0h9v120h-9z"/></g><g fill="#6fb758"><path d="M16 0h13v125H16zM170 0h13v125h-13z"/></g><g fill="#4d9444"><path d="M15 30h15v4H15zM15 70h15v4H15zM169 46h15v4h-15zM169 88h15v4h-15z"/><path d="M29 32q20-16 32-6-14 12-32 6zM29 72q16 4 24 18-18 2-24-18zM170 48q-18-16-32-6 14 14 32 6zM170 90q-16 2-22 18 18 0 22-18z"/></g><path d="M0 116q100-18 200 0v34H0z" fill="#8bcf6c"/><path d="M30 130a14 10 0 0 1 28 0z" fill="#b9c2b4"/>${tuft(150, 136, '#4d9444')}`],
-  dragon: ['#ff9f6b', '#ffe6a3', `<path d="M0 0h200v150H0z" fill="url(#sk-dragon)"/><circle cx="60" cy="50" r="20" fill="#fff2c0"/><path d="M0 104l36-44 26 26 36-54 40 50 24-24 38 42v50H0z" fill="#d9715f"/><path d="M98 32l14 18-8 4-6-5-7 6-6-3z" fill="#fff0dc"/><path d="M150 56h10v-8h6v8h6v-8h6v8h10v50h-38z" fill="#8a4a63"/><path d="M165 106V90a5 5 0 0 1 10 0v16z" fill="#ffd97a"/><path d="M0 114q100-16 200 0v36H0z" fill="#b5604f"/><path d="M14 132l9-14 9 14-9 8zM34 136l6-9 6 9-6 5z" fill="#6fd8d0"/><path d="M166 138l7-11 7 11-7 6z" fill="#ffd23e"/>`],
-  penguin: ['#4c7fc4', '#c9f1f2', `<path d="M0 0h200v150H0z" fill="url(#sk-penguin)"/><path d="M0 34q50-26 100-6t100-14v18q-50 22-100 10T0 58z" fill="#a8f0cf" opacity=".5"/><g fill="#fff"><circle cx="30" cy="22" r="2"/><circle cx="84" cy="12" r="1.600"/><circle cx="160" cy="46" r="2"/><circle cx="126" cy="18" r="1.500"/></g><path d="M0 112l24-38 18 14 16-26 30 50zM128 112l24-46 16 20 12-14 20 40z" fill="#e9fbff"/><path d="M24 74l18 14-8 24H0zM152 66l16 20-8 26h-32z" fill="#b5e3f0"/><path d="M0 110h200v40H0z" fill="#7cc4e2"/><path d="M20 122q80-16 160 0 14 10-4 18-76 14-154 0-16-8-2-18z" fill="#f7feff"/>`],
-  fox: ['#ffd79a', '#fff3d2', `<path d="M0 0h200v150H0z" fill="url(#sk-fox)"/><g fill="#f0b56a"><circle cx="60" cy="50" r="26"/><circle cx="142" cy="46" r="28"/><path d="M57 60h6v56h-6zM139 60h6v56h-6z"/></g><path d="M17 50h11v74H17zM172 54h11v70h-11z" fill="#8f5a37"/><g fill="#e8733a"><circle cx="22" cy="34" r="30"/><circle cx="178" cy="36" r="32"/></g><g fill="#f7974d"><circle cx="14" cy="24" r="17"/><circle cx="170" cy="24" r="18"/></g><path d="M0 116q100-16 200 0v34H0z" fill="#d9a04e"/><path d="M42 134h7v-9h-7z" fill="#fff3da"/><path d="M33 126q2-13 13-13t13 13z" fill="#d63f33"/><circle cx="42" cy="120" r="2" fill="#fff"/><circle cx="51" cy="121" r="2" fill="#fff"/><path d="M150 138q8-10 16 0-8 6-16 0zM84 142q6-8 12 0-6 5-12 0z" fill="#e8733a"/>`],
-  pig: ['#9fe0f0', '#f2fadb', `<path d="M0 0h200v150H0z" fill="url(#sk-pig)"/><path d="M126 32a9 9 0 0 1 3-18 14 14 0 0 1 26-4 11 11 0 0 1 16 22z" fill="#fff" opacity=".9"/><path d="M0 98q70-22 200-4v56H0z" fill="#c4e38a"/><path d="M14 62l24-20 24 20v48H14z" fill="#e05a4a"/><path d="M8 64l30-26 30 26-4 6-26-22-26 22z" fill="#fff3da"/><path d="M28 80h20v30H28zM30 82l16 26M46 82l-16 26" stroke="#fff3da" stroke-width="3" fill="none"/><path d="M140 104V84l5-6 5 6v20zM160 104V84l5-6 5 6v20zM180 104V84l5-6 5 6v20zM134 88h66v5h-66z" fill="#fff8e6"/><path d="M0 114q100-14 200 0v36H0z" fill="#94cf6a"/><path d="M148 122q18-10 34 0v14h-34z" fill="#f0c04f"/><path d="M150 127h30M149 132h32" stroke="#c98f24" stroke-width="2"/>${tuft(28, 138, '#4f9c43')}`]
-};
-$('defs').innerHTML = `<radialGradient id="p-eye" cx=".5" cy=".85" r=".8"><stop stop-color="#8a5a44"/><stop offset=".6" stop-color="#2a1a22"/></radialGradient><radialGradient id="p-blush"><stop stop-color="#ff6f7d" stop-opacity=".75"/><stop offset="1" stop-color="#ff6f7d" stop-opacity="0"/></radialGradient>
-  <linearGradient id="p-gold" x2="0" y2="1"><stop stop-color="#fff0a0"/><stop offset=".5" stop-color="#ffcb30"/><stop offset="1" stop-color="#ee9a10"/></linearGradient><linearGradient id="p-wing" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cfe6f5"/></linearGradient>`
-  + Object.entries(KINDS).map(([id, k]) => `<radialGradient id="c-${id}" cx=".36" cy=".24" r=".85"><stop stop-color="${mix(k.c, '#ffffff', .42)}"/><stop offset=".5" stop-color="${k.c}"/><stop offset="1" stop-color="${mix(k.c, /panda|rabbit|snow|none/.test(id) ? '#8a7fb0' : '#7a2348', /panda|rabbit|snow|none/.test(id) ? .3 : .24)}"/></radialGradient>
-    <radialGradient id="d-${id}" cx=".36" cy=".2" r=".9"><stop stop-color="${mix(k.d, '#ffffff', .28)}"/><stop offset="1" stop-color="${mix(k.d, '#2a1030', .12)}"/></radialGradient><radialGradient id="b-${id}" cx=".4" cy=".3" r=".8"><stop stop-color="${mix(k.b, '#ffffff', .6)}"/><stop offset="1" stop-color="${mix(k.b, k.c, .28)}"/></radialGradient>
-    ${!SCENES[id] ? '' : `<linearGradient id="sk-${id}" x2="0" y2="1"><stop stop-color="${SCENES[id][0]}"/><stop offset=".8" stop-color="${SCENES[id][1]}"/></linearGradient><g id="s-${id}">${SCENES[id][2]}</g>`}`).join('');
-const artOf = id => KINDS[id]?.art || id;
-const scene = id => `<svg class="scene" viewBox="0 0 200 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#s-${artOf(KINDS[id] ? id : 'none')}"/></svg>`;
-
-function petSvg(id, lv, mood = 2, wear = {}, label = '') {
-  if (!KINDS[id]) id = 'none';
-  const k = KINDS[id], kind = artOf(id), c = `url(#c-${id})`, d = `url(#d-${id})`, b = `url(#b-${id})`;
-  const open = `<svg viewBox="0 0 200 200" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>`;
-  if (lv < 2) { const p = id == 'panda' || id == 'rabbit' || id == 'snowfox' ? d : c; return open + `<ellipse cx="100" cy="186" rx="66" ry="9" fill="#1d3322" opacity=".22"/>
-    <path d="M36 158q64 22 128 0l-8 24q-56 14-112 0z" fill="#b9803c"/>
-    <path d="M100 38C134 38 152 88 152 124a52 50 0 0 1-104 0C48 88 66 38 100 38Z" fill="${b}"/>
-    <path d="M51 100l16 14 17-14 16 14 16-14 17 14 16-14q3 12 3 22l-1 9-18-14-17 14-16-14-16 14-17-14-18 14-1-9q0-10 3-22z" fill="${p}"/>
-    <circle cx="86" cy="70" r="8" fill="${d}"/><circle cx="116" cy="80" r="5.500" fill="${d}"/><circle cx="106" cy="56" r="3.500" fill="${d}"/><circle cx="78" cy="148" r="6" fill="${d}"/><circle cx="118" cy="148" r="8" fill="${d}"/>
-    <path d="M136 70C154 108 158 142 126 164 112 172 92 174 78 168 126 164 142 122 136 70Z" fill="#4a1650" opacity=".13"/>
-    <path d="M70 72q7-17 17-21" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="65" cy="87" r="3.500" fill="#fff"/>
-    <path d="M30 156q12 14 70 14t70-14q4 14-10 26-60 12-120 0-14-12-10-26z" fill="#e0aa55"/>
-    <path d="M34 164q30 14 62 11M44 178q40 4 74-6M104 180q34 0 58-14M28 158l-10-7M172 158l11-8M58 170l-12 13M140 174l12 9" stroke="#a86f2c" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M50 165q34 12 66 8M120 170q22-2 40-10" stroke="#ffdf9a" stroke-width="3" stroke-linecap="round" fill="none"/></svg>` }
-  const tail = `stroke="${mix(k.c, '#7a2348', .1)}" stroke-width="14" stroke-linecap="round" fill="none"`;
-  const back = {
-    cat: `<path d="M136 162q40 2 32-38" ${tail}/><path d="M158 148l13 7M163 136l13 1" stroke="${k.d}" stroke-width="5"/><path d="M50 72Q44 40 52 18 74 26 92 42ZM150 72Q156 40 148 18 126 26 108 42Z" fill="${c}"/><path d="M58 54Q55 40 58 30 68 34 78 43ZM142 54Q145 40 142 30 132 34 122 43Z" fill="#ffc0ae"/>`,
-    dog: `<path d="M134 160q30-4 26-30" ${tail}/>`,
-    rabbit: `<circle cx="142" cy="160" r="14" fill="${b}"/><g transform="rotate(-10 76 34)"><ellipse cx="76" cy="32" rx="16" ry="37" fill="${c}"/><ellipse cx="76" cy="35" rx="8" ry="26" fill="${d}"/></g><g transform="rotate(10 124 34)"><ellipse cx="124" cy="32" rx="16" ry="37" fill="${c}"/><ellipse cx="124" cy="35" rx="8" ry="26" fill="${d}"/></g>`,
-    panda: `<circle cx="56" cy="47" r="19" fill="${d}"/><circle cx="144" cy="47" r="19" fill="${d}"/><circle cx="58" cy="49" r="9" fill="#5b6166"/><circle cx="142" cy="49" r="9" fill="#5b6166"/>`,
-    dragon: `<path d="M130 166q44 6 46-30l10-4-8-12-14 9 5 7q-6 16-34 12z" fill="${c}"/><path d="M160 122l18-12 6 20z" fill="${d}"/><path d="M68 50Q54 32 60 12q16 8 26 28zM132 50q14-18 8-38-16 8-26 28z" fill="url(#p-gold)"/><path d="M84 42q4-18 16-26 12 8 16 26z" fill="${d}"/>`,
-    penguin: `<path d="M92 42q-4-20 12-25-3 9 8 10-8 4-6 14z" fill="${d}"/>`,
-    fox: `<path d="M130 166q50 10 48-46-22 8-28 24-6 14-22 10z" fill="${c}"/><path d="M178 120q3 22-6 33-13-5-14-17 8-10 20-16z" fill="#fff8ee"/><path d="M46 76Q38 40 44 12 72 22 92 42ZM154 76Q162 40 156 12 128 22 108 42Z" fill="${c}"/><path d="M43 40Q42 24 44 12 58 17 68 25ZM157 40Q158 24 156 12 142 17 132 25Z" fill="${d}"/><path d="M53 56q-3-12 0-20 12 4 20 10zM147 56q3-12 0-20-12 4-20 10z" fill="#ffe0c4"/>`,
-    pig: `<path d="M136 154q18 2 15-10t-12 0 15 6" stroke="${k.d}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 68Q42 40 50 24 74 26 88 42ZM150 68Q158 40 150 24 126 26 112 42Z" fill="${d}"/>`
-  }[kind];
-  const limb = { panda: d, fox: d, penguin: d }[kind] || c, foot = kind == 'penguin' ? '#ffa726' : limb;
-  const pad = kind == 'penguin' ? '' : `<g fill="${kind == 'panda' || kind == 'fox' ? '#f7b7a8' : '#ff9d9d'}" opacity=".8"><ellipse cx="78" cy="179" rx="6" ry="4"/><circle cx="70" cy="173" r="2.200"/><circle cx="78" cy="171" r="2.200"/><circle cx="86" cy="173" r="2.200"/><ellipse cx="122" cy="179" rx="6" ry="4"/><circle cx="114" cy="173" r="2.200"/><circle cx="122" cy="171" r="2.200"/><circle cx="130" cy="173" r="2.200"/></g>`;
-  const body = `<ellipse cx="100" cy="146" rx="42" ry="36" fill="${c}"/><ellipse cx="100" cy="151" rx="28" ry="27" fill="${b}"/>${kind == 'dragon' ? '<path d="M77 146q23 7 46 0M75 157q25 7 50 0M81 168q19 5 38 0" stroke="#e0b868" stroke-width="2.500" fill="none"/>' : ''}
-    <ellipse cx="100" cy="128" rx="38" ry="11" fill="#4a1650" opacity=".16"/>
-    <ellipse cx="78" cy="176" rx="18" ry="11" fill="${foot}"/><ellipse cx="122" cy="176" rx="18" ry="11" fill="${foot}"/>${pad}
-    <ellipse cx="59" cy="143" rx="11" ry="20" transform="rotate(26 59 143)" fill="${limb}"/><ellipse cx="141" cy="143" rx="11" ry="20" transform="rotate(-26 141 143)" fill="${limb}"/>`;
-  const whisk = '<path d="M62 101l-20-4M62 108l-19 3M138 101l20-4M138 108l19 3" stroke="#6b3a2a" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>';
-  const mask = {
-    cat: `<path d="M95 38h10l-3 19q-2 3-4 0zM75 42l10-3 2 14q-3 3-5 0zM125 42l-10-3-2 14q3 3 5 0z" fill="${k.d}"/><ellipse cx="100" cy="110" rx="24" ry="15" fill="${b}"/>${whisk}`,
-    dog: `<path d="M106 38q46 4 48 40-6 26-30 26-24-22-18-66z" fill="${k.d}" opacity=".4"/><ellipse cx="100" cy="110" rx="27" ry="17" fill="${b}"/><path d="M64 44Q34 42 31 84q1 28 17 25 16-20 16-65zM136 44q30-2 33 40-1 28-17 25-16-20-16-65z" fill="${d}"/><path d="M45 66q-6 12-4 26" stroke="#fff" stroke-opacity=".3" stroke-width="4" stroke-linecap="round" fill="none"/>`,
-    panda: id != 'panda' ? `<ellipse cx="100" cy="110" rx="26" ry="17" fill="${b}"/>` : `<ellipse cx="75" cy="91" rx="17" ry="21" transform="rotate(26 75 91)" fill="${d}"/><ellipse cx="125" cy="91" rx="17" ry="21" transform="rotate(-26 125 91)" fill="${d}"/>`,
-    dragon: `<ellipse cx="100" cy="111" rx="33" ry="17" fill="${b}"/><g fill="${k.d}" opacity=".5"><circle cx="70" cy="59" r="4"/><circle cx="80" cy="52" r="3"/><circle cx="131" cy="59" r="4"/><circle cx="121" cy="52" r="3"/></g>`,
-    penguin: `<path d="M100 66q-10-16-28-12-20 6-18 34 4 38 46 40 42-2 46-40 2-28-18-34-18-4-28 12z" fill="${b}"/>`,
-    fox: `<path d="M46 92q30-2 54 16 24-18 54-16-6 40-54 41-48-1-54-41z" fill="${b}"/>${whisk}`
-  }[kind] || '';
-  const nose = kind == 'penguin' ? '<path d="M86 100q14-10 28 0-14 17-28 0z" fill="#ffa726"/><path d="M90 99q9-5 18-1" stroke="#ffe0a0" stroke-width="2.500" stroke-linecap="round" fill="none"/>'
-    : kind == 'pig' ? `<ellipse cx="100" cy="104" rx="20" ry="13" fill="${d}"/><ellipse cx="93" cy="104" rx="3.500" ry="5" fill="#8f3350"/><ellipse cx="107" cy="104" rx="3.500" ry="5" fill="#8f3350"/><path d="M86 97q12-6 24-2" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round" fill="none"/>`
-    : kind == 'dragon' ? '<circle cx="93" cy="102" r="2.500" fill="#238a74"/><circle cx="107" cy="102" r="2.500" fill="#238a74"/>'
-    : `<path d="M92 100q8-5 16 0-2 9-8 9t-8-9z" fill="${kind == 'rabbit' ? '#f0788c' : '#3b2424'}"/><ellipse cx="97" cy="101.500" rx="3" ry="1.500" fill="#fff" opacity=".7"/>`;
-  const my = kind == 'penguin' || kind == 'pig' ? 118 : 111;
-  const mouth = mood == 2 ? `<path d="M89 ${my}q11 17 22 0z" fill="#9c2a38" stroke="#5b1f25" stroke-width="2.500" stroke-linejoin="round"/><path d="M95 ${my + 6}q5-4 10 0-5 4-10 0z" fill="#ff8f94"/>`
-    : mood == 1 ? `<path d="M91 ${my}q9 8 18 0" stroke="#5b1f25" stroke-width="3.500" fill="none" stroke-linecap="round"/>`
-    : `<path d="M91 ${my + 7}q9-9 18 0" stroke="#5b1f25" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M143 86q9 13 0 17-9-4 0-17z" fill="#5fc0f2"/><path d="M140 97q0 3 3 3" stroke="#fff" stroke-width="2" fill="none"/>`;
-  const eye = (x, f) => `<ellipse cx="${x}" cy="89" rx="10.500" ry="${mood ? 12.5 : 10}" fill="${id == 'panda' ? '#fff' : 'url(#p-eye)'}"/>${id == 'panda' ? `<ellipse cx="${x}" cy="89.500" rx="9" ry="${mood ? 11 : 8.5}" fill="url(#p-eye)"/>` : ''}<circle cx="${x - 3}" cy="84" r="4.200" fill="#fff"/><circle cx="${x + 4}" cy="93.500" r="2" fill="#fff"/>${mood || id == 'panda' ? '' : `<path d="M${x - 9 * f} 76l${16 * f}-6" stroke="#5b2f25" stroke-width="3.500" stroke-linecap="round"/>`}`;
-  const cape = lv == 5 || lv > 6 ? `<path d="M68 124Q36 156 38 180q62 14 124 0 2-24-30-56z" fill="${lv == 8 ? '#8a5bd6' : '#e8503c'}"/><path d="M38 180q62 14 124 0l1-9q-63 14-126 0z" fill="#ffd76a"/>` : '';
-  const wings = lv < 6 ? '' : (f => `<path d="M66 144Q14 136 4 82q20 2 32 14-8-18-2-32 28 24 36 72zM134 144q52-8 62-62-20 2-32 14 8-18 2-32-28 24-36 72z" fill="${f}"/><path d="M62 138Q30 126 14 94M66 130Q48 112 40 82M138 138q32-12 48-44M134 130q18-18 26-48" stroke="${lv == 8 ? '#c97a08' : '#8fb4cc'}" stroke-opacity=".55" stroke-width="2.500" stroke-linecap="round" fill="none"/>`)(lv == 8 ? 'url(#p-gold)' : 'url(#p-wing)');
-  const star = (x, y, s) => `<path d="M${x} ${y - s}q${s * .15} ${s * .85} ${s} ${s}-${s * .85} ${s * .15}-${s} ${s}-${s * .15}-${s * .85}-${s}-${s} ${s * .85}-${s * .15} ${s}-${s}z" fill="#fff7c4"/>`;
-  const z = [0, 0, .74, .76, .88, .94, .98, 1, 1][lv], on = ['neck', 'face', 'head'].map(s => WEAR_ART[wear[s]] || '');
-  return open + `<ellipse cx="100" cy="185" rx="${56 * z}" ry="8" fill="#1d3322" opacity=".25"/>
-    <g transform="translate(${100 - 100 * z} ${187 - 187 * z}) scale(${z})">${cape}${wings}${back}${body}${on[0]}
-    <ellipse cx="100" cy="85" rx="56" ry="48" fill="${c}"/>${mask}
-    <path d="M154 74A56 48 0 0 1 110 132" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round" fill="none"/>
-    <path d="M58 64q7-14 21-19" stroke="#fff" opacity=".65" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="53" cy="75" r="3" fill="#fff" opacity=".65"/>
-    <ellipse cx="60" cy="108" rx="12" ry="8" fill="url(#p-blush)"/><ellipse cx="140" cy="108" rx="12" ry="8" fill="url(#p-blush)"/>
-    ${eye(77, 1)}${eye(123, -1)}${nose}${mouth}${on[1]}${on[2]}${lv == 2 && !on[2] ? `<path d="M64 48q4-30 36-32 32 2 36 32l-12-7-12 9-12-9-12 9-12-9z" fill="${b}" stroke="#4a1650" stroke-opacity=".12" stroke-width="2"/><circle cx="90" cy="30" r="4" fill="${d}"/><circle cx="112" cy="34" r="3" fill="${d}"/>` : ''}</g>${lv == 2 ? `<path d="M50 138l12 11 13-12 12 12 13-12 13 12 12-12 13 12 12-11q4 48-50 50-54-2-50-50z" fill="${b}"/><path d="M150 138q4 48-50 50-12 0-22-4 58-2 62-42z" fill="#4a1650" opacity=".13"/><circle cx="74" cy="164" r="6" fill="${d}"/><circle cx="120" cy="168" r="7" fill="${d}"/><circle cx="98" cy="160" r="4" fill="${d}"/>` : ''}${lv > 6 ? star(24, 44, 15) + star(178, 38, 12) + star(184, 168, 10) + star(14, 150, 8) : ''}</svg>`;
-}
+/* ---------- 宠物图片 ---------- */
+const BOX = `<svg class="box" viewBox="0 0 200 200" role="img" aria-label="待领养"><ellipse cx="100" cy="176" rx="76" ry="9" fill="#23344f" opacity=".16"/><path d="M38 84l62-20 62 20v72q0 6-6 8l-56 14-56-14q-6-2-6-8z" fill="#8f6239"/><path d="M38 84l62 20v74l-56-14q-6-2-6-8z" fill="url(#card1)"/><path d="M162 84l-62 20v74l56-14q6-2 6-8z" fill="#b27c46"/><path d="M38 84L18 108l60 20 22-24zM162 84l20 24-60 20-22-24z" fill="#ecc494"/><path d="M38 84l16-28 58 14-12 34z" fill="#d6a56e" opacity=".0"/><g fill="#fff4e0"><ellipse cx="68" cy="150" rx="9" ry="7"/><circle cx="57" cy="139" r="4"/><circle cx="66" cy="136" r="4"/><circle cx="76" cy="140" r="4"/></g><path d="M100 88q-26-17-18-32 8-11 18 1 10-12 18-1 8 15-18 32z" fill="#f2604b"/><path d="M88 58q-4 4-2 11" stroke="#ffc1b5" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
+const SIGN = `<svg class="box" viewBox="0 0 200 200" role="img" aria-label="宠物太饿，出门找饭去了"><ellipse cx="100" cy="168" rx="92" ry="15" fill="#a07a52" opacity=".45"/><path d="M118 66h13v98h-13z" fill="#7d5530"/><path d="M118 66h5v98h-5z" fill="#a4764a"/><g transform="rotate(-5 122 62)"><path d="M62 28l120-3 5 13-4 20 5 17-3 21-121 3-5-16 4-18-5-20z" fill="url(#wood)"/><path d="M61 51l125-2M61 74l126-2" stroke="#6b4524" stroke-width="2.500" opacity=".6"/><path d="M72 37h34M130 88h40M82 63h18" stroke="#e4bf8f" stroke-width="2" opacity=".7"/><circle cx="70" cy="34" r="2.500" fill="#4c3018"/><circle cx="178" cy="90" r="2.500" fill="#4c3018"/><g fill="#3d2410" font-size="20" font-weight="700" text-anchor="middle" font-family="KaiTi,STKaiti,'PingFang SC',sans-serif"><text x="123" y="58">肚子好饿</text><text x="123" y="84">出门找饭</text></g></g><path d="M12 136h72l-8 28q-28 8-56 0z" fill="url(#tin)"/><ellipse cx="48" cy="136" rx="36" ry="9" fill="#8d97a4"/><ellipse cx="48" cy="137" rx="29" ry="6" fill="#4c545f"/><path d="M22 146l4 15" stroke="#e9edf2" stroke-width="4" stroke-linecap="round" opacity=".7"/><g fill="#d9853b"><path d="M150 164q9-12 19-3-9 10-19 3z"/><path d="M92 172q7-9 15-2-7 8-15 2z"/><path d="M22 92q9-10 17-1-9 9-17 1z"/></g><path d="M174 122q8-9 15 0-7 8-15 0z" fill="#b8602a"/></svg>`;
+const petPic = (k, l, label = '') => KINDS[k] ? `<span class="pic" ${label ? `role="img" aria-label="${esc(label)}"` : ''} style="background-image:url(pets/${k}.webp);background-position:${(l - 1) / 7 * 100}% 0"></span>` : BOX;
 
 /* ---------- 小图标 ---------- */
 const ico = (p, v = 48) => `<svg viewBox="0 0 ${v} ${v}" aria-hidden="true">${p}</svg>`;
@@ -360,19 +232,18 @@ const UI = {
   time: line('<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/>'),
   log: line('<path d="M6 3h12v18H6zM9.500 8h5M9.500 12h5M9.500 16h3"/>'),
   pick: line('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/>'),
-  rank: line('<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4q0 5 4 5M17 6h3q0 5-4 5M12 15v4M8 20h8"/>'),
-  set: line('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'),
+  rank: line('<path d="M3 20v-7h6v7M9 20V6h6v14M15 20v-9h6v9M2 20h20M11.500 9.500L12.500 9v4"/>'),
+  set: line('<circle cx="12" cy="12" r="3.200"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.200 2.200M16.200 16.200l2.200 2.200M18.400 5.600l-2.200 2.200M7.800 16.200l-2.200 2.200"/>'),
+  give: line('<path d="M8 5H6v16h12V5h-2M9 3h6v4H9zM9.500 12h5M9.500 16h5"/>'),
+  hist: line('<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4.500l3 1.500"/>'),
+  pen: line('<path d="M5 19l1-4L16 5l3 3L9 18z"/>'),
+  multi: line('<path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7"/>'),
+  paw: line('<path d="M12 12c3 0 5 3 5 5 0 3-3 2-5 2s-5 1-5-2c0-2 2-5 5-5zM5 11v.01M9 6v.01M15 6v.01M19 11v.01"/>'),
   lock: line('<rect x="5" y="11" width="14" height="9" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
   open: line('<rect x="5" y="11" width="14" height="9" rx="3"/><path d="M8 11V8a4 4 0 0 1 7.500-2"/>'),
   close: line('<path d="M6 6l12 12M18 6L6 18"/>')
 };
-const FOOD_ART = [
-  '<circle cx="24" cy="26" r="18" fill="#b8763a"/><circle cx="24" cy="24" r="18" fill="#e6a85c"/><path d="M12 18q4-8 12-8" stroke="#ffdca6" stroke-width="3" stroke-linecap="round" fill="none"/><g fill="#6b3a20"><circle cx="18" cy="21" r="3"/><circle cx="29" cy="17" r="2.500"/><circle cx="32" cy="28" r="3"/><circle cx="21" cy="32" r="2.500"/></g>',
-  '<path d="M24 14q-14-7-17 8 0 18 12 21 5-2 5-2t5 2q12-3 12-21-3-15-17-8z" fill="#e2432f"/><path d="M36 14q7 12-4 26 12-6 9-20-1-5-5-6z" fill="#8a1230" opacity=".25"/><path d="M13 20q2-5 6-5" stroke="#ffb3a0" stroke-width="3.500" stroke-linecap="round" fill="none"/><path d="M24 15q0-7 4-10" stroke="#7a4a22" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M27 9q8-7 13 0-7 5-13 0z" fill="#63b04c"/>',
-  '<path d="M14 16l5-9h11l5 9v27H14z" fill="#fff"/><path d="M29 7h1l5 9v27h-7V16z" fill="#c5dcec"/><path d="M14 16l5-9h11l5 9z" fill="#4aa8e0"/><path d="M14 27q5-4 10 0t11 0v12H14z" fill="#8fd0f2"/><path d="M18 5h13v4H18z" fill="#2f83bd"/>',
-  '<path d="M9 23a15 13 0 0 1 30 0z" fill="#fffaf0"/><path d="M27 12q10 2 10 11h-7q1-7-3-11z" fill="#d8cdb8" opacity=".6"/><path d="M12 19q5-8 11-3l-3 7h-7z" fill="#e2703c"/><path d="M26 20q4-7 10-1l-2 4h-7z" fill="#63b04c"/><circle cx="25" cy="15" r="5" fill="#ffd23e"/><path d="M5 23h38q-2 18-14 19H19Q7 41 5 23z" fill="#d9483a"/><path d="M34 23h9q-2 18-14 19h-3q8-6 8-19z" fill="#8a1230" opacity=".25"/><path d="M8 28q16 5 32 0" stroke="#ffe0b0" stroke-width="2.500" fill="none"/>',
-  '<ellipse cx="24" cy="42" rx="21" ry="4" fill="#cfe0e8"/><path d="M7 25h34v15q-17 5-34 0z" fill="#ffd9a6"/><path d="M7 32q17 5 34 0v4q-17 5-34 0z" fill="#ef6a7c"/><path d="M7 25q0-6 17-6t17 6v3q-3 5-6 0-3 5-6 0-3 6-6 0-3 5-6 0-3 5-5 0-3 4-5 0z" fill="#fff6f4"/><path d="M22 9h4v12h-4z" fill="#5db6e6"/><path d="M24 1q5 5 0 8-5-3 0-8z" fill="#ffb01f"/><circle cx="14" cy="22" r="2.500" fill="#e2432f"/><circle cx="34" cy="22" r="2.500" fill="#e2432f"/>'
-].map(p => ico(p));
+const MEAT = '<svg class="i" viewBox="0 0 48 48" aria-hidden="true"><path d="M19 29L9 39" stroke="#dcbf98" stroke-width="7" stroke-linecap="round"/><circle cx="6.500" cy="38" r="4.500" fill="#ecd3b0"/><circle cx="11" cy="42.500" r="4.500" fill="#dcbf98"/><path d="M16 32C8 20 20 4 34 4c10 0 13 9 9 18-5 12-18 18-27 10z" fill="url(#meat)"/><path d="M20 20q3-9 13-11" stroke="#ffd2c0" stroke-width="4" stroke-linecap="round" fill="none"/></svg>';
 const giftArt = i => { const [a, b] = [['#ef6a4c', '#ffd23e'], ['#4aa8e0', '#fff3da'], ['#63b04c', '#ffd23e'], ['#f58fa6', '#fff3da']][i % 4]; return ico(`<path d="M24 14Q12 2 9 9t15 6Q36 2 39 9t-15 6z" fill="none" stroke="${b}" stroke-width="4"/><path d="M8 24h32v19H8z" fill="${a}"/><path d="M5 15h38v10H5z" fill="${a}"/><path d="M5 25h38v3H5zM36 28h4v15h-4z" fill="#30103a" opacity=".18"/><path d="M20 15h8v28h-8z" fill="${b}"/>`) };
 
 /* ---------- 规则 ---------- */
@@ -382,22 +253,23 @@ const barOf = (x, l = levelOf(x)) => l == MAX ? 100 : (x - need(l)) / (need(l + 
 // 每升一级得一枚徽章。由等级推算，所以撤回加分时徽章会跟着退回
 const earned = s => s.grads.length * (MAX - 1) + levelOf(s.exp) - 1;
 const badges = s => Math.max(0, earned(s) - s.spent);
-const fullNow = s => clamp(Math.round(s.full - (Date.now() - s.fullAt) / DAY * 12), 0, 100);
+const fullNow = s => clamp(Math.round(s.full - (Date.now() - s.fullAt) / DAY * 100 / cfg.days), 0, 100);
 const moodOf = s => { const f = fullNow(s); return !cfg.mood || f > 55 ? 2 : f > 25 ? 1 : 0 };
 const monday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return +d };
 const weekOf = s => { const m = monday(); return s.log.reduce((a, e) => a + (e.k == 'award' && e.t >= m ? e.p : 0), 0) };
-const petOf = (s, l = levelOf(s.exp)) => petSvg(s.kind, l, moodOf(s), s.wear, `${s.name}的${KINDS[s.kind].name}`);
+const gone = s => cfg.mood && s.kind != 'none' && fullNow(s) <= 0;   // 太久没得分，出门找饭；一加分就回来
+const petOf = (s, l = levelOf(s.exp)) => gone(s) ? SIGN : petPic(s.kind, l, `${s.name}的${nameOf(s.kind)}`);
 
 // 数据库里的字段都当作不可信，统一整理一遍；没有 v 的是旧版数据，顺便转换
 function tidy(id, r = {}) {
-  const old = !(num(r.v) >= 2), wear = {}, own = (Array.isArray(r.own) ? r.own : []).filter(w => Object.hasOwn(WEAR, w));
-  for (const w of Object.values(r.wear || {})) if (own.includes(w)) wear[WEAR[w][2]] = w;
-  const grads = (Array.isArray(r.grads) ? r.grads : []).filter(k => PETS.includes(k));
+  const old = !(num(r.v) >= 2), pre = !(num(r.v) >= 3), kind = k => PETS.includes(k) ? k : Object.hasOwn(LEGACY, k) ? LEGACY[k] : '';
+  const refund = pre && !old && Array.isArray(r.own) ? r.own.reduce((a, w) => a + num(OLD_WEAR[w]), 0) : 0;   // 装扮下架，退还徽章
+  const grads = (Array.isArray(r.grads) ? r.grads : []).map(kind).filter(Boolean);
   return {
-    v: 2, id, name: String(r.name || '同学').slice(0, 20), code: String(r.code ?? '').slice(0, 6), cls: String(r.cls || '我的班级').slice(0, 20), no: num(r.no),
-    kind: PETS.includes(r.kind) ? r.kind : 'none', total: num(r.total), exp: Math.max(0, num(r.exp) + (old ? Math.max(0, num(r.coins)) : 0)), spent: Math.max(0, num(r.spent)),
-    full: num(r.full, 80), fullAt: num(r.fullAt, Date.now()), own, wear, grads,
-    log: (Array.isArray(r.log) ? r.log : []).slice(0, 200).map(e => ({ id: String(e.id), t: num(e.t), k: old && e.k != 'award' ? 'old' : String(e.k), n: String(e.n), p: num(e.p), x: old ? (e.k == 'award' && !grads.length ? num(e.p) : 0) : num(e.x), b: num(e.b), f: num(e.f), w: old ? '' : String(e.w || '') }))
+    v: 3, id, name: String(r.name || '同学').slice(0, 20), code: String(r.code ?? '').slice(0, 6), cls: String(r.cls || '我的班级').slice(0, 20), grp: String(r.grp || '').slice(0, 10), no: num(r.no),
+    kind: kind(r.kind) || 'none', total: num(r.total), exp: Math.max(0, num(r.exp) + (old ? Math.max(0, num(r.coins)) : 0)), spent: Math.max(0, num(r.spent) - refund),
+    full: num(r.full, 80), fullAt: num(r.fullAt, Date.now()), grads,
+    log: (Array.isArray(r.log) ? r.log : []).slice(0, 200).map(e => ({ id: String(e.id), t: num(e.t), k: old && e.k != 'award' || e.k == 'wear' ? 'old' : String(e.k), n: String(e.n), p: num(e.p), x: old ? (e.k == 'award' && !grads.length ? num(e.p) : 0) : num(e.x), b: num(e.b), f: num(e.f), w: old ? '' : String(e.w || '') }))
   };
 }
 const rows = a => (Array.isArray(a) ? a : []).filter(Array.isArray);
@@ -406,8 +278,8 @@ const good = r => [String(r[0]).slice(0, 20), clamp(Math.round(num(r[1], 1)), 1,
 function tidyCfg(r) {
   if (!r) return structuredClone(DEFAULTS);
   const st = rows([r.steps])[0]?.map(n => Math.round(num(n))) || [];
-  const out = { ...structuredClone(DEFAULTS), pin: String(r.pin || ''), steps: st.length == MAX - 1 && st.every((n, i) => n > (st[i - 1] || 0)) ? st : [...DEFAULTS.steps] };
-  if (num(r.v) >= 2) return { ...out, mult: clamp(num(r.mult, 1), .5, 10), mood: r.mood !== false, rules: rows(r.rules).map(rule), goods: rows(r.goods).map(good) };
+  const out = { ...structuredClone(DEFAULTS), pin: String(r.pin || ''), steps: st.length == MAX - 1 && st.join() != '5,15,30,50,75,105,140' && st.every((n, i) => n > (st[i - 1] || 0)) ? st : [...DEFAULTS.steps] };
+  if (num(r.v) >= 2) return { ...out, mult: clamp(num(r.mult, 1), .5, 10), mood: r.mood !== false, days: clamp(Math.round(num(r.days, 8)), 2, 60), rules: rows(r.rules).map(rule), goods: rows(r.goods).map(good) };
   // 旧版设置：保留自己加过的项目；积分标价按 10 分折合 1 枚徽章
   const oldGifts = ['小贴纸', '选一次座位', '免一次抄写', '当一天小班长'];
   out.rules.push(...rows(r.rules).map(rule).filter(x => !out.rules.some(y => y[0] == x[0])));
@@ -511,13 +383,14 @@ function undo(id, eid) {
   if (!e || e.k == 'old') return;
   s.exp = Math.max(0, s.exp - e.x); s.total -= e.p; s.spent = Math.max(0, s.spent - e.b);
   s.full = clamp(fullNow(s) - e.f, 0, 100); s.fullAt = Date.now();
-  if (e.k == 'wear') { s.own = s.own.filter(w => w != e.w); for (const k in s.wear) if (s.wear[k] == e.w) delete s.wear[k] }
   if (e.k == 'good') { const g = cfg.goods.find(g => g[0] == e.w); if (g && g[2] >= 0) { g[2]++; saveCfg() } }
   s.log = s.log.filter(x => x != e); save(s); cheer = ''; refresh();
 }
-const lvText = (s, l) => l == 2 ? `破壳啦！是${KINDS[s.kind].name}` : l == MAX ? '满级啦，可以毕业了！' : `升到 ${l} 级，变成${STAGES[l - 1]}！`;
+const lvText = (s, l) => l == MAX ? '满级啦，可以毕业了！' : `升到 ${l} 级，变成${STAGES[l - 1]}！`;
 function award(ids, n, p, from) {
+  let back = false;
   const ups = [], done = ids.map(id => kids.get(id)).filter(Boolean).map(s => {
+    if (gone(s) && p > 0) back = true;
     const a = levelOf(s.exp), e = change(s, 'award', n, { p }), b = levelOf(s.exp);
     if (b > a) ups.push(s.id);
     return [s.id, e.id, a, b];
@@ -525,10 +398,10 @@ function award(ids, n, p, from) {
   if (!done.length) return;
   const one = done.length == 1 && kids.get(done[0][0]);
   sing(ups.length ? [523, 659, 784, 1047] : p > 0 ? [660, 880] : [330, 260]);
-  if (one) cheer = ups.length ? lvText(one, done[0][3]) : p > 0 ? `${n}，真棒！` : '下次要加油哦';
+  if (one) cheer = ups.length ? lvText(one, done[0][3]) : back ? '有饭吃，我回来啦！' : p > 0 ? `${n}，真棒！` : '下次要加油哦';
   refresh();
   if (view?.name == 'kid' && p > 0) {
-    toss(FOOD_ART[p > 4 ? 4 : p - 1], from);
+    toss(MEAT.replace('class="i"', ''), from);
     setTimeout(() => { dlg.querySelector('.stage .big')?.classList.add('pop'); burst(ups.length ? 22 : 6) }, calm ? 0 : 430);
   } else if (ups.length) openView({ name: 'ups', ids: ups, still: true });
   toast(`${one ? one.name : done.length + ' 人'}：${n} ${p > 0 ? '+' : ''}${p} 分`, () => { done.forEach(d => undo(d[0], d[1])); if (view?.name == 'ups') dlg.close() });
@@ -562,25 +435,25 @@ function names(text) {
 }
 function enrol(text, cls) {
   let no = Math.max(0, ...[...kids.values()].map(s => s.no));
-  return names(text).map(([name, code]) => { const s = tidy(newId(), { v: 2, name, code, cls: cls.trim() || '我的班级', no: ++no }); save(s); return s });
+  return names(text).map(([name, code]) => { const s = tidy(newId(), { v: 3, name, code, cls: cls.trim() || '我的班级', no: ++no }); save(s); return s });
 }
 function demo() {
-  const x = [146, 110, 80, 55, 33, 18, 7, 2, 0], wk = [6, 9, 7, 5, 4, 3, 4, 2, 0], pet = ['cat', 'dog', 'greyrabbit', 'panda', 'firedragon', 'penguin', 'snowfox', 'pig', 'none'];
-  const w = ['crown', 'scarf', 'glass', '', 'bow'];
-  enrol('01小明,02小红,03小刚,04小丽,05小华,06小雨,07小杰,08小美,09小宇', '示例班级').forEach((s, i) => {
-    s.kind = pet[i]; s.exp = s.total = x[i]; s.full = [95, 88, 70, 45, 82, 18, 80, 80, 80][i];
-    if (w[i]) { s.own = [w[i]]; s.wear[WEAR[w[i]][2]] = w[i]; s.spent = WEAR[w[i]][1] }
+  const x = [70, 63, 52, 43, 33, 21, 14, 6, 26, 13, 47, 0], wk = [6, 9, 7, 5, 4, 3, 4, 2, 0, 3, 5, 0], pet = ['orange', 'husky', 'bengal', 'shepherd', 'corgi', 'ragdoll', 'samoyed', 'golden', 'shiba', 'british', 'siamese', 'none'];
+  enrol('01小明,02小红,03小刚,04小丽,05小华,06小雨,07小杰,08小美,09小宇,10小雪,11小浩,12小静', '示例班级').forEach((s, i) => {
+    s.kind = pet[i]; s.exp = s.total = x[i]; s.grp = `第${1 + i % 3}组`; s.full = [95, 88, 70, 80, 82, 60, 80, 80, 0, 20, 70, 80][i];
     if (wk[i]) s.log = [{ id: newId(), t: Date.now() - i * 6e4, k: 'award', n: '示例加分', p: wk[i], x: wk[i], b: 0, f: 0, w: '' }];
     save(s);
   });
 }
 
 /* ---------- 主页面 ---------- */
-let cls = device.get('cls') || '', multi = false, picked = new Set(), locked = device.get('lock') == '1', view = null, cheer = '';
+let grp = '', cls = device.get('cls') || '', multi = false, picked = new Set(), locked = device.get('lock') == '1', view = null, cheer = '';
+const groups = () => [...new Set([...kids.values()].filter(s => s.grp && (!cls || s.cls == cls)).map(s => s.grp))].sort((a, b) => a.localeCompare(b, 'zh', { numeric: true }));
 const classes = () => [...new Set([...kids.values()].sort((a, b) => a.no - b.no).map(s => s.cls))];
-const inClass = () => [...kids.values()].filter(s => !cls || s.cls == cls).sort((a, b) => a.no - b.no);
+const inClass = () => [...kids.values()].filter(s => (!cls || s.cls == cls) && (!grp || s.grp == grp)).sort((a, b) => a.no - b.no);
 function shown() {
   const q = $('find').value.trim(), o = $('order').value, l = inClass().filter(s => s.name.includes(q));
+  if (o == 'name') return l.sort((a, b) => a.name.localeCompare(b.name, 'zh'));
   const by = { week: weekOf, lv: s => s.exp, badge: badges, hungry: s => levelOf(s.exp) > 1 ? -fullNow(s) : -999 }[o];
   return by ? l.sort((a, b) => by(b) - by(a)) : l;
 }
@@ -590,30 +463,23 @@ function paint() {
   if (!ready) return;
   if (locked && !cfg.pin) { locked = false; device.set('lock', '0') }
   const cs = classes(); if (cls && !cs.includes(cls)) cls = '';
-  const none = !kids.size;
-  $('wait').hidden = true; $('empty').hidden = !none; $('bar').hidden = none;
-  for (const b of ['b-pick', 'b-time', 'b-rank', 'b-log', 'b-lock']) $(b).hidden = none;
-  $('b-set').hidden = $('b-multi').hidden = locked; $('b-adopt').hidden = locked || !inClass().some(s => s.kind == 'none');
-  $('b-lock').innerHTML = locked ? UI.open + '解锁' : UI.lock + '锁定';
+  const none = !kids.size, gs = groups(); if (grp && !gs.includes(grp)) grp = '';
+  $('wait').hidden = true; $('empty').hidden = !none; for (const e of document.querySelectorAll('.pick,#find,#b-rank,#b-log')) e.hidden = none;
   if (locked) multi = false;
-  $('tabs').hidden = cs.length < 2;
-  $('tabs').innerHTML = ['', ...cs].map(c => `<button data-c="${esc(c)}" aria-pressed="${c == cls}">${esc(c || '全部')}</button>`).join('');
-  $('b-multi').setAttribute('aria-pressed', multi); $('batch').hidden = !multi;
+  $('dock').hidden = none || multi; $('batch').hidden = !multi;
+  $('b-set').hidden = $('b-multi').hidden = locked; $('b-adopt').hidden = locked || !inClass().some(s => s.kind == 'none');
+  put($('b-lock'), locked ? UI.open + '解锁' : UI.lock + '锁定');
+  const opts = (a, all, v) => ['', ...a].map(c => `<option value="${esc(c)}" ${c == v ? 'selected' : ''}>${esc(c || all)}</option>`).join('');
+  $('klass').hidden = cs.length < 2; put($('klass'), opts(cs, '全部班级', cls)); put($('grp'), opts(gs, '全部分组', grp)); $('klass').value = cls; $('grp').value = grp;
   $('b-count').textContent = `已选 ${picked.size} 人`; $('b-give').disabled = !picked.size;
-
-  const top = none ? ['cat', 'dragon', 'rabbit'].map((k, i) => ({ html: petSvg(k, i == 1 ? 8 : 4) }))
-    : inClass().map(s => ({ s, w: weekOf(s) })).sort((a, b) => b.w - a.w || b.s.exp - a.s.exp).slice(0, 3).map(({ s, w }, i) => ({ s, i, w, html: petOf(s) }));
-  const seat = none ? top : [top[1], top[0], top[2]];
-  put($('podium'), seat.map(t => !t ? '<span></span>' : !t.s ? `<span>${t.html}</span>` :
-    `<button data-kid="${t.s.id}" class="${['first', 'second', ''][t.i]}"><span class="${t.i ? '' : 'bob'}" style="display:block;position:relative;z-index:1">${t.html}</span><span class="sign"><span class="medal fun">${t.i + 1}</span><b class="fun">${esc(t.s.name)}</b>本周 ${t.w} 分</span></button>`).join(''));
-
-  const list = shown();
-  put($('grid'), none ? '' : list.map(s => {
-    const l = levelOf(s.exp), no = s.kind == 'none';
-    return `<button class="pet" data-kid="${s.id}" ${multi ? `aria-pressed="${picked.has(s.id)}"` : ''}>
-      <span class="art">${scene(s.kind)}${petOf(s, l)}</span>${no ? '<span class="tag">领养宠物</span>' : l > 1 && !moodOf(s) ? '<span class="tag">饿了</span>' : l == MAX ? '<span class="tag gold">可以毕业</span>' : ''}
-      <span class="info"><span class="nm"><span>${s.code ? `<small>${esc(s.code)}</small> ` : ''}${esc(s.name)}</span><span class="coin fun" title="累计积分">${COIN}${s.total}</span></span>
-      <span class="nm sub"><small>${l} 级 ${STAGES[l - 1]}</small><small title="徽章">${BADGE}${badges(s)}</small></span><span class="track"><i style="width:${barOf(s.exp, l)}%"></i></span></span></button>`;
+  put($('grid'), none ? '' : shown().map(s => {
+    const l = levelOf(s.exp), no = s.kind == 'none', on = picked.has(s.id), tag = no ? '待领养' : gone(s) ? '' : l > 1 && !moodOf(s) ? '饿了' : l == MAX ? '可以毕业' : '';
+    return `<article class="pet ${multi && on ? 'on' : ''}" data-kid="${s.id}">${tag && !multi ? `<span class="tag">${tag}</span>` : ''}
+      <button class="art" data-tab="${locked || no ? 'pet' : 'award'}" ${multi ? `aria-pressed="${on}"` : ''} aria-label="${esc(s.name)}">${petOf(s, l)}</button>
+      ${multi ? '' : `<div class="side">${locked ? '' : `<button data-tab="award" aria-label="给${esc(s.name)}加减分">${UI.give}</button>`}<button data-tab="log" aria-label="${esc(s.name)}的记录">${UI.hist}</button></div>`}
+      <div class="nm"><b>${s.code ? `<small>${esc(s.code)}</small> ` : ''}${esc(s.name)}</b><span class="xp fun">${s.exp} <span>${l == MAX ? '满级' : '/' + need(l + 1)}</span>${MEAT}</span></div>
+      <span class="track"><i style="width:${barOf(s.exp, l)}%"></i></span>
+      <div class="ft"><span class="lv fun">Lv.${l}</span><small>${STAGES[l - 1]}</small><button data-tab="pet" aria-label="${no ? '领养宠物' : '查看或更换宠物'}"><span>${nameOf(s.kind)}${UI.pen}</span></button></div></article>`;
   }).join('') || '<p>没有找到这个学生。</p>');
 }
 
@@ -649,7 +515,8 @@ const editRow = { rules: ([n, p, c] = ['', 1, cat]) => `<li>${cell(n, '名称', 
 const editRows = (key, a) => `<ul id="e-${key}">${a.map(r => editRow[key](r)).join('')}</ul><button data-do="addrow" data-k="${key}" type="button" style="margin-top:8px">加一项</button>`;
 const logRow = (s, e, who) => `<li><span class="sp">${who ? `<b>${esc(s.name)}</b> ` : ''}${esc(e.n)}<br><small>${when(e.t)}</small></span>${e.k == 'award' ? `<b class="chip fun ${e.p < 0 ? 'm' : ''}">${e.p > 0 ? '+' : ''}${e.p}</b>` : e.b ? `<span class="coin fun">${BADGE}-${e.b}</span>` : ''}${locked || e.k == 'old' ? '' : `<button data-do="undo" data-i="${s.id}" data-k="${esc(e.id)}">撤回</button>`}</li>`;
 const allLog = f => inClass().flatMap(s => s.log.map(e => [s, e])).filter(([, e]) => !f || (f == 'buy' ? e.k == 'good' || e.k == 'wear' : e.k == 'award' && (f == 'up') == (e.p > 0))).sort((a, b) => b[1].t - a[1].t);
-const petTiles = s => `<div class="tiles pets">${PETS.map(id => `<button data-do="kind" data-k="${id}" aria-pressed="${id == s.kind}"><span class="art">${scene(id)}${petSvg(id, 4)}</span>${KINDS[id].name}</button>`).join('')}</div>`;
+let series = 1;
+const petTiles = s => `<div class="row cats"><button data-do="series" data-i="1" aria-pressed="${!!series}">猫猫系列</button><button data-do="series" data-i="0" aria-pressed="${!series}">狗狗系列</button></div><div class="tiles adopt">${PETS.filter(id => KINDS[id][1] == series).map(id => `<button data-do="kind" data-k="${id}" aria-pressed="${id == s.kind}">${petPic(id, 2)}${nameOf(id)}</button>`).join('')}</div>`;
 
 const T = { left: 300, on: false, end: 0 };   // 倒计时，关掉窗口也继续走
 const clock = () => { const n = Math.max(0, Math.ceil(T.on ? (T.end - Date.now()) / 1000 : T.left)); return `${String(n / 60 | 0).padStart(2, 0)}:${String(n % 60).padStart(2, 0)}` };
@@ -668,25 +535,20 @@ const VIEWS = {
     if (!tabs[v.tab]) v.tab = 'pet';
     const body = {
       award: ruleTiles,
-      shop: () => `<p class="row" style="margin-top:0"><span class="chip fun">${BADGE} ${n}</span>宠物每升一级得一枚徽章</p>
-        <h3>奖品</h3>${cfg.goods.length ? `<div class="tiles">${cfg.goods.map(([g, c, q], i) => `<button data-do="good" data-i="${i}" ${n < c || !q || locked ? 'disabled' : ''}>${giftArt(i)}${esc(g)}<small>${BADGE}${c}${q < 0 ? '' : q ? `，剩 ${q}` : '，换完了'}</small></button>`).join('')}</div>${locked ? '<p class="mute">兑换奖品请找老师。</p>' : ''}` : '<p>还没有奖品，可以到“设置”里添加。</p>'}
-        <h3>装扮</h3><div class="tiles">${Object.entries(WEAR).map(([id, [w, c, slot]]) => {
-        const own = s.own.includes(id), on = s.wear[slot] == id;
-        return `<button data-do="wear" data-k="${id}" aria-pressed="${on}" ${!own && n < c ? 'disabled' : ''}><svg viewBox="${{ head: '40 -6 120 70', face: '50 60 100 60', neck: '50 110 100 60' }[slot]}" aria-hidden="true">${WEAR_ART[id]}</svg>${w}<small>${on ? '脱下' : own ? '穿上' : BADGE + c}</small></button>`
-      }).join('')}</div>${l < 2 ? '<p class="mute">破壳以后就能看到装扮。</p>' : ''}`,
+      shop: () => `<p class="row" style="margin-top:0"><span class="chip fun">${BADGE} ${n}</span>宠物每升一级得一枚徽章</p>${cfg.goods.length ? `<div class="tiles">${cfg.goods.map(([g, c, q], i) => `<button data-do="good" data-i="${i}" ${n < c || !q || locked ? 'disabled' : ''}>${giftArt(i)}${esc(g)}<small>${BADGE}${c}${q < 0 ? '' : q ? `，剩 ${q}` : '，换完了'}</small></button>`).join('')}</div>${locked ? '<p class="mute">兑换奖品请找老师。</p>' : ''}` : '<p>还没有奖品，可以到“设置”里添加。</p>'}`,
       pet: () => (none ? '<h3 style="margin-top:0">选一只喜欢的宠物</h3>' + petTiles(s)
-        : l == MAX ? `<h3 style="margin-top:0">满级了，可以毕业</h3><p>毕业后，${KINDS[s.kind].name}会住进纪念册，徽章全部保留，还能再领养一只新宠物。</p><button class="go" data-do="grad">毕业并领养新宠物</button>`
-        : `<h3 style="margin-top:0">${KINDS[s.kind].name}的成长</h3><p>现在有 ${s.exp} 点经验，再得 ${need(l + 1) - s.exp} 点就能变成“${STAGES[l]}”。</p>`)
-        + `${none ? '' : `<div class="path">${STAGES.map((n, i) => `<span class="${i == l - 1 ? 'now' : i >= l ? 'not' : ''}">${petSvg(s.kind, i + 1)}${n}<br>${need(i + 1)}</span>`).join('')}</div>`}`
-        + (s.grads.length ? `<h3>纪念册</h3><div class="tiles pets">${s.grads.map(g => `<span style="text-align:center"><span class="art">${scene(g)}${petSvg(g, MAX)}</span>${KINDS[g].name}</span>`).join('')}</div>` : '')
+        : l == MAX ? `<h3 style="margin-top:0">满级了，可以毕业</h3><p>毕业后，${nameOf(s.kind)}会住进纪念册，徽章全部保留，还能再领养一只新宠物。</p><button class="go" data-do="grad">毕业并领养新宠物</button>`
+        : `<h3 style="margin-top:0">${nameOf(s.kind)}的成长</h3><p>现在有 ${s.exp} 点经验，再得 ${need(l + 1) - s.exp} 点就能长到“${STAGES[l]}”。</p>`)
+        + `${none ? '' : [['幼年时期', 0], ['成年时期', 4]].map(([t, a]) => `<h3>${t}</h3><div class="path">${STAGES.slice(a, a + 4).map((n, j) => { const i = a + j; return `<span class="${i == l - 1 ? 'now' : i >= l ? 'not' : ''}">${petPic(s.kind, i + 1)}Lv.${i + 1} ${n}<br>${need(i + 1)} 经验</span>` }).join('')}</div>`).join('')}`
+        + (s.grads.length ? `<h3>纪念册</h3><div class="tiles pets">${s.grads.map(g => `<span>${petPic(g, MAX)}${nameOf(g)}</span>`).join('')}</div>` : '')
         + (none || locked || l == MAX ? '' : `<details><summary>更换宠物（等级不变）</summary>${petTiles(s)}</details>`),
       log: () => s.log.length ? `<ul>${s.log.slice(0, 60).map(e => logRow(s, e)).join('')}</ul>` : '<p>还没有记录，先加第一分吧。</p>'
     }[v.tab]();
-    return `<div class="two"><div class="room"><div class="stage">${scene(s.kind)}
-      <p class="say">${esc(cheer || (none ? '谁来领养我呀' : l < 2 ? '蛋里有动静，快快得分吧' : ['肚子好饿，快去得分吧', '今天也要加油', '吃饱啦，真开心'][moodOf(s)]))}</p>
-      <button class="big" data-do="pat" aria-label="摸摸宠物"><span class="${l > 1 ? 'bob' : 'wob'}">${petOf(s, l)}</span></button></div>
+    return `<div class="two"><div class="room"><div class="stage">
+      <p class="say">${esc(cheer || (none ? '谁来领养我呀' : gone(s) ? '得一分，它就回来啦' : l < 2 ? '呼噜呼噜，正在睡觉' : ['肚子好饿，快去得分吧', '今天也要加油', '吃饱啦，真开心'][moodOf(s)]))}</p>
+      <button class="big" data-do="pat" aria-label="摸摸宠物"><span class="bob">${petOf(s, l)}</span></button></div>
       <div class="facts"><div class="hd"><h2>${esc(s.name)}</h2><span class="coin fun">${BADGE}${n}</span></div>
-      <div class="meter"><span>${l} 级</span><span class="track"><i style="width:${barOf(s.exp, l)}%"></i></span><span>${l == MAX ? '满级' : `${s.exp} / ${need(l + 1)}`}</span>
+      <div class="meter"><span class="lv fun">Lv.${l}</span><span class="track"><i style="width:${barOf(s.exp, l)}%"></i></span><span>${l == MAX ? '满级' : `${s.exp} / ${need(l + 1)}`}</span>
       ${l > 1 && cfg.mood ? `<span>饱食</span><span class="track full"><i style="width:${f}%"></i></span><span>${f}</span>` : ''}</div>
       <p class="sum"><span>累计 <b class="fun">${s.total}</b> 分</span><span>本周 <b class="fun">${weekOf(s)}</b> 分</span><span>毕业 <b class="fun">${s.grads.length}</b> 只</span></p></div></div>
       <div class="pad"><div class="row tabs" role="tablist">${Object.entries(tabs).map(([t, n]) => `<button role="tab" data-do="tab" data-t="${t}" aria-selected="${t == v.tab}">${n}</button>`).join('')}</div>${body}</div></div>`;
@@ -694,12 +556,12 @@ const VIEWS = {
   batch: () => `<div class="pad"><h2>给 ${picked.size} 人加减分</h2>${ruleTiles()}</div>`,
   ups(v) {
     const l = v.ids.map(id => kids.get(id)).filter(Boolean); if (!l.length) return null;
-    return `<div class="pad"><h2>${l.length} 只宠物升级啦！</h2><div class="tiles pets">${l.map(s => `<span class="pop" style="text-align:center"><span class="art">${scene(s.kind)}${petOf(s)}</span><b>${esc(s.name)}</b><br><small>${levelOf(s.exp)} 级 ${STAGES[levelOf(s.exp) - 1]}</small></span>`).join('')}</div></div>`;
+    return `<div class="pad"><h2>${l.length} 只宠物升级啦！</h2><div class="tiles pets">${l.map(s => `<span class="pop">${petOf(s)}<b>${esc(s.name)}</b><br>Lv.${levelOf(s.exp)} ${STAGES[levelOf(s.exp) - 1]}</span>`).join('')}</div></div>`;
   },
   rank(v) {
     const by = { week: weekOf, all: s => s.total, badge: earned }[v.by ||= 'week'], l = inClass().sort((a, b) => by(b) - by(a)); let r = 0, last;
     return `<div class="pad"><h2>光荣榜</h2><div class="row">${[['week', '本周积分'], ['all', '累计积分'], ['badge', '徽章榜']].map(([k, n]) => `<button data-do="rank" data-k="${k}" aria-pressed="${k == v.by}">${n}</button>`).join('')}</div>
-      <ul class="rank" style="margin-top:12px">${l.map((s, i) => { const p = by(s); if (p !== last) r = i + 1; last = p; return `<li><span class="n fun r${r}">${r}</span><span class="art">${scene(s.kind)}${petOf(s)}</span><span class="sp">${esc(s.name)}<br><small>${levelOf(s.exp)} 级 ${KINDS[s.kind].name}</small></span><b class="coin fun" style="font-size:24px">${v.by == 'badge' ? BADGE : COIN}${p}</b></li>` }).join('')}</ul></div>`;
+      <ul class="rank" style="margin-top:12px">${l.map((s, i) => { const p = by(s); if (p !== last) r = i + 1; last = p; return `<li><span class="n fun r${r}">${r}</span>${petOf(s)}<span class="sp">${esc(s.name)}<br><small>Lv.${levelOf(s.exp)} ${nameOf(s.kind)}</small></span><b class="coin fun" style="font-size:24px">${v.by == 'badge' ? BADGE : COIN}${p}</b></li>` }).join('')}</ul></div>`;
   },
   log(v) {
     const l = allLog(v.f);
@@ -712,22 +574,24 @@ const VIEWS = {
       <button class="go" data-do="trun" ${!T.on && T.left <= 0 ? 'disabled' : ''}>${T.on ? '暂停' : '开始'}</button></div>`,
   pick(v) {
     const s = kids.get(v.id); if (!s) return null;
-    return `<div class="stage draw">${scene(s.kind)}<div class="big ${v.done ? 'pop' : ''}">${petOf(s)}</div><h2 aria-live="polite">${esc(s.name)}</h2>
-      <div class="row" style="visibility:${v.done ? 'visible' : 'hidden'}"><button data-do="again" style="background:#fffdf4;color:#1d3322">再抽一次</button>${locked ? '' : `<button class="go" data-do="open" data-i="${s.id}">给TA加分</button>`}</div></div>`;
+    return `<div class="stage draw"><div class="big ${v.done ? 'pop' : ''}">${petOf(s)}</div><h2 aria-live="polite">${esc(s.name)}</h2>
+      <div class="row" style="visibility:${v.done ? 'visible' : 'hidden'}"><button data-do="again" >再抽一次</button>${locked ? '' : `<button class="go" data-do="open" data-i="${s.id}">给TA加分</button>`}</div></div>`;
   },
-  pin: v => `<form class="pad" data-form="pin"><h2>${v.set ? '设置解锁密码' : '输入密码解锁'}</h2><p>${v.set ? '锁定后适合放在班级大屏上：学生可以自己领养宠物、买装扮、看光荣榜，但不能加分、兑换奖品和改设置。这个锁只防误点，不是安全密码，请不要用常用密码。' : '忘记密码时，可以请 Claude 帮忙清除。'}</p>
+  pin: v => `<form class="pad" data-form="pin"><h2>${v.set ? '设置解锁密码' : '输入密码解锁'}</h2><p>${v.set ? '锁定后适合放在班级大屏上：学生可以自己领养宠物、看记录和光荣榜，但不能加分、兑换奖品和改设置。这个锁只防误点，不是安全密码，请不要用常用密码。' : '忘记密码时，可以请 Claude 帮忙清除。'}</p>
       <label for="pin">4 位数字</label><input id="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off" style="max-width:180px"><p id="pin-e" class="minus" role="alert"></p><button class="go">${v.set ? '锁定' : '解锁'}</button></form>`,
   set: () => `<div class="pad"><h2>设置</h2>
     <details><summary>添加学生</summary><form data-form="add"><label for="a-c">班级</label><input id="a-c" list="cl" value="${esc(cls || classes()[0] || '我的班级')}" maxlength="20"><datalist id="cl">${classes().map(c => `<option value="${esc(c)}">`).join('')}</datalist>
       <label for="a-n" style="margin-top:8px">名单，一行一个，可以带学号</label><textarea id="a-n" required></textarea><button class="go" style="margin-top:8px">添加</button></form></details>
-    <details><summary>学生名单（${kids.size} 人）</summary><ul>${[...kids.values()].sort((a, b) => a.no - b.no).map(s => `<li data-id="${s.id}"><input data-f="code" value="${esc(s.code)}" aria-label="学号" placeholder="学号" maxlength="6" style="width:66px;flex:none"><input data-f="name" value="${esc(s.name)}" aria-label="姓名" maxlength="20"><input data-f="cls" value="${esc(s.cls)}" aria-label="班级" maxlength="20" style="width:28%;flex:none"><button class="bad" data-do="del">删除</button></li>`).join('')}</ul>
-      <div class="row" style="margin-top:8px">${classes().map(c => `<button class="bad" data-do="delcls" data-c="${esc(c)}">删除“${esc(c)}”全班</button>`).join('')}</div></details>
+    <details><summary>学生名单（${kids.size} 人）</summary><ul>${[...kids.values()].sort((a, b) => a.no - b.no).map(s => `<li data-id="${s.id}"><input data-f="code" value="${esc(s.code)}" aria-label="学号" placeholder="学号" maxlength="6" style="width:66px;flex:none"><input data-f="name" value="${esc(s.name)}" aria-label="姓名" maxlength="20"><input data-f="grp" value="${esc(s.grp)}" aria-label="分组" placeholder="分组" maxlength="10" style="width:92px;flex:none"><input data-f="cls" value="${esc(s.cls)}" aria-label="班级" maxlength="20" style="width:104px;flex:none"><button class="bad" data-do="del">删除</button></li>`).join('')}</ul>
+      <form data-form="group" class="row" style="margin-top:12px"><label for="g-n">按名单顺序自动分组，每组</label><input id="g-n" type="number" min="1" max="60" value="6" style="width:80px"><button>分组</button></form>
+      <div class="row" style="margin-top:12px">${classes().map(c => `<button class="bad" data-do="delcls" data-c="${esc(c)}">删除“${esc(c)}”全班</button>`).join('')}</div></details>
     <details><summary>评价指标（${cfg.rules.length} 项）</summary><p class="mute">名称、分类、分数。扣分就写负数。</p>${editRows('rules', cfg.rules)}
       <label for="bulk" style="margin-top:14px">批量新增，一行一项：名称 分数 分类</label><textarea id="bulk" placeholder="上课迟到 -1 纪律"></textarea></details>
     <details><summary>小卖部奖品（${cfg.goods.length} 种）</summary><p class="mute">名称、需要的徽章数、库存。库存空着表示不限量。</p>${editRows('goods', cfg.goods)}</details>
     <details><summary>宠物规则</summary><p>升到每一级需要的总经验，后面的要比前面的大：</p><div class="steps">${cfg.steps.map((n, i) => `<label>${i + 2} 级<input id="st-${i}" type="number" min="1" value="${n}"></label>`).join('')}</div>
       <label for="mult" style="margin-top:14px">每得 1 分，宠物长多少经验</label><input id="mult" type="number" min="0.5" max="10" step="0.5" value="${cfg.mult}" style="max-width:120px">
-      <label class="row" style="margin-top:14px"><input id="mood" type="checkbox" ${cfg.mood ? 'checked' : ''} style="width:24px;min-height:24px">几天没得分，宠物会饿、会难过</label></details>
+      <label class="row" style="margin-top:14px"><input id="mood" type="checkbox" ${cfg.mood ? 'checked' : ''} style="width:24px;min-height:24px">长时间没得分，宠物会饿、会出门找饭</label>
+      <label for="days" style="margin-top:14px">几天没得分会出门</label><input id="days" type="number" min="2" max="60" value="${cfg.days}" style="max-width:120px"><p class="mute">一加分它就回来，等级不会掉。放寒暑假前，把上面的勾去掉就行。</p></details>
     <p id="set-e" class="minus" role="alert"></p><button class="go" data-do="savecfg">保存指标、奖品和宠物规则</button>
     <h3>声音</h3><button data-do="mute" aria-pressed="${device.get('mute') != '1'}">${device.get('mute') == '1' ? '已关闭' : '已打开'}</button>
     <h3>备份和恢复</h3><p>把备份文字存到微信收藏或记事本。恢复时粘贴回来，同一个学生会变回备份时的样子，其他学生不受影响。</p>
@@ -751,13 +615,8 @@ const DO = {
   cat: b => { cat = b.dataset.k; openView(view, true) },
   rule: b => { const [n, p] = cfg.rules[b.dataset.i]; give(n, p, b.getBoundingClientRect()) },
   pat: () => { cheer = '嘿嘿，好舒服'; sing([784, 880]); refresh(); const h = dlg.querySelector('.big'); h.classList.remove('pop'); h.offsetWidth; h.classList.add('pop'); burst(5) },
-  kind: (b, s) => { const first = s.kind == 'none'; s.kind = b.dataset.k; save(s); cheer = `你好，我是${KINDS[s.kind].name}`; sing([523, 659, 784]); refresh(); if (first) burst(18) },
-  wear: (b, s) => {
-    const id = b.dataset.k, [n, c, slot] = WEAR[id];
-    if (s.own.includes(id)) { s.wear[slot] == id ? delete s.wear[slot] : s.wear[slot] = id; save(s) }
-    else if (badges(s) >= c) { s.own.push(id); s.wear[slot] = id; const e = change(s, 'wear', '买了' + n, { b: c, w: id }); sing([659, 880]); toast(`买到${n}`, () => undo(s.id, e.id)) }
-    refresh();
-  },
+  kind: (b, s) => { const first = s.kind == 'none'; s.kind = b.dataset.k; save(s); cheer = `你好，我是${nameOf(s.kind)}`; sing([523, 659, 784]); refresh(); if (first) burst(18) },
+  series: b => { series = +b.dataset.i; openView(view, true) },
   good: (b, s) => {
     const g = cfg.goods[b.dataset.i], [n, c, q] = g; if (locked || badges(s) < c || !q) return;
     if (q > 0) { g[2]--; saveCfg() }
@@ -784,7 +643,8 @@ const DO = {
     const bulk = $('bulk').value.split('\n').map(l => l.trim().match(/^(.+?)\s+([+-]?\d+)(?:\s+(\S+))?$/)), lines = $('bulk').value.split('\n').filter(l => l.trim()).length;
     const bad = !steps.every((n, i) => n > (steps[i - 1] || 0)) ? '升级经验要一级比一级大，请检查“宠物规则”。' : bulk.filter(Boolean).length < lines ? '批量新增里有一行看不懂，请写成“名称 分数 分类”。' : '';
     $('set-e').textContent = bad; if (bad) return;
-    cfg = { ...cfg, v: 2, steps, mult: clamp(num($('mult').value, 1), .5, 10), mood: $('mood').checked, goods: read('goods').map(good),
+    if ($('mood').checked && !cfg.mood) for (const s of kids.values()) { s.full = 80; s.fullAt = Date.now(); save(s) }   // 假期结束，从吃饱开始算
+    cfg = { ...cfg, v: 3, days: clamp(Math.round(num($('days').value, 8)), 2, 60), steps, mult: clamp(num($('mult').value, 1), .5, 10), mood: $('mood').checked, goods: read('goods').map(good),
       rules: [...read('rules').map(([n, c, p]) => [n, p, c]), ...bulk.filter(Boolean).map(m => [m[1], m[2], m[3]])].map(rule).filter(r => r[1]) };
     saveCfg(); dlg.close(); toast('已保存');
   },
@@ -802,12 +662,17 @@ const DO = {
 dlg.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b) DO[b.dataset.do](b, kids.get(view?.id)) });
 dlg.addEventListener('change', e => {
   const f = e.target.dataset.f, s = f && kids.get(e.target.closest('li').dataset.id), v = e.target.value.trim();
-  if (s && (v || f == 'code')) { s[f] = v; save(s); paint(); toast('已保存') }
+  if (s && (v || f == 'code' || f == 'grp')) { s[f] = v; save(s); paint(); toast('已保存') }
 });
 dlg.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target.dataset.form;
   if (f == 'custom') { const p = clamp(Math.round(num($('c-p').value)), -100, 100); if (p) give($('c-n').value.trim() || (p > 0 ? '奖励' : '扣分'), p, e.submitter?.getBoundingClientRect()) }
   if (f == 'time') { const m = num($('t-m').value); if (m > 0) tset(Math.min(m, 180)) }
+  if (f == 'group') {
+    const n = clamp(Math.round(num($('g-n').value, 6)), 1, 60), at = {};
+    for (const s of [...kids.values()].filter(s => !cls || s.cls == cls).sort((a, b) => a.no - b.no)) { at[s.cls] = (at[s.cls] || 0) + 1; s.grp = `第${Math.ceil(at[s.cls] / n)}组`; save(s) }
+    dlg.close(); toast('分好组了');
+  }
   if (f == 'add') { const n = enrol($('a-n').value, $('a-c').value).length; dlg.close(); toast(`新来了 ${n} 个小朋友`) }
   if (f == 'pin') {
     const p = $('pin').value;
@@ -819,13 +684,13 @@ dlg.addEventListener('submit', e => {
 });
 
 /* ---------- 主页面事件 ---------- */
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-kid]'); if (!b) return;
-  const id = b.dataset.kid;
-  if (multi) { picked.has(id) ? picked.delete(id) : picked.add(id); const x = scrollY; paint(); scrollTo(0, x); document.querySelector(`#grid [data-kid="${id}"]`)?.focus({ preventScroll: true }) }
-  else openView({ name: 'kid', id, tab: locked || kids.get(id).kind == 'none' ? 'pet' : 'award' });
+$('grid').addEventListener('click', e => {
+  const id = e.target.closest('[data-kid]')?.dataset.kid; if (!id) return;
+  if (multi) { picked.has(id) ? picked.delete(id) : picked.add(id); paint(); document.querySelector(`[data-kid="${id}"] .art`)?.focus({ preventScroll: true }) }
+  else openView({ name: 'kid', id, tab: e.target.closest('[data-tab]')?.dataset.tab || (locked ? 'pet' : 'award') });
 });
-$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { cls = b.dataset.c; device.set('cls', cls); picked.clear(); paint() } };
+$('klass').onchange = e => { cls = e.target.value; grp = ''; device.set('cls', cls); picked.clear(); paint() };
+$('grp').onchange = e => { grp = e.target.value; picked.clear(); paint() };
 $('find').oninput = $('order').onchange = paint;
 $('b-multi').onclick = $('b-cancel').onclick = () => { multi = !multi; picked.clear(); paint() };
 $('b-all').onclick = () => { const l = shown(), all = l.every(s => picked.has(s.id)); l.forEach(s => all ? picked.delete(s.id) : picked.add(s.id)); paint() };
@@ -843,8 +708,8 @@ $('b-set').onclick = () => { if (ready) openView({ name: 'set', still: true }) }
 $('b-lock').onclick = () => { if (!locked && cfg.pin) { locked = true; device.set('lock', '1'); paint(); toast('已锁定') } else openView({ name: 'pin', set: !locked, still: true }) };
 $('f-new').onsubmit = e => { e.preventDefault(); const n = enrol($('n-names').value, $('n-cls').value).length; n ? ($('n-names').value = '', refresh()) : $('n-names').focus() };
 $('b-demo').onclick = () => { demo(); refresh(); toast('这是示例班级，可以在设置里删除') };
-$('family').innerHTML = PETS.slice(0, 8).map(k => `<span class="art">${scene(k)}${petSvg(k, 4)}</span>`).join('').replaceAll('<svg', '<svg style="width:100%"');
-for (const [k, n] of [['pick', '随机点名'], ['time', '倒计时'], ['rank', '光荣榜'], ['log', '评价记录'], ['set', '设置']]) $('b-' + k).innerHTML = UI[k] + n;
+$('family').innerHTML = ['orange', 'husky', 'ragdoll', 'corgi'].map((k, i) => `${petPic(k, 1)}${petPic(k, 5 + i % 2)}`).join('');
+for (const [k, n] of [['multi', '批量加分'], ['pick', '随机点名'], ['time', '倒计时'], ['adopt', '随机领养'], ['rank', ''], ['log', ''], ['set', '']]) $('b-' + k).innerHTML = (UI[k] || UI.paw) + n;
 
 // 页面更新时保留没提交的文字
 const DRAFT = ['n-cls', 'n-names', 'a-c', 'a-n'];
@@ -853,7 +718,7 @@ const start = d => { boot(); const put = () => (d?.d || []).forEach(([i, v]) => 
 window.claude?.hot?.ready ? claude.hot.ready(start) : start(window.claude?.hot?.data);
 
 // 字体不挡页面：没网也能用系统圆体
-const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600&family=ZCOOL+KuaiLe&display=swap'; document.head.append(l);
+const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&display=swap'; document.head.append(l);
 }
 </script>
 </body>
