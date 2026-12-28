@@ -1,7 +1,7 @@
 <!DOCTYPE html><meta charset="utf-8"><title>宠物渲染器</title><canvas id="gl"></canvas>
 <script id="fs" type="x">#version 300 es
 precision highp float; precision highp int;
-const int MX=64;
+const int MX=88;
 uniform int N; uniform vec4 A[MX],B[MX],F[MX],M[MX]; uniform vec3 C1[MX],C2[MX];
 uniform vec2 res; uniform vec4 view; // 中心xy、半高、俯角
 uniform vec3 H; uniform mat3 HR; uniform float Hr; uniform mat3 BR;
@@ -14,6 +14,7 @@ float rc(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 ba=b-a;float l2=dot(ba,ba)
  float a2=l2-rr*rr,il=1./l2;vec3 pa=p-a;float y=dot(pa,ba),z=y-l2,x2=dd(pa*l2-ba*y),y2=y*y*l2,z2=z*z*l2,k=sign(rr)*rr*rr*x2;
  if(sign(z)*a2*z2>k)return sqrt(x2+z2)*il-r2;if(sign(y)*a2*y2<k)return sqrt(x2+y2)*il-r1;return(sqrt(x2*a2*il)+y*rr)*il-r1;}
 float prim(int i,vec3 p){vec4 a=A[i],b=B[i],f=F[i];
+ if(M[i].w>1.5)return max(rc(p,a.xyz,b.xyz,a.w,b.w),f.w-dot(p-a.xyz,f.xyz));   // 被平面切开的圆锥，用来做披风
  if(M[i].w>.5){vec3 q=p-a.xyz;float h=dot(q,f.xyz);float r=length(q-f.xyz*h)-a.w;return length(vec2(r,h*b.x))-b.w;}
  if(f.w<.99){vec3 c=(a.xyz+b.xyz)*.5;p+=f.xyz*dot(p-c,f.xyz)*(1./f.w-1.);return rc(p,a.xyz,b.xyz,a.w,b.w)*max(f.w,.45);}
  return rc(p,a.xyz,b.xyz,a.w,b.w);}

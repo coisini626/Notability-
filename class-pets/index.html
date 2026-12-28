@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>积分宠物园</title>
-<meta name="claude:search" content="小学生积分养宠物软件。老师给学生加减分，积分变成宠物的经验，立体毛绒感的小猫小狗从初生期、幼年期长到成年期，升级得徽章，可以到小卖部换奖品。白色卡片界面，有分组、排序、光荣榜、评价记录、随机点名、倒计时和备份。也叫班级宠物、班级积分管理、电子宠物。">
+<meta name="claude:search" content="小学生积分养宠物软件。老师给学生加减分，积分变成宠物的经验，立体毛绒感的小猫小狗从幼崽、少年、成年一直长到荣耀时期，共 12 级，升级得徽章，可以到小卖部换奖品。白色卡片界面，有分组、排序、光荣榜、评价记录、随机点名、倒计时和备份。也叫班级宠物、班级积分管理、电子宠物。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;
@@ -35,7 +35,7 @@ svg{display:block;width:100%;height:auto}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sp{flex:1}
 small,.mute{color:var(--mute);font-size:14px}
-.pic{display:block;width:100%;aspect-ratio:1;background-size:800% 100%;background-repeat:no-repeat}
+.pic{display:block;width:100%;aspect-ratio:1;background-size:1200% 100%;background-repeat:no-repeat}
 
 #name{display:flex;align-items:center;gap:10px;padding-block:14px 6px}
 #name h1{font-size:24px;white-space:nowrap}
@@ -117,7 +117,7 @@ dialog button.x{position:absolute;right:14px;top:14px;z-index:3;width:44px;paddi
 .chip{background:var(--orbg);color:var(--or);border-radius:11px;padding:2px 10px;font-size:18px;flex:none}
 .chip.m{background:light-dark(#ffe1e1,#552029);color:light-dark(#b91c2c,#ffb3b8)}
 .minus{color:var(--red)}
-.path{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px;line-height:1.35;color:var(--mute)}
+.path{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:14px;line-height:1.35;color:var(--mute)}
 .path>span{border-radius:16px;padding:4px 2px 8px;background:var(--soft)}
 .path .now{color:var(--or);font-weight:600;box-shadow:inset 0 0 0 2px #f97316}
 .path .not .pic{filter:grayscale(1);opacity:.35}
@@ -132,7 +132,7 @@ li:last-child{border:0}li .sp{overflow-wrap:anywhere}
 dialog:has(.draw){width:min(520px,calc(100vw - 20px))}
 .draw{min-height:460px;padding-bottom:24px}.draw h2{font-size:50px;margin:0 0 16px}.draw .row{justify-content:center}
 .timer{text-align:center}.timer h2{margin-inline:52px}.timer .row{justify-content:center;margin-bottom:12px}#t-num{font-size:clamp(90px,24vw,220px);line-height:1;margin:10px 0 20px;font-variant-numeric:tabular-nums}.timer>.go{font-size:22px;padding-inline:48px}
-.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.lvs li{flex-wrap:nowrap!important;padding:5px 0;border:0}
 details{border:2px solid var(--line);border-radius:16px;padding:2px 14px;margin-bottom:10px}details[open]{padding-bottom:14px}summary{font-weight:600;min-height:44px;cursor:pointer;padding-block:8px}
 .pop{animation:pop .6s}.bob{display:block;animation:bob 2.8s ease-in-out infinite;transform-origin:50% 95%}
 .fly{position:fixed;z-index:8;pointer-events:none;width:58px;height:58px}
@@ -157,7 +157,7 @@ li:has(input){flex-wrap:wrap}li input:not([style*=flex]){flex:1 1 100%}}
   <linearGradient id="card1" x2="0" y2="1"><stop stop-color="#e2b27c"/><stop offset="1" stop-color="#c08a52"/></linearGradient>
   <linearGradient id="meat" x2="1" y2="1"><stop stop-color="#ff9a78"/><stop offset=".55" stop-color="#d9442f"/><stop offset="1" stop-color="#96201c"/></linearGradient></defs></svg>
 <div id="note" role="status" hidden></div>
-<header id="name" class="wrap"><span class="logo pic" style="background-image:url(pets/corgi.webp);background-position:14.285% 0"></span><h1>积分宠物园</h1><select id="klass" aria-label="选择班级"></select></header>
+<header id="name" class="wrap"><span class="logo pic" style="background-image:url(pets/corgi.webp);background-position:18.182% 0"></span><h1>积分宠物园</h1><select id="klass" aria-label="选择班级"></select></header>
 <div id="bar"><div class="wrap">
   <label class="pick"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="7" r="3"/><circle cx="16.500" cy="7" r="3"/><path d="M2.500 19c0-7 11-7 11 0M14 13.300c4-1.300 7.500 1 7.500 5.700" stroke-linecap="round"/></svg><select id="grp" aria-label="分组"></select></label>
   <label class="pick"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4.500 7.500L8 4l3.500 3.500M16 20V4M12.500 16.500L16 20l3.500-3.500"/></svg><select id="order" aria-label="排序"><option value="no">名单排序</option><option value="name">姓名排序</option><option value="week">本周积分</option><option value="lv">宠物等级</option><option value="badge">徽章数量</option><option value="hungry">最饿在前</option></select></label>
@@ -168,7 +168,7 @@ li:has(input){flex-wrap:wrap}li input:not([style*=flex]){flex:1 1 100%}}
   <p id="wait" role="status">正在打开宠物园……</p>
   <section id="empty" hidden>
     <div><h2>请孩子们来领养猫狗</h2>
-      <p>每个孩子领养一只小猫或小狗。加分就是喂宠物，它会从初生期一路长到成年。升一级得一枚徽章，可以到小卖部换奖品。</p>
+      <p>每个孩子领养一只小猫或小狗。加分就是喂宠物，它会从幼崽长到少年、成年，最后长出金翅膀，一共 12 级。升一级得一枚徽章，可以到小卖部换奖品。</p>
       <div id="family"></div></div>
     <form id="f-new">
       <label for="n-cls">班级（或家庭）名称</label><input id="n-cls" value="我的班级" maxlength="20">
@@ -200,16 +200,17 @@ const device = {   // 只记在本机的小设置
 };
 
 /* ---------- 猫狗系列、默认规则 ---------- */
-const KINDS = {   // 图片在 pets/ 里，每张从左到右是 1～8 级
+const KINDS = {   // 图片在 pets/ 里，每张从左到右是 1～12 级
   orange: ['橘猫', 1], bengal: ['豹猫', 1], ragdoll: ['布偶猫', 1], british: ['蓝猫', 1], siamese: ['暹罗猫', 1], tuxedo: ['奶牛猫', 1],
   shepherd: ['德牧', 0], husky: ['哈士奇', 0], samoyed: ['萨摩耶', 0], corgi: ['柯基', 0], golden: ['金毛', 0], shiba: ['柴犬', 0]
 };
 const PETS = Object.keys(KINDS), nameOf = k => KINDS[k]?.[0] || '待领养';
 const LEGACY = { cat: 'orange', dog: 'golden', rabbit: 'ragdoll', panda: 'tuxedo', dragon: 'bengal', penguin: 'husky', fox: 'shiba', pig: 'corgi', bluecat: 'british', greyrabbit: 'samoyed', bear: 'shepherd', firedragon: 'orange', pinkpenguin: 'siamese', snowfox: 'samoyed', goldpig: 'golden' };
-const STAGES = ['初生期', '幼年期', '成长期I', '成长期II', '成熟期I', '成熟期II', '成年期', '巅峰期'], MAX = 8;
+const PERIODS = ['幼崽时期', '少年时期', '成年时期', '荣耀时期'], MAX = 12;   // 每个时期 3 级
 const OLD_WEAR = { bow: 1, scarf: 1, glass: 2, straw: 2, party: 2, crown: 4 };   // 旧版装扮的徽章价，用来退还
 const DEFAULTS = {
-  v: 3, pin: '', mult: 1, mood: true, days: 8, steps: [10, 20, 30, 40, 50, 60, 70],   // 升到 2～8 级各需要的经验
+  v: 4, pin: '', mult: 1, mood: true, days: 8, steps: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110],   // 升到 2～12 级各需要的经验
+  names: ['初生期', '睁眼期', '学坐期', '学步期', '伸展期', '玩耍期', '奔跑期', '飞跃期', '挺立期', '勇士', '王者', '传奇'],
   rules: [
     ['按时交作业', 1, '学习'], ['作业全对', 2, '学习'], ['书写工整', 1, '学习'], ['积极发言', 1, '学习'], ['认真听讲', 1, '学习'], ['背诵过关', 2, '学习'], ['考试进步', 3, '学习'], ['考试满分', 5, '学习'], ['没交作业', -1, '学习'], ['作业马虎', -1, '学习'],
     ['课前准备好', 1, '纪律'], ['坐姿端正', 1, '纪律'], ['排队整齐', 1, '纪律'], ['按时到校', 1, '纪律'], ['上课走神', -1, '纪律'], ['随意讲话', -1, '纪律'], ['迟到', -1, '纪律'], ['追逐打闹', -2, '纪律'],
@@ -221,7 +222,7 @@ const DEFAULTS = {
 /* ---------- 宠物图片 ---------- */
 const BOX = `<svg class="box" viewBox="0 0 200 200" role="img" aria-label="待领养"><ellipse cx="100" cy="176" rx="76" ry="9" fill="#23344f" opacity=".16"/><path d="M38 84l62-20 62 20v72q0 6-6 8l-56 14-56-14q-6-2-6-8z" fill="#8f6239"/><path d="M38 84l62 20v74l-56-14q-6-2-6-8z" fill="url(#card1)"/><path d="M162 84l-62 20v74l56-14q6-2 6-8z" fill="#b27c46"/><path d="M38 84L18 108l60 20 22-24zM162 84l20 24-60 20-22-24z" fill="#ecc494"/><path d="M38 84l16-28 58 14-12 34z" fill="#d6a56e" opacity=".0"/><g fill="#fff4e0"><ellipse cx="68" cy="150" rx="9" ry="7"/><circle cx="57" cy="139" r="4"/><circle cx="66" cy="136" r="4"/><circle cx="76" cy="140" r="4"/></g><path d="M100 88q-26-17-18-32 8-11 18 1 10-12 18-1 8 15-18 32z" fill="#f2604b"/><path d="M88 58q-4 4-2 11" stroke="#ffc1b5" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
 const SIGN = `<svg class="box" viewBox="0 0 200 200" role="img" aria-label="宠物太饿，出门找饭去了"><ellipse cx="100" cy="168" rx="92" ry="15" fill="#a07a52" opacity=".45"/><path d="M118 66h13v98h-13z" fill="#7d5530"/><path d="M118 66h5v98h-5z" fill="#a4764a"/><g transform="rotate(-5 122 62)"><path d="M62 28l120-3 5 13-4 20 5 17-3 21-121 3-5-16 4-18-5-20z" fill="url(#wood)"/><path d="M61 51l125-2M61 74l126-2" stroke="#6b4524" stroke-width="2.500" opacity=".6"/><path d="M72 37h34M130 88h40M82 63h18" stroke="#e4bf8f" stroke-width="2" opacity=".7"/><circle cx="70" cy="34" r="2.500" fill="#4c3018"/><circle cx="178" cy="90" r="2.500" fill="#4c3018"/><g fill="#3d2410" font-size="20" font-weight="700" text-anchor="middle" font-family="KaiTi,STKaiti,'PingFang SC',sans-serif"><text x="123" y="58">肚子好饿</text><text x="123" y="84">出门找饭</text></g></g><path d="M12 136h72l-8 28q-28 8-56 0z" fill="url(#tin)"/><ellipse cx="48" cy="136" rx="36" ry="9" fill="#8d97a4"/><ellipse cx="48" cy="137" rx="29" ry="6" fill="#4c545f"/><path d="M22 146l4 15" stroke="#e9edf2" stroke-width="4" stroke-linecap="round" opacity=".7"/><g fill="#d9853b"><path d="M150 164q9-12 19-3-9 10-19 3z"/><path d="M92 172q7-9 15-2-7 8-15 2z"/><path d="M22 92q9-10 17-1-9 9-17 1z"/></g><path d="M174 122q8-9 15 0-7 8-15 0z" fill="#b8602a"/></svg>`;
-const petPic = (k, l, label = '') => KINDS[k] ? `<span class="pic" ${label ? `role="img" aria-label="${esc(label)}"` : ''} style="background-image:url(pets/${k}.webp);background-position:${(l - 1) / 7 * 100}% 0"></span>` : BOX;
+const petPic = (k, l, label = '') => KINDS[k] ? `<span class="pic" ${label ? `role="img" aria-label="${esc(label)}"` : ''} style="background-image:url(pets/${k}.webp);background-position:${(l - 1) / (MAX - 1) * 100}% 0"></span>` : BOX;
 
 /* ---------- 小图标 ---------- */
 const ico = (p, v = 48) => `<svg viewBox="0 0 ${v} ${v}" aria-hidden="true">${p}</svg>`;
@@ -262,12 +263,12 @@ const petOf = (s, l = levelOf(s.exp)) => gone(s) ? SIGN : petPic(s.kind, l, `${s
 
 // 数据库里的字段都当作不可信，统一整理一遍；没有 v 的是旧版数据，顺便转换
 function tidy(id, r = {}) {
-  const old = !(num(r.v) >= 2), pre = !(num(r.v) >= 3), kind = k => PETS.includes(k) ? k : Object.hasOwn(LEGACY, k) ? LEGACY[k] : '';
+  const old = !(num(r.v) >= 2), pre = !(num(r.v) >= 3), eight = !(num(r.v) >= 4), kind = k => PETS.includes(k) ? k : Object.hasOwn(LEGACY, k) ? LEGACY[k] : '';
   const refund = pre && !old && Array.isArray(r.own) ? r.own.reduce((a, w) => a + num(OLD_WEAR[w]), 0) : 0;   // 装扮下架，退还徽章
   const grads = (Array.isArray(r.grads) ? r.grads : []).map(kind).filter(Boolean);
   return {
-    v: 3, id, name: String(r.name || '同学').slice(0, 20), code: String(r.code ?? '').slice(0, 6), cls: String(r.cls || '我的班级').slice(0, 20), grp: String(r.grp || '').slice(0, 10), no: num(r.no),
-    kind: kind(r.kind) || 'none', total: num(r.total), exp: Math.max(0, num(r.exp) + (old ? Math.max(0, num(r.coins)) : 0)), spent: Math.max(0, num(r.spent) - refund),
+    v: 4, id, name: String(r.name || '同学').slice(0, 20), code: String(r.code ?? '').slice(0, 6), cls: String(r.cls || '我的班级').slice(0, 20), grp: String(r.grp || '').slice(0, 10), no: num(r.no),
+    kind: kind(r.kind) || 'none', total: num(r.total), exp: Math.max(0, num(r.exp) + (old ? Math.max(0, num(r.coins)) : 0)), spent: Math.max(0, num(r.spent) - refund) + (eight ? grads.length * (MAX - 8) : 0),
     full: num(r.full, 80), fullAt: num(r.fullAt, Date.now()), grads,
     log: (Array.isArray(r.log) ? r.log : []).slice(0, 200).map(e => ({ id: String(e.id), t: num(e.t), k: old && e.k != 'award' || e.k == 'wear' ? 'old' : String(e.k), n: String(e.n), p: num(e.p), x: old ? (e.k == 'award' && !grads.length ? num(e.p) : 0) : num(e.x), b: num(e.b), f: num(e.f), w: old ? '' : String(e.w || '') }))
   };
@@ -278,7 +279,8 @@ const good = r => [String(r[0]).slice(0, 20), clamp(Math.round(num(r[1], 1)), 1,
 function tidyCfg(r) {
   if (!r) return structuredClone(DEFAULTS);
   const st = rows([r.steps])[0]?.map(n => Math.round(num(n))) || [];
-  const out = { ...structuredClone(DEFAULTS), pin: String(r.pin || ''), steps: st.length == MAX - 1 && st.join() != '5,15,30,50,75,105,140' && st.every((n, i) => n > (st[i - 1] || 0)) ? st : [...DEFAULTS.steps] };
+  if (st.length == 7 && st.join() != '5,15,30,50,75,105,140') while (st.length < MAX - 1) st.push(st.at(-1) + Math.max(1, st.at(-1) - st.at(-2)));   // 旧版 8 级，按最后的间隔补满
+  const out = { ...structuredClone(DEFAULTS), pin: String(r.pin || ''), steps: st.length == MAX - 1 && st.every((n, i) => n > (st[i - 1] || 0)) ? st : [...DEFAULTS.steps], names: DEFAULTS.names.map((n, i) => String(r.names?.[i] || n).slice(0, 6)) };
   if (num(r.v) >= 2) return { ...out, mult: clamp(num(r.mult, 1), .5, 10), mood: r.mood !== false, days: clamp(Math.round(num(r.days, 8)), 2, 60), rules: rows(r.rules).map(rule), goods: rows(r.goods).map(good) };
   // 旧版设置：保留自己加过的项目；积分标价按 10 分折合 1 枚徽章
   const oldGifts = ['小贴纸', '选一次座位', '免一次抄写', '当一天小班长'];
@@ -386,7 +388,7 @@ function undo(id, eid) {
   if (e.k == 'good') { const g = cfg.goods.find(g => g[0] == e.w); if (g && g[2] >= 0) { g[2]++; saveCfg() } }
   s.log = s.log.filter(x => x != e); save(s); cheer = ''; refresh();
 }
-const lvText = (s, l) => l == MAX ? '满级啦，可以毕业了！' : `升到 ${l} 级，变成${STAGES[l - 1]}！`;
+const lvText = (s, l) => l == MAX ? '满级啦，可以毕业了！' : `升到 ${l} 级，变成“${cfg.names[l - 1]}”！`;
 function award(ids, n, p, from) {
   let back = false;
   const ups = [], done = ids.map(id => kids.get(id)).filter(Boolean).map(s => {
@@ -435,10 +437,10 @@ function names(text) {
 }
 function enrol(text, cls) {
   let no = Math.max(0, ...[...kids.values()].map(s => s.no));
-  return names(text).map(([name, code]) => { const s = tidy(newId(), { v: 3, name, code, cls: cls.trim() || '我的班级', no: ++no }); save(s); return s });
+  return names(text).map(([name, code]) => { const s = tidy(newId(), { v: 4, name, code, cls: cls.trim() || '我的班级', no: ++no }); save(s); return s });
 }
 function demo() {
-  const x = [70, 63, 52, 43, 33, 21, 14, 6, 26, 13, 47, 0], wk = [6, 9, 7, 5, 4, 3, 4, 2, 0, 3, 5, 0], pet = ['orange', 'husky', 'bengal', 'shepherd', 'corgi', 'ragdoll', 'samoyed', 'golden', 'shiba', 'british', 'siamese', 'none'];
+  const x = [112, 103, 92, 83, 71, 64, 52, 43, 26, 14, 35, 0], wk = [6, 9, 7, 5, 4, 3, 4, 2, 0, 3, 5, 0], pet = ['ragdoll', 'husky', 'orange', 'shepherd', 'bengal', 'corgi', 'siamese', 'golden', 'shiba', 'british', 'samoyed', 'none'];
   enrol('01小明,02小红,03小刚,04小丽,05小华,06小雨,07小杰,08小美,09小宇,10小雪,11小浩,12小静', '示例班级').forEach((s, i) => {
     s.kind = pet[i]; s.exp = s.total = x[i]; s.grp = `第${1 + i % 3}组`; s.full = [95, 88, 70, 80, 82, 60, 80, 80, 0, 20, 70, 80][i];
     if (wk[i]) s.log = [{ id: newId(), t: Date.now() - i * 6e4, k: 'award', n: '示例加分', p: wk[i], x: wk[i], b: 0, f: 0, w: '' }];
@@ -479,7 +481,7 @@ function paint() {
       ${multi ? '' : `<div class="side">${locked ? '' : `<button data-tab="award" aria-label="给${esc(s.name)}加减分">${UI.give}</button>`}<button data-tab="log" aria-label="${esc(s.name)}的记录">${UI.hist}</button></div>`}
       <div class="nm"><b>${s.code ? `<small>${esc(s.code)}</small> ` : ''}${esc(s.name)}</b><span class="xp fun">${s.exp} <span>${l == MAX ? '满级' : '/' + need(l + 1)}</span>${MEAT}</span></div>
       <span class="track"><i style="width:${barOf(s.exp, l)}%"></i></span>
-      <div class="ft"><span class="lv fun">Lv.${l}</span><small>${STAGES[l - 1]}</small><button data-tab="pet" aria-label="${no ? '领养宠物' : '查看或更换宠物'}"><span>${nameOf(s.kind)}${UI.pen}</span></button></div></article>`;
+      <div class="ft"><span class="lv fun">Lv.${l}</span><small>${esc(cfg.names[l - 1])}</small><button data-tab="pet" aria-label="${no ? '领养宠物' : '查看或更换宠物'}"><span>${nameOf(s.kind)}${UI.pen}</span></button></div></article>`;
   }).join('') || '<p>没有找到这个学生。</p>');
 }
 
@@ -516,7 +518,7 @@ const editRows = (key, a) => `<ul id="e-${key}">${a.map(r => editRow[key](r)).jo
 const logRow = (s, e, who) => `<li><span class="sp">${who ? `<b>${esc(s.name)}</b> ` : ''}${esc(e.n)}<br><small>${when(e.t)}</small></span>${e.k == 'award' ? `<b class="chip fun ${e.p < 0 ? 'm' : ''}">${e.p > 0 ? '+' : ''}${e.p}</b>` : e.b ? `<span class="coin fun">${BADGE}-${e.b}</span>` : ''}${locked || e.k == 'old' ? '' : `<button data-do="undo" data-i="${s.id}" data-k="${esc(e.id)}">撤回</button>`}</li>`;
 const allLog = f => inClass().flatMap(s => s.log.map(e => [s, e])).filter(([, e]) => !f || (f == 'buy' ? e.k == 'good' || e.k == 'wear' : e.k == 'award' && (f == 'up') == (e.p > 0))).sort((a, b) => b[1].t - a[1].t);
 let series = 1;
-const petTiles = s => `<div class="row cats"><button data-do="series" data-i="1" aria-pressed="${!!series}">猫猫系列</button><button data-do="series" data-i="0" aria-pressed="${!series}">狗狗系列</button></div><div class="tiles adopt">${PETS.filter(id => KINDS[id][1] == series).map(id => `<button data-do="kind" data-k="${id}" aria-pressed="${id == s.kind}">${petPic(id, 2)}${nameOf(id)}</button>`).join('')}</div>`;
+const petTiles = s => `<div class="row cats"><button data-do="series" data-i="1" aria-pressed="${!!series}">猫猫系列</button><button data-do="series" data-i="0" aria-pressed="${!series}">狗狗系列</button></div><div class="tiles adopt">${PETS.filter(id => KINDS[id][1] == series).map(id => `<button data-do="kind" data-k="${id}" aria-pressed="${id == s.kind}">${petPic(id, 3)}${nameOf(id)}</button>`).join('')}</div>`;
 
 const T = { left: 300, on: false, end: 0 };   // 倒计时，关掉窗口也继续走
 const clock = () => { const n = Math.max(0, Math.ceil(T.on ? (T.end - Date.now()) / 1000 : T.left)); return `${String(n / 60 | 0).padStart(2, 0)}:${String(n % 60).padStart(2, 0)}` };
@@ -538,8 +540,8 @@ const VIEWS = {
       shop: () => `<p class="row" style="margin-top:0"><span class="chip fun">${BADGE} ${n}</span>宠物每升一级得一枚徽章</p>${cfg.goods.length ? `<div class="tiles">${cfg.goods.map(([g, c, q], i) => `<button data-do="good" data-i="${i}" ${n < c || !q || locked ? 'disabled' : ''}>${giftArt(i)}${esc(g)}<small>${BADGE}${c}${q < 0 ? '' : q ? `，剩 ${q}` : '，换完了'}</small></button>`).join('')}</div>${locked ? '<p class="mute">兑换奖品请找老师。</p>' : ''}` : '<p>还没有奖品，可以到“设置”里添加。</p>'}`,
       pet: () => (none ? '<h3 style="margin-top:0">选一只喜欢的宠物</h3>' + petTiles(s)
         : l == MAX ? `<h3 style="margin-top:0">满级了，可以毕业</h3><p>毕业后，${nameOf(s.kind)}会住进纪念册，徽章全部保留，还能再领养一只新宠物。</p><button class="go" data-do="grad">毕业并领养新宠物</button>`
-        : `<h3 style="margin-top:0">${nameOf(s.kind)}的成长</h3><p>现在有 ${s.exp} 点经验，再得 ${need(l + 1) - s.exp} 点就能长到“${STAGES[l]}”。</p>`)
-        + `${none ? '' : [['幼年时期', 0], ['成年时期', 4]].map(([t, a]) => `<h3>${t}</h3><div class="path">${STAGES.slice(a, a + 4).map((n, j) => { const i = a + j; return `<span class="${i == l - 1 ? 'now' : i >= l ? 'not' : ''}">${petPic(s.kind, i + 1)}Lv.${i + 1} ${n}<br>${need(i + 1)} 经验</span>` }).join('')}</div>`).join('')}`
+        : `<h3 style="margin-top:0">${nameOf(s.kind)}的成长</h3><p>现在有 ${s.exp} 点经验，再得 ${need(l + 1) - s.exp} 点就能长到“${esc(cfg.names[l])}”。</p>`)
+        + `${none ? '' : PERIODS.map((t, q) => [t, q * 3]).map(([t, a]) => `<h3>${t}</h3><div class="path">${cfg.names.slice(a, a + 3).map((n, j) => { const i = a + j; return `<span class="${i == l - 1 ? 'now' : i >= l ? 'not' : ''}">${petPic(s.kind, i + 1)}Lv.${i + 1} ${esc(n)}<br>${need(i + 1)} 经验</span>` }).join('')}</div>`).join('')}`
         + (s.grads.length ? `<h3>纪念册</h3><div class="tiles pets">${s.grads.map(g => `<span>${petPic(g, MAX)}${nameOf(g)}</span>`).join('')}</div>` : '')
         + (none || locked || l == MAX ? '' : `<details><summary>更换宠物（等级不变）</summary>${petTiles(s)}</details>`),
       log: () => s.log.length ? `<ul>${s.log.slice(0, 60).map(e => logRow(s, e)).join('')}</ul>` : '<p>还没有记录，先加第一分吧。</p>'
@@ -556,7 +558,7 @@ const VIEWS = {
   batch: () => `<div class="pad"><h2>给 ${picked.size} 人加减分</h2>${ruleTiles()}</div>`,
   ups(v) {
     const l = v.ids.map(id => kids.get(id)).filter(Boolean); if (!l.length) return null;
-    return `<div class="pad"><h2>${l.length} 只宠物升级啦！</h2><div class="tiles pets">${l.map(s => `<span class="pop">${petOf(s)}<b>${esc(s.name)}</b><br>Lv.${levelOf(s.exp)} ${STAGES[levelOf(s.exp) - 1]}</span>`).join('')}</div></div>`;
+    return `<div class="pad"><h2>${l.length} 只宠物升级啦！</h2><div class="tiles pets">${l.map(s => `<span class="pop">${petOf(s)}<b>${esc(s.name)}</b><br>Lv.${levelOf(s.exp)} ${esc(cfg.names[levelOf(s.exp) - 1])}</span>`).join('')}</div></div>`;
   },
   rank(v) {
     const by = { week: weekOf, all: s => s.total, badge: earned }[v.by ||= 'week'], l = inClass().sort((a, b) => by(b) - by(a)); let r = 0, last;
@@ -588,7 +590,7 @@ const VIEWS = {
     <details><summary>评价指标（${cfg.rules.length} 项）</summary><p class="mute">名称、分类、分数。扣分就写负数。</p>${editRows('rules', cfg.rules)}
       <label for="bulk" style="margin-top:14px">批量新增，一行一项：名称 分数 分类</label><textarea id="bulk" placeholder="上课迟到 -1 纪律"></textarea></details>
     <details><summary>小卖部奖品（${cfg.goods.length} 种）</summary><p class="mute">名称、需要的徽章数、库存。库存空着表示不限量。</p>${editRows('goods', cfg.goods)}</details>
-    <details><summary>宠物规则</summary><p>升到每一级需要的总经验，后面的要比前面的大：</p><div class="steps">${cfg.steps.map((n, i) => `<label>${i + 2} 级<input id="st-${i}" type="number" min="1" value="${n}"></label>`).join('')}</div>
+    <details><summary>宠物规则</summary><p>每一级的名称，和升到这一级需要的总经验（后面的要比前面的大）：</p><ul class="lvs">${cfg.names.map((n, i) => `<li><span class="lv fun" style="width:64px;text-align:center;flex:none">Lv.${i + 1}</span><input id="nm-${i}" value="${esc(n)}" maxlength="6" aria-label="${i + 1} 级名称" style="flex:1"><input id="st-${i - 1}" type="number" min="1" value="${i ? cfg.steps[i - 1] : 0}" ${i ? '' : 'disabled'} aria-label="${i + 1} 级需要的经验" style="width:96px;flex:none"></li>`).join('')}</ul>
       <label for="mult" style="margin-top:14px">每得 1 分，宠物长多少经验</label><input id="mult" type="number" min="0.5" max="10" step="0.5" value="${cfg.mult}" style="max-width:120px">
       <label class="row" style="margin-top:14px"><input id="mood" type="checkbox" ${cfg.mood ? 'checked' : ''} style="width:24px;min-height:24px">长时间没得分，宠物会饿、会出门找饭</label>
       <label for="days" style="margin-top:14px">几天没得分会出门</label><input id="days" type="number" min="2" max="60" value="${cfg.days}" style="max-width:120px"><p class="mute">一加分它就回来，等级不会掉。放寒暑假前，把上面的勾去掉就行。</p></details>
@@ -644,7 +646,7 @@ const DO = {
     const bad = !steps.every((n, i) => n > (steps[i - 1] || 0)) ? '升级经验要一级比一级大，请检查“宠物规则”。' : bulk.filter(Boolean).length < lines ? '批量新增里有一行看不懂，请写成“名称 分数 分类”。' : '';
     $('set-e').textContent = bad; if (bad) return;
     if ($('mood').checked && !cfg.mood) for (const s of kids.values()) { s.full = 80; s.fullAt = Date.now(); save(s) }   // 假期结束，从吃饱开始算
-    cfg = { ...cfg, v: 3, days: clamp(Math.round(num($('days').value, 8)), 2, 60), steps, mult: clamp(num($('mult').value, 1), .5, 10), mood: $('mood').checked, goods: read('goods').map(good),
+    cfg = { ...cfg, v: 4, names: DEFAULTS.names.map((n, i) => $('nm-' + i).value.trim().slice(0, 6) || n), days: clamp(Math.round(num($('days').value, 8)), 2, 60), steps, mult: clamp(num($('mult').value, 1), .5, 10), mood: $('mood').checked, goods: read('goods').map(good),
       rules: [...read('rules').map(([n, c, p]) => [n, p, c]), ...bulk.filter(Boolean).map(m => [m[1], m[2], m[3]])].map(rule).filter(r => r[1]) };
     saveCfg(); dlg.close(); toast('已保存');
   },
@@ -708,7 +710,7 @@ $('b-set').onclick = () => { if (ready) openView({ name: 'set', still: true }) }
 $('b-lock').onclick = () => { if (!locked && cfg.pin) { locked = true; device.set('lock', '1'); paint(); toast('已锁定') } else openView({ name: 'pin', set: !locked, still: true }) };
 $('f-new').onsubmit = e => { e.preventDefault(); const n = enrol($('n-names').value, $('n-cls').value).length; n ? ($('n-names').value = '', refresh()) : $('n-names').focus() };
 $('b-demo').onclick = () => { demo(); refresh(); toast('这是示例班级，可以在设置里删除') };
-$('family').innerHTML = ['orange', 'husky', 'ragdoll', 'corgi'].map((k, i) => `${petPic(k, 1)}${petPic(k, 5 + i % 2)}`).join('');
+$('family').innerHTML = ['orange', 'husky', 'ragdoll', 'corgi'].map((k, i) => `${petPic(k, 1)}${petPic(k, [7, 10, 12, 6][i])}`).join('');
 for (const [k, n] of [['multi', '批量加分'], ['pick', '随机点名'], ['time', '倒计时'], ['adopt', '随机领养'], ['rank', ''], ['log', ''], ['set', '']]) $('b-' + k).innerHTML = (UI[k] || UI.paw) + n;
 
 // 页面更新时保留没提交的文字

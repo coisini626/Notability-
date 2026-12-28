@@ -24,20 +24,24 @@ const rot = (yaw, pitch = 0, roll = 0) => {   // 返回列向量 [右, 上, 前]
 const app = (m, v) => [0, 1, 2].map(i => m[0][i] * v[0] + m[1][i] * v[1] + m[2][i] * v[2]);
 const D2R = Math.PI / 180;
 
-/* 8 个阶段：姿势、身材、年龄 */
+/* 12 个级别：姿势、身材、配饰 */
 const LEVELS = [
-  { pose: 'sleep', head: .262, s: .74, yaw: 62, hy: 38, hp: -6, hr: 6, shut: 1, flop: 1 },
-  { pose: 'sit', head: .3, s: .78, yaw: 34, hy: 12, hp: 4, hr: 5, flop: 1, acc: 'bell' },
-  { pose: 'stand', head: .295, s: .86, yaw: 52, hy: 22, hp: 0, hr: -5, acc: 'bow' },
-  { pose: 'stretch', head: .285, s: .92, yaw: 64, hy: 40, hp: 10, hr: 0, shut: 1, open: 1.3, acc: 'bow' },
-  { pose: 'run', head: .28, s: 1, yaw: 60, hy: 32, hp: 4, hr: -4, open: .8, acc: 'scarf' },
-  { pose: 'leap', head: .28, s: 1.04, yaw: 56, hy: 26, hp: 6, hr: 5, open: .9, acc: 'scarf' },
-  { pose: 'proud', head: .285, s: 1.1, yaw: 48, hy: 20, hp: 5, hr: 0, acc: 'medal' },
-  { pose: 'throne', head: .285, s: 1.12, yaw: 30, hy: 10, hp: 3, hr: 0, acc: 'medal', crown: 1, open: .5 }
+  { pose: 'sleep', head: .262, s: .72, yaw: 62, hy: 38, hp: -6, hr: 6, shut: 1, flop: 1, min: .52 },
+  { pose: 'lie', head: .285, s: .75, yaw: 58, hy: 24, hp: 6, hr: -7, flop: 1, min: .52 },
+  { pose: 'sit', head: .3, s: .78, yaw: 34, hy: 12, hp: 4, hr: 5, flop: 1, acc: 'bell', min: .56 },
+  { pose: 'stand', head: .295, s: .84, yaw: 52, hy: 22, hp: 0, hr: -5, acc: 'bell', min: .6 },
+  { pose: 'stretch', head: .285, s: .9, yaw: 64, hy: 40, hp: 10, hr: 0, shut: 1, open: 1.3, acc: 'bow', min: .64 },
+  { pose: 'play', head: .288, s: .93, yaw: 50, hy: 24, hp: -4, hr: 8, open: .6, acc: 'bow', min: .62 },
+  { pose: 'run', head: .28, s: 1, yaw: 60, hy: 32, hp: 4, hr: -4, open: .8, acc: 'scarf', min: .66 },
+  { pose: 'leap', head: .28, s: 1.04, yaw: 56, hy: 26, hp: 6, hr: 5, open: .9, acc: 'scarf', min: .68 },
+  { pose: 'proud', head: .285, s: 1.08, yaw: 48, hy: 20, hp: 5, hr: 0, acc: 'medal', min: .68 },
+  { pose: 'proud', head: .285, s: 1.1, yaw: 62, hy: 28, hp: 8, hr: -3, acc: 'medal', cape: 1, min: .68 },
+  { pose: 'throne', head: .285, s: 1.12, yaw: 30, hy: 10, hp: 3, hr: 0, acc: 'medal', crown: 1, open: .5, min: .7 },
+  { pose: 'leap', head: .285, s: 1.12, yaw: 48, hy: 20, hp: 6, hr: 4, open: .8, acc: 'medal', crown: 1, wings: 1, min: .72 }
 ];
 function build(id, lv) {
   const z = BREEDS[id], L = LEVELS[lv - 1], P = [], BR = rot(L.yaw * D2R), HR = rot(L.hy * D2R, L.hp * D2R, L.hr * D2R);
-  const age = (lv - 1) / 7, S = L.s, fat = (z.fluff > 1.2 ? 1.12 : z.slim ? .92 : 1) * (1.08 - age * .06), lg = z.short ? .62 : 1;
+  const age = (lv - 1) / 11, S = L.s, fat = (z.fluff > 1.2 ? 1.12 : z.slim ? .92 : 1) * (1.08 - age * .06), lg = z.short ? .62 : 1;
   const a = hex(z.a), b = hex(z.b), paw = z.paw ? hex(z.paw) : null, tc = hex(z.tail || z.a), tc2 = hex(z.tail2 || z.tail || z.a), ec = hex(z.ear || z.a), acc = hex(z.acc);
   const raw = (A, B, r1, r2, o = {}) => P.push({ A, B, r1, r2, g: o.g ?? 0, k: o.k ?? .12, c: o.c || a, c2: o.c2 || o.c || a, n: o.n || [0, 0, 1], f: o.f ?? 1, t: o.t || 0 });
   const W = v => app(BR, V.mul(v, S));
@@ -52,24 +56,34 @@ function build(id, lv) {
   const cr = .235 * fat, hr = .225 * fat;
   const tw = (z.cat ? .055 : .075) * (z.fluff > 1.1 ? 1.5 : 1);
   const curl = (x, y, zz) => [[x, y, zz], [x, y + .16, zz - .13], [x, y + .33, zz - .08], [x, y + .36, zz + .08], [x + .03, y + .24, zz + .14]];
-  if (L.pose == 'sleep') {
+  if (L.pose == 'sleep' || L.pose == 'lie') {
     bp([0, .23, .16], [.02, .22, -.2], cr * 1.02, hr * 1.12); bp([0, .2, .3], [0, .2, .1], cr * .8, cr * .8, { c: b, k: .05 });
     two(s => { bp([s * .15, .16, .3], [s * .13, .07, .58], .1, .07, { g: 2, k: .07, c2: paw || b }); bp([s * .13, .07, .56], [s * .13, .07, .62], .078, .078, { g: 2, k: .04, c: paw || (z.cat ? a : b) }); bp([s * .2, .17, -.18], [s * .24, .12, -.05], .16, .1, { g: 2 }); bp([s * .25, .07, -.02], [s * .25, .07, .1], .07, .07, { g: 2, k: .05, c: paw || a }) });
-    tail = z.stub ? [[0, .25, -.42], [0, .29, -.47]] : [[0, .2, -.38], [-.18, .1, -.5], [-.36, .08, -.36], [-.42, .08, -.14]]; H = [0, .345, .5]; neck = [0, .25, .24];
+    tail = z.stub ? [[0, .25, -.42], [0, .29, -.47]] : [[0, .2, -.38], [-.18, .1, -.5], [-.36, .08, -.36], [-.42, .08, -.14]]; H = L.pose == 'lie' ? [0, .56, .4] : [0, .345, .5]; neck = [0, .27, .24];
   } else if (L.pose == 'sit' || L.pose == 'throne') {
     const u = L.pose == 'sit' ? 0 : .12 * lg;
     bp([0, .24, -.14], [0, .48 + u, .06], hr * 1.18, cr * .92); bp([0, .3, .05], [0, .5 + u, .13], cr * .75, cr * .78, { c: b, k: .05 });
     two(s => { leg([[s * .12, .42 + u, .1], [s * .125, .22, .17], [s * .125, .075, .18]], [.1, .078, .07]); bp([s * .19, .19, -.13], [s * .22, .13, .03], .165, .1, { g: 2 }); bp([s * .23, .07, .08], [s * .24, .065, .18], .07, .076, { g: 2, k: .05, c: paw || (z.cat ? a : b) }) });
     tail = z.stub ? [[0, .2, -.42], [0, .25, -.47]] : z.curl ? curl(0, .24, -.36) : [[0, .14, -.36], [-.2, .09, -.5], [-.4, .1, -.42], [-.5, .2, -.32]]; H = [0, .9 + u, .16]; neck = [0, .56 + u, .08]; chestF = [0, .46 + u, .3];
-  } else if (L.pose == 'stand' || L.pose == 'proud') {
+  } else if (L.pose == 'stand' || L.pose == 'play' || L.pose == 'proud') {
     const y = L.pose == 'proud' ? .6 : .54, h = y * lg + (lg < 1 ? .1 : 0), up = L.pose == 'proud' ? .03 : 0;
     bp([0, h + up, .24], [0, h, -.24], cr, hr * .98); bp([0, h + .02, .33], [0, h - .05, .1], cr * .74, cr * .8, { c: b, k: .05 });
     const lift = L.pose == 'stand';
     two(s => { const w = .13;
-      if (lift && s > 0) leg([[w, h - .06, .27], [w, h * .55, .42], [w, h * .34 + .02, .36]], [.105, .078, .07], [0, -.6, .6]);
+      if (L.pose == 'play' && s > 0) leg([[w, h - .06, .27], [w, h * .62, .44], [w, .37, .55]], [.105, .078, .07], [0, -.4, .8]);
+      else if (lift && s > 0) leg([[w, h - .06, .27], [w, h * .55, .42], [w, h * .34 + .02, .36]], [.105, .078, .07], [0, -.6, .6]);
       else leg([[s * w, h - .06, .26], [s * w, h * .45, .27], [s * w, .075, .28]], [.11, .08, .072]);
       leg([[s * w, h - .05, -.24], [s * w * 1.05, h * .5, -.22 + s * .03], [s * w * 1.05, h * .27, -.35 + s * .03], [s * w * 1.05, .075, -.3 + s * .03]], [.16, .095, .066, .07]) });
     tail = z.stub ? [[0, h + .1, -.42], [0, h + .16, -.47]] : z.curl ? curl(0, h + .06, -.4) : z.cat ? [[0, h + .08, -.42], [0, h + .2, -.6], [0, h + .42, -.62], [0, h + .58, -.5]] : [[0, h + .08, -.42], [0, h + .1, -.6], [0, h + .22, -.76], [0, h + .38, -.8]];
+    if (L.pose == 'play') {   // 猫玩毛线球，狗玩网球
+      const c = hex(z.cat ? '#ef7fa0' : '#c9e04a'), o = [.13, .165, .62]; bp(o, [o[0], o[1] + .001, o[2]], .16, .16, { g: 11, k: 0, c });
+      for (const n of z.cat ? [[1, .4, .2], [-.3, 1, .4], [.4, -.3, 1], [.7, .7, -.5]] : [[1, .5, .25]]) raw(W(o), [1, 0, 0], .157 * S, .013 * S, { g: 11, k: 0, c: hex(z.cat ? '#c94f76' : '#ffffff'), n: norm(app(BR, n)), t: 1 });
+    }
+    if (L.cape) {
+      const c = hex('#dc3340'), c2 = hex('#b01f3c'), cut = (A, B, r1, r2, n, off, c, c2, k) => { const nn = app(BR, norm(n)); raw(W(A), W(B), r1 * S, r2 * S, { g: 11, k, c, c2, n: nn, f: off * S, t: 2 }) };
+      cut([0, h + up + .01, .2], [0, h + .01, -.24], cr * 1.13, hr * 1.2, [0, 1, 0], -.03, c, c, 0);
+      cut([0, h + .01, -.24], [0, h + .1, -.62], hr * 1.2, hr * 1.42, [0, 1, .12], -.03, c, c2, .02);
+    }
     H = [0, h + .46 + up, .44]; neck = [0, h + .13, .32]; chestF = [0, h + .02, .5];
   } else if (L.pose == 'stretch') {
     const h = .56 * lg + (lg < 1 ? .1 : 0);
@@ -82,6 +96,7 @@ function build(id, lv) {
     const k = lg < 1 ? .72 : 1;
     if (lp) two(s => { leg([[s * .13, y - .08, .3], [s * .13, y - .08 - .02 * k, .3 + .2 * k], [s * .13, y - .08 - .17 * k + s * .05, .3 + .22 * k]], [.105, .08, .07], [0, -.5, .8]); leg([[s * .13, y2 - .05, -.27], [s * .14, y2 - .2 * k, -.3 - .12 * k], [s * .14, y2 - .25 * k, -.3 - .36 * k + s * .05]], [.155, .09, .068], [0, -.6, -.5]) });
     else two(s => { const w = s > 0 ? .06 : -.03; leg([[s * .13, y - .08, .3], [s * .13, y - .16 * k + w, .3 + .16 * k], [s * .13, y - .3 * k + w * 1.6, .3 + .34 * k]], [.105, .08, .07], [0, -.3, 1]); leg([[s * .13, y2 - .05, -.27], [s * .14, y2 - .22 * k + w, -.27 - .1 * k], [s * .14, y2 - .32 * k + w, -.27 - .34 * k]], [.155, .09, .068], [0, -.8, -.3]) });
+    if (L.wings) two(s => { const w = hex('#fffaf0'), g = hex('#ffc636'); [[.26, .6, -.3, .1], [.4, .5, -.44, .105], [.48, .34, -.52, .1], [.48, .16, -.54, .09]].forEach(([x, u, b, r], i) => bp([s * .16, y + .1 - i * .025, -.02 - i * .03], [s * (.16 + x), y + .1 + u, -.02 + b], .075, r, { g: 11, k: .02, c: g, c2: w, n: norm([s * -.8, .2, -.5]), f: .5 })) });
     tail = z.stub ? [[0, y2 + .1, -.43], [0, y2 + .16, -.48]] : z.curl ? curl(0, y2 + .06, -.42) : [[0, y2 + .08, -.42], [0, y2 + .16, -.62], [0, y2 + .32, -.78], [0, y2 + .5, -.8]];
     H = [0, y + .4, .5]; neck = [0, y + .11, .36]; chestF = [0, y - .02, .52];
   }
@@ -139,7 +154,7 @@ const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.c
 const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID%2*4-1,gl_VertexID/2*4-1);gl_Position=vec4(p,0,1);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, document.getElementById('fs').textContent.trim())); gl.linkProgram(pr); gl.useProgram(pr);
 const un = n => gl.getUniformLocation(pr, n);
 function draw(id, lv, ctx, ox, oy, out = OUT) {
-  const { P, Hw, HR, R, BR, z, eyeP, eyeR, L } = build(id, lv); if (P.length > 64) throw 'too many ' + P.length;
+  const { P, Hw, HR, R, BR, z, eyeP, eyeR, L } = build(id, lv); if (P.length > 88) throw 'too many ' + P.length;
   P.sort((a, b) => (a.k == 0) - (b.k == 0));   // 硬边的配饰最后叠
   const v4 = f => new Float32Array(P.flatMap(f));
   gl.uniform1i(un('N'), P.length); gl.uniform4fv(un('A'), v4(p => [...p.A, p.r1])); gl.uniform4fv(un('B'), v4(p => [...p.B, p.r2])); gl.uniform4fv(un('F'), v4(p => [...p.n, p.f])); gl.uniform4fv(un('M'), v4(p => [p.g, p.k, 0, p.t])); gl.uniform3fv(un('C1'), v4(p => p.c)); gl.uniform3fv(un('C2'), v4(p => p.c2));
@@ -149,13 +164,13 @@ function draw(id, lv, ctx, ox, oy, out = OUT) {
   const pit = 9 * D2R, cp = Math.cos(pit), sp = Math.sin(pit); let x0 = 9, x1 = -9, y0 = 9, y1 = -9, lo = [9, 9, 9], hi = [-9, -9, -9];
   for (const p of P) for (const [q, r] of p.t ? [[p.A, p.r1 + p.r2]] : [[p.A, p.r1], [p.B, p.r2]]) { const y = q[1] * cp - q[2] * sp; x0 = Math.min(x0, q[0] - r); x1 = Math.max(x1, q[0] + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r); q.forEach((v, i) => { lo[i] = Math.min(lo[i], v - r); hi[i] = Math.max(hi[i], v + r) }) }
   y0 = Math.min(y0, -.12); const c = lo.map((v, i) => (v + hi[i]) / 2);
-  const half = Math.max(x1 - x0, y1 - y0) / 2 * 1.07, min = [.52, .56, .6, .64, .66, .68, .68, .7][lv - 1], hh = Math.max(half, min);
+  const half = Math.max(x1 - x0, y1 - y0) / 2 * 1.07, min = L.min, hh = Math.max(half, min);
   gl.uniform4f(un('view'), (x0 + x1) / 2, y0 + hh - .03, hh, pit); gl.uniform4f(un('bnd'), ...c, V.len(V.sub(hi, c)) + .05);
   gl.viewport(0, 0, SIZE, SIZE);
   gl.enable(gl.SCISSOR_TEST); for (let y = 0; y < SIZE; y += 90) { gl.scissor(0, y, SIZE, 90); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish() } gl.disable(gl.SCISSOR_TEST);
   ctx.imageSmoothingQuality = 'high'; ctx.drawImage(cv, ox, oy, out, out);
 }
-function sheet(id, levels = [1, 2, 3, 4, 5, 6, 7, 8], out = OUT, bg) {
+function sheet(id, levels = LEVELS.map((_, i) => i + 1), out = OUT, bg) {
   const c = document.createElement('canvas'); c.width = out * levels.length; c.height = out; const x = c.getContext('2d'); if (bg) { x.fillStyle = bg; x.fillRect(0, 0, c.width, out) }
   levels.forEach((l, i) => draw(id, l, x, i * out, 0, out)); return c.toDataURL('image/' + (bg ? 'png' : 'webp'), .84);
 }
